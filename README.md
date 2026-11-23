@@ -57,5 +57,14 @@ Na inloggen praat Dewi Nederlands en zet ze **printlijsten** klaar: per SKU, mee
 
 **Printen** gebeurt in de browser van de medewerker, zonder DYMO-software: de pagina maakt per stuk een pagina van 89 × 36 mm (DYMO 30321 Large Address), opgemaakt 1-op-1 naar het DYMO-sjabloon `Etiket1.label` (SKU + naam vet, prijs `EURO 149,00`, daaronder links de **SKU als Code 128-barcode** (zo breed als past: 6 tot 3 hele printer-dots per streep op 300 dpi, max 58 mm breed, 7 mm hoog), logo `assets/etiket-logo.png`), en opent het afdrukvenster. Eenmalig kiezen: printer DYMO LabelWriter 450 Turbo, papier 30321, marges Geen, schaal 100%. Zonder afdrukvenster: DYMO als standaardprinter + Chrome/Edge-snelkoppeling met `--kiosk-printing`.
 
+## Medewerkermodus: facturen printen (23-11-2026)
+Rechten staan per medewerker in `hdb_ai_staff.perms`: `labels` (etiketten) en/of `invoices` (facturen). De pagina en Dewi tonen alleen wat bij de rechten hoort.
+
+- Toevoegen of code wijzigen: `select public.hdb_ai_staff_set('<naam>', '<Weergavenaam>', '<code>', array['invoices']);` (of `array['labels','invoices']`).
+- Dewi-tool `find_invoices` (n8n **HDB · CUSTSERV · Dewi Etiketten**): vandaag, gisteren, deze/vorige week, deze/vorige maand, van datum t/m datum, op factuurnummer, op ordernummer, alleen nog niet geprint. Bron: `fact_invoices` via RPC `fact_print_list` (max 150 per lijst).
+- De PDF's staan in de privé-bucket `facturas`; n8n geeft tijdelijke links (1 uur) mee. De pagina voegt de gekozen facturen samen tot één PDF (pdf-lib 1.17.1 via CDN, vastgepind met SRI) en opent één afdrukvenster (A4), of een nieuw tabblad met **Openen als PDF**.
+- Na printen of openen meldt de pagina dat aan n8n (actie `printed`) en zet RPC `fact_mark_printed` `printed_at` / `printed_by` op de factuur.
+- Supabase-migratie: `facturatie_printlijst_dewi_medewerkers`.
+
 ## Live zetten (na test)
 Zie `docs/shopify-integratie.md` — widget in het theme, link in orderbevestiging/verzendmails.

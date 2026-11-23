@@ -96,6 +96,11 @@ body.staff .chips button.alt{background:var(--hdb-white)}
 .job .acts button.sec{background:var(--hdb-soft);color:var(--hdb-brand);border:1px solid var(--hdb-border)}
 .job .acts button:disabled{opacity:.5;cursor:default}
 .job .note{font-size:12px;margin-top:6px;opacity:.85}
+.job td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.job td a{color:var(--hdb-copper)}
+.job td.st{font-size:12px;opacity:.85}
+.job tr.off td{opacity:.5}
+.job .prog{font-size:12px;opacity:.85}
 .prev{margin:10px 0 4px;display:flex;gap:10px;flex-wrap:wrap}
 .prev .lblwrap{width:89mm;height:36mm;transform:scale(.8);transform-origin:0 0;margin:0 -17.8mm -7.2mm 0;box-shadow:0 1px 4px rgba(59,47,36,.25);border-radius:2mm;background:#fff;overflow:hidden}
 .help ol{margin:6px 0 0 18px;padding:0}
@@ -268,6 +273,9 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   // HDB · CUSTSERV · Dewi Etiketten (webhook dewi-staff). De code gaat nooit naar
   // de klantchat of naar Claude. Etiketten worden hier in de browser opgemaakt
   // (89 x 36 mm, DYMO 30321) en via het gewone afdrukvenster geprint.
+  // Facturen (23-11): medewerkers met het recht 'invoices' krijgen factuurlijsten
+  // (find_invoices); de PDF's komen via tijdelijke links uit de facturatie en worden
+  // hier tot een enkele PDF samengevoegd voor een afdrukvenster (A4).
   // =====================================================================
   var STAFF_EP = 'https://homedecobali.app.n8n.cloud/webhook/dewi-staff';
   var LOGO = 'assets/etiket-logo.png';
@@ -290,7 +298,39 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     ],
     help: '**Printen met de DYMO LabelWriter 450 Turbo**\n1. Klik onder een printlijst op **Printen**. Het afdrukvenster van de browser opent.\n2. Kies als printer de **DYMO LabelWriter 450 Turbo**.\n3. Bij *Meer instellingen*: papierformaat **30321 Large Address**, marges **Geen** (belangrijk, anders komt er een leeg etiket mee), schaal **100%**, kop- en voetteksten **uit**.\n4. Klik op Afdrukken. De browser onthoudt deze keuze voor de volgende keer.\n\nAlleen het gewone printerstuurprogramma van de DYMO is nodig, geen DYMO-labelsoftware. Druk eerst één **Testetiket** af om te controleren of alles goed op het etiket valt.\n\n**Zonder afdrukvenster (optioneel)**: zet de DYMO als standaardprinter met 30321 als standaardpapier en open Dewi via een snelkoppeling naar Chrome of Edge met de toevoeging --kiosk-printing achter het programmapad, gevolgd door https://homedecobali.ai/. Dan gaat Printen meteen naar de DYMO.'
   };
-  function nlHello(){ return NL.hello.replace('{n}', staff ? staff.display_name : '') }
+  var NLF = {
+    hello: 'Hoi {n}! Je bent ingelogd als medewerker. Ik zet facturen voor je klaar om te printen: van vandaag, deze week of deze maand, van datum t/m datum, of op factuurnummer of ordernummer. Wat wil je printen?',
+    menu: [
+      ['Facturen vandaag', 'Print alle facturen van vandaag'],
+      ['Deze week', 'Print alle facturen van deze week'],
+      ['Deze maand', 'Print alle facturen van deze maand'],
+      ['Van datum t/m datum', 'Print de facturen van '],
+      ['Op factuurnummer', 'Print factuur '],
+      ['Op ordernummer', 'Print de factuur van order '],
+      ['Nog niet geprint', 'Print alle facturen die nog niet geprint zijn'],
+      ['Printer instellen', '#helpf']
+    ],
+    help: '**Facturen printen (A4)**\n1. Klik onder een factuurlijst op **Printen**. Alle aangevinkte facturen staan samen in een afdrukvenster.\n2. Kies de gewone **A4-printer** (niet de DYMO).\n3. Bij *Meer instellingen*: papierformaat **A4** en schaal **100%** (of "Werkelijke grootte").\n4. Klik op Afdrukken.\n\nOpent het afdrukvenster niet, klik dan op **Openen als PDF**: de facturen openen in een nieuw tabblad en daar print je met Ctrl+P.\n\nEen factuur die je print of opent wordt als geprint gemarkeerd. Met **Nog niet geprint** haal je daarna alleen de nieuwe facturen op.',
+    ph: 'Bijv. "print alle facturen van vandaag" of "print de factuur van order 1878"',
+    foot: 'Medewerkermodus · facturen op A4 · je print wat de facturatie heeft aangemaakt, er wordt niets gewijzigd'
+  };
+  NL.ph = 'Bijv. "print etiketten voor DE26020234 en DE26020002" of "alle lampen +10%"';
+  NL.foot = 'Medewerkermodus · etiketten 89 × 36 mm (DYMO 30321) · prijsaanpassingen gelden alleen op het etiket';
+  function can(p){ return !!(staff && Array.isArray(staff.perms) && staff.perms.indexOf(p) !== -1) }
+  // teksten en menu volgen de rechten van de medewerker: labels (etiketten), invoices (facturen) of beide
+  function staffCfg(){
+    var inv = can('invoices'), lab = can('labels') || !inv;
+    if (!inv) return NL;
+    if (!lab) return NLF;
+    return {
+      hello: 'Hoi {n}! Je bent ingelogd als medewerker. Ik zet etiketten voor de DYMO klaar en facturen om op A4 te printen. Wat wil je printen?',
+      menu: NL.menu.filter(function(c){ return c[1] !== '#help' }).concat(NLF.menu.filter(function(c){ return c[1] !== '#helpf' }))
+        .concat([['Etiketprinter instellen', '#help'], ['Facturen printen: uitleg', '#helpf']]),
+      ph: 'Bijv. "print etiketten voor DE26020234" of "print alle facturen van vandaag"',
+      foot: 'Medewerkermodus · etiketten (DYMO 30321) en facturen (A4)'
+    };
+  }
+  function nlHello(){ return staffCfg().hello.replace('{n}', staff ? staff.display_name : '') }
   function matchLogin(text){
     var a = text.match(/\bik\s+ben\s+([a-zà-ÿ]{2,20})\b/i);
     var b = text.match(/\b(?:toegangs|pin)?code\b\D{0,15}(\d{4,8})\b/i);
@@ -334,12 +374,13 @@ body.staff .chips button.alt{background:var(--hdb-white)}
 
   function staffChips(){
     chips.innerHTML='';
-    NL.menu.forEach(function(c){
+    staffCfg().menu.forEach(function(c){
       var b=document.createElement('button'); b.type='button'; b.textContent=c[0];
       if (c[1].charAt(0)==='#') b.className='alt';
       b.onclick=function(){
         if (c[1]==='#test') return printLabels([{ sku:'TEST0001', name:'DEWI TESTETIKET', price_text:'EURO 0,00', copies:1 }], b);
         if (c[1]==='#help') { var m=addDewi(NL.help,false); m.classList.add('help'); return; }
+        if (c[1]==='#helpf') { var mf=addDewi(NLF.help,false); mf.classList.add('help'); return; }
         if (/\s$/.test(c[1])) { q.value=c[1]; q.focus(); q.setSelectionRange(q.value.length,q.value.length); }
         else ask(c[1]);
       };
@@ -350,9 +391,9 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     document.body.classList.add('staff');
     document.documentElement.lang='nl';
     document.getElementById('who').textContent = 'Medewerker · ' + staff.display_name;
-    q.placeholder = 'Bijv. "print etiketten voor DE26020234 en DE26020002" of "alle lampen +10%"';
+    q.placeholder = staffCfg().ph;
     send.textContent = 'Stuur';
-    document.querySelector('footer').innerHTML = 'Medewerkermodus · etiketten 89 × 36 mm (DYMO 30321) · prijsaanpassingen gelden alleen op het etiket';
+    document.querySelector('footer').textContent = staffCfg().foot;
     log.innerHTML='';
     staffHist.forEach(function(m){ m.role==='user' ? addUser(m.content) : addDewi(m.content,false) });
     if (lastJob) addJob(lastJob);
@@ -459,8 +500,157 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     fr.srcdoc = doc;
   }
 
+  // ---- facturen: PDF's ophalen, samenvoegen tot een enkele PDF en printen (A4)
+  // pdf-lib 1.17.1 (MIT), vastgepind met SRI; alleen geladen als er meer dan een factuur tegelijk geprint wordt.
+  var PDFLIB_SRI = 'sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI';
+  var PDFLIB_SRC = ['https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', 'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'];
+  var pdfLibP = null;
+  function loadPdfLib(){
+    if (window.PDFLib) return Promise.resolve(window.PDFLib);
+    if (pdfLibP) return pdfLibP;
+    var tryLoad = function(i){
+      return new Promise(function(res, rej){
+        var el = document.createElement('script');
+        el.src = PDFLIB_SRC[i]; el.integrity = PDFLIB_SRI; el.crossOrigin = 'anonymous';
+        el.onload = function(){ window.PDFLib ? res(window.PDFLib) : rej(new Error('pdflib')) };
+        el.onerror = function(){ el.remove(); rej(new Error('pdflib')) };
+        document.head.appendChild(el);
+      }).catch(function(e){ if (i + 1 < PDFLIB_SRC.length) return tryLoad(i + 1); throw e; });
+    };
+    pdfLibP = tryLoad(0).catch(function(e){ pdfLibP = null; throw e; });
+    return pdfLibP;
+  }
+  function fetchPdf(url){ return fetch(url).then(function(r){ if (!r.ok) throw new Error('pdf ' + r.status); return r.arrayBuffer() }) }
+  // haalt alle PDF's op (max 6 tegelijk) en geeft ze in de volgorde van de lijst terug
+  function fetchAllPdf(list, onStep){
+    var out = new Array(list.length), next = 0, done = 0;
+    function worker(){
+      if (next >= list.length) return Promise.resolve();
+      var i = next++;
+      return fetchPdf(list[i].pdf).then(function(b){ out[i] = b; done++; if (onStep) onStep(done, list.length); return worker(); });
+    }
+    var ws = []; for (var k = 0; k < Math.min(6, list.length); k++) ws.push(worker());
+    return Promise.all(ws).then(function(){ return out });
+  }
+  function mergePdf(list, onStep){
+    var blobUrl = function(bytes){ return URL.createObjectURL(new Blob([bytes], { type:'application/pdf' })) };
+    if (list.length === 1) return fetchPdf(list[0].pdf).then(blobUrl);
+    return Promise.all([loadPdfLib(), fetchAllPdf(list, onStep)]).then(function(a){
+      var L = a[0], files = a[1];
+      return L.PDFDocument.create().then(function(doc){
+        var i = 0;
+        var step = function(){
+          if (i >= files.length) return doc.save();
+          return L.PDFDocument.load(files[i++])
+            .then(function(src){ return doc.copyPages(src, src.getPageIndices()) })
+            .then(function(pages){ pages.forEach(function(pg){ doc.addPage(pg) }); return step(); });
+        };
+        return step();
+      });
+    }).then(blobUrl);
+  }
+  function printPdf(url){
+    var fr = document.createElement('iframe');
+    fr.setAttribute('aria-hidden','true');
+    fr.style.cssText = 'position:fixed;right:0;bottom:0;width:10px;height:10px;border:0;opacity:0;pointer-events:none';
+    fr.onload = function(){ setTimeout(function(){ try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch(e) { window.open(url, '_blank'); } }, 500) };
+    fr.src = url; document.body.appendChild(fr);
+    setTimeout(function(){ fr.remove() }, 15 * 60000);
+  }
+  function nlDate(d){ var p = String(d || '').slice(0,10).split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : '' }
+  function eur(v){ return (Number(v) || 0).toLocaleString('nl-NL', { style:'currency', currency:'EUR' }) }
+  function invStatus(inv){
+    if (!inv.pdf) return 'geen PDF';
+    var t = [];
+    if (inv.kind === 'rectificativa') t.push('creditnota' + (inv.rectifies ? ' op ' + inv.rectifies : ''));
+    if (inv.mode !== 'live') t.push('proef');
+    if (inv.printed_at) t.push('geprint ' + nlDate(new Date(inv.printed_at).toLocaleDateString('sv-SE')) + (inv.printed_by ? ' door ' + inv.printed_by : ''));
+    return t.join(' · ');
+  }
+  function addInvoiceJob(job){
+    var r=document.createElement('div'); r.className='row a';
+    var m=document.createElement('div'); m.className='msg job';
+    var expired = job.expires_at && new Date(job.expires_at) <= new Date();
+    var rg = job.range || {};
+    var rows = job.invoices.map(function(inv,i){
+      return '<tr data-i="'+i+'"><td><input type="checkbox" data-i="'+i+'"'+(inv.pdf && inv.off !== true ? ' checked' : '')+(inv.pdf ? '' : ' disabled')+' aria-label="Meenemen"></td>'
+        + '<td class="n">' + (inv.pdf && !expired ? '<a href="'+escH(inv.pdf)+'" target="_blank" rel="noopener">'+escH(inv.number)+'</a>' : escH(inv.number)) + '</td>'
+        + '<td class="n">'+escH(nlDate(inv.date))+'</td><td class="n">'+escH(inv.order)+'</td><td>'+escH(inv.customer)+'</td>'
+        + '<td class="r">'+escH(eur(inv.total))+'</td><td class="st">'+escH(invStatus(inv))+'</td></tr>';
+    }).join('');
+    var noPdf = job.invoices.filter(function(x){ return !x.pdf }).length;
+    var proef = job.invoices.filter(function(x){ return x.mode !== 'live' }).length;
+    m.innerHTML = '<h4>Facturen · <span class="tot"></span></h4>'
+      + '<div class="meta">' + escH(job.by || '') + ' · ' + new Date(job.created_at).toLocaleString('nl-NL')
+      + (rg.from ? ' · factuurdatum ' + escH(nlDate(rg.from)) + (rg.to && rg.to !== rg.from ? ' t/m ' + escH(nlDate(rg.to)) : '') : '') + '</div>'
+      + '<div class="tbl"><table><thead><tr><th></th><th>Nummer</th><th>Datum</th><th>Order</th><th>Klant</th><th>Bedrag</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+      + '<div class="acts"><button type="button" class="go">Printen</button><button type="button" class="sec open">Openen als PDF</button><span class="prog"></span></div>'
+      + (expired ? '<div class="note">Deze lijst is verlopen (de PDF-links zijn een uur geldig). Vraag de lijst opnieuw op.</div>' : '')
+      + (noPdf ? '<div class="note">'+noPdf+' document'+(noPdf===1?'':'en')+' zonder PDF: '+(noPdf===1?'die kan':'die kunnen')+' niet geprint worden.</div>' : '')
+      + (proef ? '<div class="note">Proefdocumenten uit de proefperiode van de eigen facturatie, zonder fiscale geldigheid.</div>' : '')
+      + (job.not_found && job.not_found.length ? '<div class="note">Niet gevonden: '+escH(job.not_found.join(', '))+'</div>' : '')
+      + (job.truncated ? '<div class="note">Er zijn '+job.found+' documenten gevonden; de lijst toont de eerste '+job.invoices.length+'. Print per week of per dag om alles te krijgen.</div>' : '');
+    r.appendChild(m); log.appendChild(r);
+    var tot = m.querySelector('.tot'), go = m.querySelector('.go'), op = m.querySelector('.open'), prog = m.querySelector('.prog');
+    var busy = false, cache = { key:'', url:'' };
+    function picked(){ return job.invoices.filter(function(x){ return x.pdf && x.off !== true }) }
+    function upd(){
+      var sel = picked(), sum = sel.reduce(function(a,x){ return a + (Number(x.total)||0) }, 0);
+      tot.textContent = job.invoices.length + ' document' + (job.invoices.length===1?'':'en') + ', ' + sel.length + ' te printen (' + eur(sum) + ')';
+      go.textContent = 'Printen (' + sel.length + ')';
+      go.disabled = op.disabled = busy || expired || !sel.length;
+      job.invoices.forEach(function(x,i){
+        var tr = m.querySelector('tr[data-i="'+i+'"]');
+        tr.className = (x.pdf && x.off !== true) ? '' : 'off';
+        tr.querySelector('.st').textContent = invStatus(x);
+      });
+    }
+    m.querySelectorAll('input[type=checkbox]').forEach(function(cb){
+      cb.onchange = function(){ job.invoices[+cb.getAttribute('data-i')].off = !cb.checked; upd(); saveStaff(); };
+    });
+    function build(){
+      var sel = picked(), key = sel.map(function(x){ return x.id }).join(',');
+      if (cache.key === key && cache.url) return Promise.resolve({ url: cache.url, sel: sel });
+      prog.textContent = 'Facturen ophalen…';
+      return mergePdf(sel, function(d,n){ prog.textContent = 'Facturen ophalen… ' + d + ' van ' + n })
+        .then(function(url){ if (cache.url) URL.revokeObjectURL(cache.url); cache = { key: key, url: url }; return { url: url, sel: sel }; });
+    }
+    function mark(sel){
+      var ids = sel.map(function(x){ return x.id });
+      post(STAFF_EP, { action:'printed', token: staff ? staff.token : '', ids: ids })
+        .then(function(j){
+          if (!j.ok) return;
+          var now = new Date().toISOString();
+          sel.forEach(function(x){ x.printed_at = now; x.printed_by = staff ? staff.display_name : '' });
+          upd(); saveStaff();
+        }).catch(function(){});
+    }
+    function run(openTab){
+      if (busy) return;
+      // nieuw tabblad meteen bij de klik openen, anders houdt de browser het tegen
+      var win = openTab ? window.open('', '_blank') : null;
+      busy = true; upd();
+      build().then(function(res){
+        prog.textContent = '';
+        if (win) win.location = res.url; else if (openTab) window.open(res.url, '_blank'); else printPdf(res.url);
+        mark(res.sel);
+      }).catch(function(e){
+        if (win) win.close();
+        prog.textContent = '';
+        addDewi(e && e.message === 'pdflib'
+          ? 'Samenvoegen van de facturen lukt nu niet. Klik in de lijst op een factuurnummer om die factuur los te openen en te printen, of probeer het zo nog eens.'
+          : 'De facturen konden niet worden opgehaald. Vraag de lijst opnieuw op en probeer het nog eens.', true);
+      }).then(function(){ busy = false; upd(); });
+    }
+    go.onclick = function(){ run(false) };
+    op.onclick = function(){ run(true) };
+    upd();
+    log.scrollTop = log.scrollHeight;
+  }
+
   // ---- printlijst-kaart in het gesprek
   function addJob(job){
+    if (job && job.type === 'invoices') return addInvoiceJob(job);
     var r=document.createElement('div'); r.className='row a';
     var m=document.createElement('div'); m.className='msg job';
     var pc = job.selection && job.selection.price_change;
