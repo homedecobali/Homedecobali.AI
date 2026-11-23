@@ -706,7 +706,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     var hi = order ? t.helloOrder.replace('{o}', order) : t.hello;
     log.innerHTML=''; chips.innerHTML='';
     history.forEach(function(m){ m.role==='user' ? addUser(m.content) : addDewi(m.content,false) });
-    var showChips = function(){ caret.style.display='none'; if(!history.length && !order) t.chips.forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.textContent=c; b.onclick=function(){ ask(c) }; chips.appendChild(b) }) };
+    var showChips = function(){ if (staff) return; caret.style.display='none'; if(!history.length && !order) t.chips.forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.textContent=c; b.onclick=function(){ ask(c) }; chips.appendChild(b) }) };
     caret.style.display='';
     if (history.length && first){ intro.innerHTML=md(hi); showChips(); return; }
     intro.textContent='';
