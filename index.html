@@ -114,6 +114,20 @@ body.staff .chips button.alt{background:var(--hdb-white)}
 .lbl .a span{font-weight:bold}
 .lbl img{position:absolute;left:66.01mm;top:3.28mm;width:21.04mm;height:29.88mm;object-fit:contain}
 .lbl svg.bc{position:absolute;left:5.68mm;top:26.6mm;height:7mm;shape-rendering:crispEdges}
+/* verzendetiket MRW (28-11): kaart + formulier */
+.job .mode{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;margin-left:6px;vertical-align:1px;background:#fde7c7;color:#7a4a10;border:1px solid #e8c48f}
+.job .mode.live{background:#dff3e4;color:#1f6b34;border-color:#a9d9b5}
+.job .warn{font-size:12px;margin:6px 0;padding:6px 8px;border-radius:6px;background:#fff4e0;border:1px solid #f0d3a2}
+.job .addr{font-size:13px;line-height:1.45;background:var(--hdb-cream);border:1px solid var(--hdb-border);border-radius:6px;padding:8px 10px;margin:6px 0}
+.job .frm{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:8px}
+.job .frm label{display:flex;flex-direction:column;font-size:12px;gap:3px;color:var(--hdb-brand)}
+.job .frm input{font:inherit;font-size:14px;padding:4px 6px;border:1px solid var(--hdb-border);border-radius:4px;width:74px}
+.job .frm input.ord{width:150px}
+.job .frm .dims{display:flex;gap:4px;align-items:center}
+.job .frm .dims input{width:52px}
+.job .ships{font-size:13px;margin-top:8px}
+.job .ships div{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:3px 0;border-bottom:1px solid var(--hdb-border)}
+.job .ships button{background:var(--hdb-soft);color:var(--hdb-brand);border:1px solid var(--hdb-border);border-radius:6px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -273,6 +287,8 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   // HDB · CUSTSERV · Dewi Etiketten (webhook dewi-staff). De code gaat nooit naar
   // de klantchat of naar Claude. Etiketten worden hier in de browser opgemaakt
   // (89 x 36 mm, DYMO 30321) en via het gewone afdrukvenster geprint.
+  // Verzendetiketten (28-11): medewerkers met het recht 'shipping' maken MRW-etiketten
+  // (webhook dewi-mrw, HDB · CUSTSERV · Dewi Verzendetiket MRW) en printen 10 x 15 cm op de DYMO 5XL.
   // Facturen (23-11): medewerkers met het recht 'invoices' krijgen factuurlijsten
   // (find_invoices); de PDF's komen via tijdelijke links uit de facturatie en worden
   // hier tot een enkele PDF samengevoegd voor een afdrukvenster (A4).
@@ -314,20 +330,37 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     ph: 'Bijv. "print alle facturen van vandaag" of "print de factuur van order 1878"',
     foot: 'Medewerkermodus · facturen op A4 · je print wat de facturatie heeft aangemaakt, er wordt niets gewijzigd'
   };
+  // Verzendetiketten MRW (28-11): recht 'shipping' -> webhook dewi-mrw (HDB · CUSTSERV · Dewi Verzendetiket MRW)
+  var NLS = {
+    hello: 'Hoi {n}! Je bent ingelogd als medewerker. Ik maak MRW-verzendetiketten (10 × 15 cm) voor de DYMO 5XL. Geef een ordernummer, bijvoorbeeld "verzendetiket 1882".',
+    short: 'MRW-verzendetiketten (DYMO 5XL)',
+    menu: [
+      ['Verzendetiket MRW', '#mrw'],
+      ['Verzendprinter instellen', '#helps']
+    ],
+    help: '**Verzendetiketten printen met de DYMO LabelWriter 5XL**\n1. Klik op **Etiket maken en printen** (of **Opnieuw printen**). Het afdrukvenster van de browser opent.\n2. Kies als printer de **DYMO LabelWriter 5XL**.\n3. Bij *Meer instellingen*: papierformaat **4 x 6 inch** (verzendetiket 104 × 159 mm), staand, marges **Geen**, schaal **100%** of "Werkelijke grootte", kop- en voetteksten **uit**.\n4. Klik op Afdrukken. Bij meerdere colli komt er per collo een etiket.\n\nOpent het afdrukvenster niet, klik dan op **Openen als PDF** en print vanuit dat tabblad met Ctrl+P.\n\nIn **TESTMODUS** gaat er niets naar MRW: je print een proefetiket met alle gegevens, maar zonder echte zending.',
+    ph: 'Bijv. "verzendetiket 1882"',
+    foot: 'Medewerkermodus · verzendetiketten MRW 10 × 15 cm (DYMO 5XL)'
+  };
+  NL.short = 'prijsetiketten (DYMO 450)';
+  NLF.short = 'facturen (A4)';
   NL.ph = 'Bijv. "print etiketten voor DE26020234 en DE26020002" of "alle lampen +10%"';
   NL.foot = 'Medewerkermodus · etiketten 89 × 36 mm (DYMO 30321) · prijsaanpassingen gelden alleen op het etiket';
   function can(p){ return !!(staff && Array.isArray(staff.perms) && staff.perms.indexOf(p) !== -1) }
   // teksten en menu volgen de rechten van de medewerker: labels (etiketten), invoices (facturen) of beide
   function staffCfg(){
-    var inv = can('invoices'), lab = can('labels') || !inv;
-    if (!inv) return NL;
-    if (!lab) return NLF;
+    var inv = can('invoices'), shp = can('shipping'), lab = can('labels') || (!inv && !shp);
+    var parts = [];
+    if (lab) parts.push(NL); if (inv) parts.push(NLF); if (shp) parts.push(NLS);
+    if (parts.length === 1) return parts[0];
+    var isHelp = function(c){ return c[1] === '#help' || c[1] === '#helpf' || c[1] === '#helps' };
+    var menu = [], helps = [];
+    parts.forEach(function(p){ p.menu.forEach(function(c){ (isHelp(c) ? helps : menu).push(c[1] === '#help' ? ['Etiketprinter instellen', '#help'] : c[1] === '#helpf' ? ['Facturen printen: uitleg', '#helpf'] : c) }) });
     return {
-      hello: 'Hoi {n}! Je bent ingelogd als medewerker. Ik zet etiketten voor de DYMO klaar en facturen om op A4 te printen. Wat wil je printen?',
-      menu: NL.menu.filter(function(c){ return c[1] !== '#help' }).concat(NLF.menu.filter(function(c){ return c[1] !== '#helpf' }))
-        .concat([['Etiketprinter instellen', '#help'], ['Facturen printen: uitleg', '#helpf']]),
-      ph: 'Bijv. "print etiketten voor DE26020234" of "print alle facturen van vandaag"',
-      foot: 'Medewerkermodus · etiketten (DYMO 30321) en facturen (A4)'
+      hello: 'Hoi {n}! Je bent ingelogd als medewerker. Ik help je met ' + parts.map(function(p){ return p.short }).join(', ').replace(/, ([^,]*)$/, ' en $1') + '. Wat wil je doen?',
+      menu: menu.concat(helps),
+      ph: 'Bijv. ' + parts.map(function(p){ return p.ph.replace(/^Bijv\. /, '') }).join(' of '),
+      foot: 'Medewerkermodus · ' + parts.map(function(p){ return p.short }).join(' · ')
     };
   }
   function nlHello(){ return staffCfg().hello.replace('{n}', staff ? staff.display_name : '') }
@@ -381,6 +414,8 @@ body.staff .chips button.alt{background:var(--hdb-white)}
         if (c[1]==='#test') return printLabels([{ sku:'TEST0001', name:'DEWI TESTETIKET', price_text:'EURO 0,00', copies:1 }], b);
         if (c[1]==='#help') { var m=addDewi(NL.help,false); m.classList.add('help'); return; }
         if (c[1]==='#helpf') { var mf=addDewi(NLF.help,false); mf.classList.add('help'); return; }
+        if (c[1]==='#helps') { var ms=addDewi(NLS.help,false); ms.classList.add('help'); return; }
+        if (c[1]==='#mrw') return addMrwCard('');
         if (/\s$/.test(c[1])) { q.value=c[1]; q.focus(); q.setSelectionRange(q.value.length,q.value.length); }
         else ask(c[1]);
       };
@@ -404,7 +439,16 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     intro.textContent='';
     speak(intro, hi, function(){ caret.style.display='none' });
   }
+  // "verzendetiket 1882", "mrw #HDB26-1882", "zending 1882": rechtstreeks naar de MRW-kaart, niet naar Claude
+  function matchShip(text){
+    if (!can('shipping')) return null;
+    var m = text.match(/\b(?:verzend\w*|mrw|zending|pakket|label\s+order)\b[^#\d]{0,25}(#?(?:HDB\d{2}-?)?\d{3,6})\b/i);
+    if (!m && !can('labels') && !can('invoices')) m = text.trim().match(/^(#?(?:HDB\d{2}-?)?\d{3,6})$/i);
+    return m ? m[1] : null;
+  }
   function askStaff(text){
+    var shipOrder = matchShip(text);
+    if (shipOrder){ addUser(text); q.value=''; return addMrwCard(shipOrder); }
     addUser(text);
     staffHist.push({role:'user', content:text});
     send.disabled=true; q.value='';
@@ -646,6 +690,177 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     op.onclick = function(){ run(true) };
     upd();
     log.scrollTop = log.scrollHeight;
+  }
+
+  // ---- verzendetiket MRW (28-11): opzoeken -> colli/gewicht -> zending + etiket -> printen op DYMO 5XL (10 x 15 cm)
+  // Modus (test / pre / live) bepaalt n8n uit dewi_config.mrw_shipping. In test gaat er niets naar MRW.
+  var MRW_EP = 'https://homedecobali.app.n8n.cloud/webhook/dewi-mrw';
+  var MODE_TXT = { test: 'TESTMODUS', pre: 'MRW-TESTOMGEVING', live: 'LIVE' };
+  function mrwPost(body){
+    body.token = staff ? staff.token : '';
+    return post(MRW_EP, body).then(function(j){
+      if (j._status === 401 || j.error === 'session'){ leaveStaff('Je medewerkersessie is verlopen. Log opnieuw in met je naam en code.'); throw new Error('session'); }
+      return j;
+    });
+  }
+  function b64Url(b64){
+    var bin = atob(b64), n = bin.length, u = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([u], { type:'application/pdf' }));
+  }
+  // proefetiket (testmodus): zelfde indeling als het MRW-etiket, met TEST erop, een pagina per collo
+  function shipLabelHTML(t, i, n){
+    var d = t.destinatario || {};
+    var dims = t.dims ? t.dims.l + 'x' + t.dims.b + 'x' + t.dims.h : '';
+    return '<div class="sl">'
+      + '<div class="sl-top"><b>MRW</b><span>' + escH(t.fecha) + ' ' + escH(t.hora) + '</span></div>'
+      + '<div class="sl-test">TEST · NIET VERZENDEN · GEEN MRW-ZENDING</div>'
+      + '<div class="sl-bc">' + code128(t.numero_envio) + '</div>'
+      + '<div class="sl-num">' + escH(t.numero_envio) + ' · ' + String(i).padStart(3,'0') + '</div>'
+      + '<div class="sl-box"><div class="sl-h">DESTINATARIO' + (t.telefono ? ' · TEL ' + escH(t.telefono) : '') + '</div>'
+      + '<div class="sl-big">' + escH(d.name) + '</div>' + (d.company ? '<div>' + escH(d.company) + '</div>' : '')
+      + '<div>' + escH(d.address1) + (d.address2 ? ', ' + escH(d.address2) : '') + '</div>'
+      + '<div class="sl-big">' + escH(d.zip) + ' ' + escH(d.city) + '</div><div>' + escH(d.province) + ' · ' + escH(d.country) + '</div></div>'
+      + '<div class="sl-row"><div><div class="sl-h">BULTO</div><div class="sl-big">' + i + ' / ' + n + '</div></div>'
+      + '<div><div class="sl-h">PESO EXP.</div><div class="sl-big">' + escH(t.kg) + ' Kg</div></div>'
+      + '<div><div class="sl-h">MEDIDAS</div><div class="sl-big">' + escH(dims || '-') + '</div></div></div>'
+      + '<div class="sl-box"><div class="sl-h">REMITENTE · ABONADO ' + escH(t.abonado) + '</div>'
+      + '<div>' + escH(t.remitente.name) + '</div><div>' + escH(t.remitente.line) + '</div><div>' + escH(t.remitente.zip) + ' ' + escH(t.remitente.city) + '</div></div>'
+      + '<div class="sl-row"><div><div class="sl-h">SERVICIO</div><div class="sl-big">' + escH(t.service_name) + ' (' + escH(t.service) + ')</div></div>'
+      + '<div><div class="sl-h">REF.</div><div class="sl-big">' + escH(t.referencia) + '</div></div></div>'
+      + '</div>';
+  }
+  var SHIP_CSS = '@page{size:4in 6in;margin:0}html,body{margin:0;padding:0;background:#fff}'
+    + '.sl{box-sizing:border-box;width:100mm;height:150mm;padding:4mm;font-family:Arial,Helvetica,sans-serif;color:#000;font-size:9pt;line-height:1.25;page-break-after:always;break-after:page;overflow:hidden;position:relative}'
+    + '.sl:last-child{page-break-after:auto;break-after:auto}'
+    + '.sl-top{display:flex;justify-content:space-between;align-items:center;border-bottom:.6mm solid #000;padding-bottom:1.5mm}.sl-top b{font-size:20pt;font-style:italic}'
+    + '.sl-test{margin:2mm 0;padding:1.5mm;border:.6mm dashed #000;text-align:center;font-weight:bold;font-size:10pt}'
+    + '.sl-bc{height:16mm;position:relative;margin:2mm 0 1mm}.sl-bc svg.bc{position:static;height:16mm;display:block;margin:0 auto;shape-rendering:crispEdges}'
+    + '.sl-num{text-align:center;font-weight:bold;font-size:11pt;margin-bottom:2mm}'
+    + '.sl-box{border:.4mm solid #000;padding:1.5mm 2mm;margin-bottom:2mm}.sl-h{font-size:7pt;font-weight:bold;letter-spacing:.03em}.sl-big{font-size:11pt;font-weight:bold}'
+    + '.sl-row{display:flex;gap:2mm;margin-bottom:2mm}.sl-row>div{flex:1;border:.4mm solid #000;padding:1.5mm 2mm}'
+    + '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}';
+  function printShipTest(t, btn){
+    if (printing) return; printing = true; if (btn) btn.disabled = true;
+    var n = Math.max(1, t.colli || 1), pages = [];
+    for (var i = 1; i <= n; i++) pages.push(shipLabelHTML(t, i, n));
+    var fr = document.createElement('iframe');
+    fr.setAttribute('aria-hidden','true');
+    fr.style.cssText = 'position:fixed;right:0;bottom:0;width:100mm;height:150mm;border:0;opacity:0;pointer-events:none';
+    document.body.appendChild(fr);
+    var done = function(){ printing=false; if(btn) btn.disabled=false; setTimeout(function(){ fr.remove() }, 1000) };
+    fr.onload = function(){
+      var w = fr.contentWindow;
+      w.addEventListener('afterprint', done);
+      setTimeout(function(){ w.focus(); w.print(); }, 150);
+      setTimeout(function(){ if (printing) done() }, 60000);
+    };
+    fr.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>' + SHIP_CSS + '</style></head><body>' + pages.join('') + '</body></html>';
+  }
+  function addMrwCard(orderInput){
+    var r=document.createElement('div'); r.className='row a';
+    var m=document.createElement('div'); m.className='msg job';
+    r.appendChild(m); log.appendChild(r);
+    var st = { order: null, mode: null, busy: false, pdfUrl: null };
+    function badge(){ return st.mode ? '<span class="mode' + (st.mode === 'live' ? ' live' : '') + '">' + MODE_TXT[st.mode] + '</span>' : '' }
+    function modeNote(){
+      if (st.mode === 'test') return '<div class="warn"><b>TESTMODUS</b>: er gaat niets naar MRW. Je print een proefetiket met alle gegevens; er wordt geen zending aangemaakt en niets opgehaald.</div>';
+      if (st.mode === 'pre') return '<div class="warn"><b>MRW-testomgeving</b>: MRW maakt een proefzending aan (geen echte zending, geen ophaalverzoek).</div>';
+      return '';
+    }
+    function askOrder(msg){
+      m.innerHTML = '<h4>Verzendetiket MRW</h4>' + (msg ? '<div class="note">' + escH(msg) + '</div>' : '')
+        + '<div class="frm"><label>Ordernummer<input class="ord" type="text" placeholder="1882 of #HDB26-1882" value="' + escH(orderInput || '') + '"></label>'
+        + '<div class="acts" style="margin:0"><button type="button" class="go">Zoeken</button></div></div>';
+      var inp = m.querySelector('.ord'), go = m.querySelector('.go');
+      go.onclick = function(){ lookup(inp.value) };
+      inp.onkeydown = function(e){ if (e.key === 'Enter'){ e.preventDefault(); lookup(inp.value) } };
+      setTimeout(function(){ inp.focus() }, 50);
+      log.scrollTop = log.scrollHeight;
+    }
+    function lookup(val){
+      val = String(val || '').trim(); if (!val) return askOrder('Vul een ordernummer in.');
+      orderInput = val;
+      m.innerHTML = '<h4>Verzendetiket MRW</h4><div class="prog">Order ' + escH(val) + ' ophalen…</div>';
+      mrwPost({ action:'lookup', order: val }).then(function(j){
+        if (!j.ok) return askOrder(j.reply || 'Order niet gevonden.');
+        st.order = j.order; st.mode = j.mode; show(j);
+      }).catch(function(e){ if (e && e.message === 'session') return; askOrder('Geen verbinding. Probeer het opnieuw.') });
+    }
+    function show(j, result){
+      var o = j.order, a = o.address || {}, d = j.defaults || { colli:1, kg:o.weight_kg };
+      var ships = (j.shipments || []).map(function(x){
+        return '<div><b>' + escH(x.numero_envio) + '</b><span>' + escH(MODE_TXT[x.mode] || x.mode) + ' · ' + x.colli + ' colli · ' + x.kg + ' kg · '
+          + escH(new Date(x.created_at).toLocaleString('nl-NL')) + (x.created_by ? ' · ' + escH(x.created_by) : '') + '</span>'
+          + '<button type="button" data-id="' + escH(x.id) + '">Opnieuw printen</button></div>';
+      }).join('');
+      var blocked = o.cancelled || !o.address;
+      m.innerHTML = '<h4>Verzendetiket MRW · ' + escH(o.name) + badge() + '</h4>'
+        + '<div class="meta">' + escH(o.shipping_method || '') + ' · ' + o.items + ' artikel' + (o.items === 1 ? '' : 'en') + ' · gewicht volgens Shopify ' + o.weight_kg + ' kg'
+        + ' · ' + escH(({UNFULFILLED:'nog niet verzonden',FULFILLED:'verzonden',PARTIALLY_FULFILLED:'deels verzonden'})[o.fulfillment] || String(o.fulfillment || '').toLowerCase()) + '</div>'
+        + modeNote()
+        + (o.cancelled ? '<div class="warn">Deze order is geannuleerd.</div>' : '')
+        + (o.address ? '<div class="addr"><b>' + escH(a.name) + '</b>' + (a.company ? '<br>' + escH(a.company) : '') + '<br>' + escH(a.address1) + (a.address2 ? ', ' + escH(a.address2) : '')
+          + '<br>' + escH(a.zip) + ' ' + escH(a.city) + (a.province ? ' (' + escH(a.province) + ')' : '') + ' · ' + escH(a.country)
+          + (o.phone ? '<br>Tel. ' + escH(o.phone) : '') + (o.email ? ' · ' + escH(o.email) : '') + '</div>' : '<div class="warn">Geen verzendadres (winkel- of afhaalorder?).</div>')
+        + (o.tracking && o.tracking.length ? '<div class="note">Al volgnummer in Shopify: ' + escH(o.tracking.join(', ')) + '</div>' : '')
+        + (ships ? '<div class="ships"><div class="sl-h" style="border:0">Eerder aangemaakt</div>' + ships + '</div>' : '')
+        + (blocked ? '' : '<div class="frm">'
+          + '<label>Colli<input class="colli" type="number" min="1" max="20" value="' + (d.colli || 1) + '"></label>'
+          + '<label>Gewicht (kg)<input class="kg" type="number" min="1" max="600" step="1" value="' + (d.kg || 1) + '"></label>'
+          + '<label>Afmeting per collo (cm, optioneel)<span class="dims"><input class="dl" type="number" min="1" max="300" placeholder="L">×<input class="db" type="number" min="1" max="300" placeholder="B">×<input class="dh" type="number" min="1" max="300" placeholder="H"></span></label>'
+          + '</div>'
+          + '<div class="acts"><button type="button" class="go">Etiket maken en printen</button><button type="button" class="sec pdf" style="display:none">Openen als PDF</button><span class="prog"></span></div>')
+        + '<div class="res"></div>';
+      var res = m.querySelector('.res');
+      if (result) res.innerHTML = result;
+      m.querySelectorAll('.ships button').forEach(function(b){ b.onclick = function(){ reprint(b.getAttribute('data-id'), b) } });
+      var go = m.querySelector('.go'), pdfBtn = m.querySelector('.pdf');
+      if (pdfBtn && st.pdfUrl){ pdfBtn.style.display = ''; pdfBtn.onclick = function(){ window.open(st.pdfUrl, '_blank') } }
+      if (go) go.onclick = function(){ create(go) };
+      log.scrollTop = log.scrollHeight;
+    }
+    function done(j, btn){
+      var res = m.querySelector('.res'), prog = m.querySelector('.prog');
+      if (prog) prog.textContent = '';
+      if (!j.ok){ if (res) res.innerHTML = '<div class="warn">' + escH(j.reply || 'Er ging iets mis.') + '</div>'; if (btn) btn.disabled = false; return false; }
+      var msg;
+      if (j.test_label){
+        printShipTest(j.test_label, btn);
+        msg = 'Proefetiket ' + j.test_label.numero_envio + ' (' + j.test_label.colli + ' colli) naar het afdrukvenster gestuurd. Er is niets naar MRW gegaan.';
+      } else if (j.label_pdf){
+        if (st.pdfUrl) URL.revokeObjectURL(st.pdfUrl);
+        st.pdfUrl = b64Url(j.label_pdf);
+        printPdf(st.pdfUrl);
+        msg = 'Zending ' + j.numero_envio + ' · etiket naar het afdrukvenster gestuurd' + (j.mode === 'pre' ? ' (MRW-testomgeving, geen echte zending)' : '') + '.';
+        if (btn) btn.disabled = false;
+      }
+      // volgnummer in Shopify (alleen live): order als verzonden gemarkeerd of nummer toegevoegd; in test/PRE alleen een melding
+      if (msg && j.shopify && j.shopify.message) msg += (j.shopify.ok ? ' ' : ' LET OP: ') + j.shopify.message;
+      return msg;
+    }
+    function create(btn){
+      if (st.busy) return;
+      var colli = +m.querySelector('.colli').value, kg = m.querySelector('.kg').value;
+      var dims = { l: m.querySelector('.dl').value, b: m.querySelector('.db').value, h: m.querySelector('.dh').value };
+      st.busy = true; btn.disabled = true; m.querySelector('.prog').textContent = st.mode === 'test' ? 'Proefetiket maken…' : 'Zending aanmelden bij MRW…';
+      mrwPost({ action:'create', order: st.order.name, colli: colli, kg: kg, dims: dims }).then(function(j){
+        st.busy = false;
+        var msg = done(j, btn);
+        if (msg) mrwPost({ action:'lookup', order: st.order.name }).then(function(k){ if (k.ok){ st.mode = k.mode; show(k, '<div class="note">' + escH(msg) + '</div>') } }).catch(function(){});
+      }).catch(function(e){ st.busy = false; btn.disabled = false; if (e && e.message === 'session') return; m.querySelector('.res').innerHTML = '<div class="warn">Geen verbinding. Controleer in de lijst hieronder of de zending toch is aangemaakt voordat je het opnieuw probeert.</div>' });
+    }
+    function reprint(id, btn){
+      if (st.busy) return; st.busy = true; btn.disabled = true;
+      mrwPost({ action:'reprint', order: st.order.name, shipment_id: id }).then(function(j){
+        st.busy = false; btn.disabled = false;
+        var msg = done(j, null);
+        if (msg) m.querySelector('.res').innerHTML = '<div class="note">' + escH(msg) + '</div>';
+        var pdfBtn = m.querySelector('.pdf');
+        if (pdfBtn && st.pdfUrl){ pdfBtn.style.display = ''; pdfBtn.onclick = function(){ window.open(st.pdfUrl, '_blank') } }
+      }).catch(function(e){ st.busy = false; btn.disabled = false; if (e && e.message === 'session') return; m.querySelector('.res').innerHTML = '<div class="warn">Geen verbinding. Probeer het opnieuw.</div>' });
+    }
+    if (orderInput) lookup(orderInput); else askOrder('');
   }
 
   // ---- printlijst-kaart in het gesprek
