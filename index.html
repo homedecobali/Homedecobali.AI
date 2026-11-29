@@ -129,6 +129,15 @@ body.staff .chips button.alt{background:var(--hdb-white)}
 .menu .it.pl{flex-wrap:wrap;row-gap:8px}
 .menu .pills{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;padding-left:46px;box-sizing:border-box}
 .menu .grid>*{min-width:0}
+.menu .it.lt{flex-wrap:wrap;row-gap:8px}
+.menu .lst{flex-basis:100%;min-width:0}
+.menu .lst table{border-collapse:collapse;width:100%;font-size:13px;background:#fff;border:1px solid var(--hdb-border);border-radius:6px}
+.menu .lst td{padding:6px 8px;border-bottom:1px solid var(--hdb-border);vertical-align:middle}
+.menu .lst td.r{text-align:right;white-space:nowrap}
+.menu .lst td.st{font-size:11px;opacity:.8}
+.menu .lst .pr{background:var(--hdb-copper);color:#fff;border:0;border-radius:6px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+.menu .lst .pr:disabled{opacity:.5;cursor:default}
+.menu .lst .msgl{font-size:12px;opacity:.85;padding:4px 2px}
 .menu .tx b{font-size:15px}
 .menu .tx span{font-size:12px;opacity:.85}
 .menu .it input{width:120px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--hdb-border);border-radius:6px;background:#fff;color:var(--hdb-espresso)}
@@ -480,9 +489,10 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       { n:'3.4', l:'Maand', pills:[['deze maand','Print alle facturen van deze maand'],['vorige maand','Print alle facturen van vorige maand']] },
       { n:'3.5', l:'Van datum t/m datum', fill:'Print de facturen van ' },
       { n:'3.6', l:'Alleen nog niet geprint', say:'Print alle facturen die nog niet geprint zijn' },
-      { n:'3.7', l:'Factuurnummer', input:'SCH-F26-12', btn:'Zoek', wide:true, run:function(v){ ask('Print factuur ' + v) } },
-      { n:'3.8', l:'Ordernummer', input:'#1234', btn:'Zoek', wide:true, run:function(v){ ask('Print de factuur van order ' + v) } }
-    ], info: 'Tot 01-01-2027 zijn dit proefdocumenten (schaduwfacturen). Daarna zie je een lijst met een vinkje per factuur: Printen (A4) of Openen als PDF.',
+      { n:'3.7', l:'Factuurnummer (online)', input:'SCH-F26-12', btn:'Zoek', wide:true, latest:'web', run:function(v){ ask('Print factuur ' + v) } },
+      { n:'3.8', l:'Factuurnummer (kontant)', s:'Kassa / BellaFlow', input:'FS-HDB-2026-…', btn:'Zoek', wide:true, latest:'kassa', run:function(v){ ask('Print factuur ' + v) } },
+      { n:'3.9', l:'Ordernummer', input:'#1234', btn:'Zoek', wide:true, run:function(v){ ask('Print de factuur van order ' + v) } }
+    ], info: 'Laatste 10 klapt de nieuwste facturen uit, met een Print-knop per factuur (A4). Nummers met SCH- zijn proefdocumenten tot 01-01-2027.',
       extra: [['Facturen printen: uitleg', '#helpf']] }
   };
   var PERM_OF = { ship:'shipping', price:'labels', inv:'invoices' };
@@ -507,6 +517,49 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     if (it.say){ ask(it.say); return true; }
     return false;
   }
+  // "Laatste 10" (29-11): nieuwste facturen per kanaal (web = online, kassa = winkel/BellaFlow), zonder Claude
+  // via dewi-staff chat + direct find_invoices; per factuur een Print-knop (A4) en daarna de geprint-markering.
+  function latestToggle(el, channel){
+    var tg = el.querySelector('.tg'), box = el.querySelector('.lst'), job = null;
+    function render(){
+      if (!job || !job.invoices || !job.invoices.length){ box.innerHTML = '<div class="msgl">Nog geen ' + (channel === 'kassa' ? 'kassafacturen' : 'online facturen') + ' gevonden.</div>'; return; }
+      box.innerHTML = '<table><tbody>' + job.invoices.map(function(inv, i){
+        return '<tr><td><b>' + escH(inv.number) + '</b><br><span style="opacity:.8">' + escH(nlDate(inv.date)) + (inv.order ? ' · ' + escH(inv.order) : '') + '</span></td>'
+          + '<td>' + escH(inv.customer || '') + '</td><td class="r">' + escH(eur(inv.total)) + '</td>'
+          + '<td class="st">' + escH(invStatus(inv)) + '</td>'
+          + '<td class="r"><button type="button" class="pr" data-k="' + i + '"' + (inv.pdf ? '' : ' disabled') + '>Print</button></td></tr>';
+      }).join('') + '</tbody></table>';
+      box.querySelectorAll('.pr').forEach(function(b){ b.onclick = function(){ printOne(job.invoices[+b.getAttribute('data-k')], b) } });
+    }
+    function load(){
+      box.hidden = false; box.innerHTML = '<div class="msgl">Facturen ophalen…</div>';
+      return post(STAFF_EP, { action:'chat', token: staff ? staff.token : '', messages:[{ role:'user', content:'Laatste 10 facturen (' + channel + ')' }],
+        direct:{ name:'find_invoices', input:{ latest:10, channel:channel } } }).then(function(j){
+        if (j._status === 401 || j.error === 'session'){ leaveStaff('Je medewerkersessie is verlopen. Log opnieuw in met je naam en code.'); return; }
+        job = j.print_job || { invoices: [] };
+        render();
+      }).catch(function(){ box.innerHTML = '<div class="msgl">Geen verbinding. Probeer het opnieuw.</div>'; job = null; });
+    }
+    function printOne(inv, b){
+      if (job.expires_at && new Date(job.expires_at) <= new Date()) return load();
+      b.disabled = true; b.textContent = '…';
+      mergePdf([inv]).then(function(url){
+        printPdf(url);
+        b.disabled = false; b.textContent = 'Print';
+        post(STAFF_EP, { action:'printed', token: staff ? staff.token : '', ids:[inv.id] }).then(function(r){
+          if (r && r.ok){ inv.printed_at = new Date().toISOString(); inv.printed_by = staff ? staff.display_name : ''; render(); }
+        }).catch(function(){});
+      }).catch(function(){ b.disabled = false; b.textContent = 'Print'; load(); });
+    }
+    tg.onclick = function(){
+      var open = box.hidden;
+      tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+      tg.textContent = open ? 'Laatste 10 ▴' : 'Laatste 10 ▾';
+      if (!open){ box.hidden = true; return; }
+      if (job && !(job.expires_at && new Date(job.expires_at) <= new Date())){ box.hidden = false; return; }
+      load();
+    };
+  }
   function showMenu(level){
     level = MENU[level] ? level : 'main';
     if (level !== 'main' && !can(PERM_OF[level])) { addDewi('Die optie staat niet aan voor jou.', false); level = 'main'; }
@@ -523,7 +576,8 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     var parts = items.map(function(it, i){
       var nr = '<span class="nr">' + it.n + '</span>';
       var tx = '<span class="tx"><b>' + escH(it.l) + (it.badge ? '<span class="shipmode" style="display:none"></span>' : '') + '</b>' + (it.s ? '<span>' + escH(it.s) + '</span>' : '') + '</span>';
-      if (it.input) return '<div class="it" data-i="' + i + '">' + nr + tx + '<label class="vh" style="position:absolute;left:-9999px" for="mi' + level + i + '">' + escH(it.l) + '</label><input id="mi' + level + i + '" type="text" placeholder="' + escH(it.input) + '"><button type="button" class="b">' + escH(it.btn || 'OK') + '</button></div>';
+      if (it.input) return '<div class="it' + (it.latest ? ' lt' : '') + '" data-i="' + i + '">' + nr + tx + '<label class="vh" style="position:absolute;left:-9999px" for="mi' + level + i + '">' + escH(it.l) + '</label><input id="mi' + level + i + '" type="text" placeholder="' + escH(it.input) + '"><button type="button" class="b">' + escH(it.btn || 'OK') + '</button>'
+        + (it.latest ? '<button type="button" class="pill tg" aria-expanded="false">Laatste 10 ▾</button><div class="lst" hidden></div>' : '') + '</div>';
       if (it.pills) return '<div class="it pl" data-i="' + i + '">' + nr + tx + '<span class="pills">' + it.pills.map(function(p, k){ return '<button type="button" class="pill" data-k="' + k + '">' + escH(p[0]) + '</button>' }).join('') + '</span></div>';
       return '<button type="button" class="it" data-i="' + i + '">' + nr + tx + '</button>';
     });
@@ -549,6 +603,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
         var inp = el.querySelector('input'), b = el.querySelector('.b');
         var go = function(){ if (!runItem(it, inp.value)) inp.focus(); };
         b.onclick = go; inp.onkeydown = function(e){ if (e.key === 'Enter'){ e.preventDefault(); go() } };
+        if (it.latest) latestToggle(el, it.latest);
         return;
       }
       if (it.pills){ el.querySelectorAll('.pill').forEach(function(pb){ pb.onclick = function(){ ask(it.pills[+pb.getAttribute('data-k')][1]) } }); return; }
@@ -575,7 +630,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     var t = text.trim();
     if (/^(menu|hoofdmenu|terug|0)$/i.test(t)){ addUser(text); q.value=''; showMenu('main'); return true; }
     if (/^[123]$/.test(t)){ addUser(text); q.value=''; showMenu({ '1':'ship', '2':'price', '3':'inv' }[t]); return true; }
-    var mm = t.match(/^([123]\.[1-8])(?:\s+(.+))?$/);
+    var mm = t.match(/^([123]\.[1-9])(?:\s+(.+))?$/);
     if (!mm) return false;
     var f = menuItem(mm[1]);
     if (!f) return false;
