@@ -489,8 +489,8 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       { n:'3.4', l:'Maand', pills:[['deze maand','Print alle facturen van deze maand'],['vorige maand','Print alle facturen van vorige maand']] },
       { n:'3.5', l:'Van datum t/m datum', fill:'Print de facturen van ' },
       { n:'3.6', l:'Alleen nog niet geprint', say:'Print alle facturen die nog niet geprint zijn' },
-      { n:'3.7', l:'Factuurnummer (online)', input:'SCH-F26-12', btn:'Zoek', wide:true, latest:'web', run:function(v){ ask('Print factuur ' + v) } },
-      { n:'3.8', l:'Factuurnummer (kontant)', s:'Kassa / BellaFlow', input:'FS-HDB-2026-…', btn:'Zoek', wide:true, latest:'kassa', run:function(v){ ask('Print factuur ' + v) } },
+      { n:'3.7', l:'Factuurnummer (online)', s:'Webshop', input:'SCH-F26-12', btn:'Zoek', wide:true, latest:'web', run:function(v){ ask('Print factuur ' + v) } },
+      { n:'3.8', l:'Factuurnummer (winkel)', s:'Kassa / BellaFlow · contant en PIN', input:'FS-HDB-2026-…', btn:'Zoek', wide:true, latest:'kassa', run:function(v){ ask('Print factuur ' + v) } },
       { n:'3.9', l:'Ordernummer', input:'#1234', btn:'Zoek', wide:true, run:function(v){ ask('Print de factuur van order ' + v) } }
     ], info: 'Laatste 10 klapt de nieuwste facturen uit, met een Print-knop per factuur (A4). Nummers met SCH- zijn proefdocumenten tot 01-01-2027.',
       extra: [['Facturen printen: uitleg', '#helpf']] }
@@ -522,9 +522,10 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   function latestToggle(el, channel){
     var tg = el.querySelector('.tg'), box = el.querySelector('.lst'), job = null;
     function render(){
-      if (!job || !job.invoices || !job.invoices.length){ box.innerHTML = '<div class="msgl">Nog geen ' + (channel === 'kassa' ? 'kassafacturen' : 'online facturen') + ' gevonden.</div>'; return; }
+      if (!job || !job.invoices || !job.invoices.length){ box.innerHTML = '<div class="msgl">Nog geen ' + (channel === 'kassa' ? 'winkelfacturen' : 'online facturen') + ' gevonden.</div>'; return; }
       box.innerHTML = '<table><tbody>' + job.invoices.map(function(inv, i){
-        return '<tr><td><b>' + escH(inv.number) + '</b><br><span style="opacity:.8">' + escH(nlDate(inv.date)) + (inv.order ? ' · ' + escH(inv.order) : '') + '</span></td>'
+        var pay = inv.pay ? ({ pin:'PIN', contant:'Contant', cash:'Contant', efectivo:'Contant' }[String(inv.pay).toLowerCase()] || inv.pay) : '';
+        return '<tr><td><b>' + escH(inv.number) + '</b><br><span style="opacity:.8">' + escH(nlDate(inv.date)) + (inv.order ? ' · ' + escH(inv.order) : '') + (pay ? ' · ' + escH(pay) : '') + '</span></td>'
           + '<td>' + escH(inv.customer || '') + '</td><td class="r">' + escH(eur(inv.total)) + '</td>'
           + '<td class="st">' + escH(invStatus(inv)) + '</td>'
           + '<td class="r"><button type="button" class="pr" data-k="' + i + '"' + (inv.pdf ? '' : ' disabled') + '>Print</button></td></tr>';
