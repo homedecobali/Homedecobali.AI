@@ -126,6 +126,9 @@ body.staff .chips button.alt{background:var(--hdb-white)}
 .menu .nr{min-width:34px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:13px;background:var(--hdb-espresso);color:var(--hdb-cream);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0}
 .menu .tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:58px}
 .menu .it .pill{padding:6px 9px}
+.menu .it.pl{flex-wrap:wrap;row-gap:8px}
+.menu .pills{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;padding-left:46px;box-sizing:border-box}
+.menu .grid>*{min-width:0}
 .menu .tx b{font-size:15px}
 .menu .tx span{font-size:12px;opacity:.85}
 .menu .it input{width:120px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--hdb-border);border-radius:6px;background:#fff;color:var(--hdb-espresso)}
@@ -517,17 +520,17 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     else h += '<div class="sec-h">HOOFDMENU</div>';
     h += '<p class="lead">' + escH(cfg.lead) + '</p>';
     var items = cfg.items.filter(function(it){ return !it.perm || can(it.perm) });
-    var body = items.map(function(it, i){
+    var parts = items.map(function(it, i){
       var nr = '<span class="nr">' + it.n + '</span>';
       var tx = '<span class="tx"><b>' + escH(it.l) + (it.badge ? '<span class="shipmode" style="display:none"></span>' : '') + '</b>' + (it.s ? '<span>' + escH(it.s) + '</span>' : '') + '</span>';
       if (it.input) return '<div class="it" data-i="' + i + '">' + nr + tx + '<label class="vh" style="position:absolute;left:-9999px" for="mi' + level + i + '">' + escH(it.l) + '</label><input id="mi' + level + i + '" type="text" placeholder="' + escH(it.input) + '"><button type="button" class="b">' + escH(it.btn || 'OK') + '</button></div>';
-      if (it.pills) return '<div class="it" data-i="' + i + '">' + nr + tx + it.pills.map(function(p, k){ return '<button type="button" class="pill" data-k="' + k + '">' + escH(p[0]) + '</button>' }).join('') + '</div>';
+      if (it.pills) return '<div class="it pl" data-i="' + i + '">' + nr + tx + '<span class="pills">' + it.pills.map(function(p, k){ return '<button type="button" class="pill" data-k="' + k + '">' + escH(p[0]) + '</button>' }).join('') + '</span></div>';
       return '<button type="button" class="it" data-i="' + i + '">' + nr + tx + '</button>';
-    }).join('');
+    });
+    var body = parts.join('');
     if (cfg.grid){
       var small = [], wide = [];
       items.forEach(function(it, i){ (it.wide ? wide : small).push(i) });
-      var parts = body.split(/(?=<(?:div|button) [^>]*class="it")/);
       h += '<div class="sec-h">PER PERIODE</div><div class="grid">' + small.map(function(i){ return parts[i] }).join('') + '</div>'
         + '<div class="sec-h">OP NUMMER</div>' + wide.map(function(i){ return parts[i] }).join('');
     } else h += body;
