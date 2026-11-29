@@ -718,7 +718,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   }
 
   // ---- facturen: PDF's ophalen, samenvoegen tot een enkele PDF en printen (A4)
-  // pdf-lib 1.17.1 (MIT), vastgepind met SRI; alleen geladen als er meer dan een factuur tegelijk geprint wordt.
+  // pdf-lib 1.17.1 (MIT), vastgepind met SRI; alleen geladen als er meer dan een factuur tegelijk geprint wordt, of om een MRW-etiket bij te snijden tot 4 x 6 inch.
   var PDFLIB_SRI = 'sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI';
   var PDFLIB_SRC = ['https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', 'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'];
   var pdfLibP = null;
@@ -880,6 +880,22 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     var bin = atob(b64), n = bin.length, u = new Uint8Array(n);
     for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
     return URL.createObjectURL(new Blob([u], { type:'application/pdf' }));
+  }
+  // MRW levert het etiket op een A4-pagina, linksboven (100 x 150 mm; gemeten op de PRE-zending van 29-11).
+  // Voor de DYMO 5XL (4 x 6 inch) snijden we elke A4-pagina bij tot de linkerbovenhoek van 288 x 432 pt (101,6 x 152,4 mm).
+  // Lukt pdf-lib niet, dan blijft de originele PDF (null).
+  function fitLabelPdf(b64){
+    return loadPdfLib().then(function(L){
+      var bin = atob(b64), n = bin.length, u = new Uint8Array(n);
+      for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+      return L.PDFDocument.load(u).then(function(doc){
+        doc.getPages().forEach(function(pg){
+          var mb = pg.getMediaBox();
+          if (mb.width > 400 && mb.height > 700){ pg.setMediaBox(mb.x, mb.y + mb.height - 432, 288, 432); pg.setCropBox(mb.x, mb.y + mb.height - 432, 288, 432); }
+        });
+        return doc.save();
+      }).then(function(bytes){ return URL.createObjectURL(new Blob([bytes], { type:'application/pdf' })) });
+    }).catch(function(){ return null });
   }
   // proefetiket (testmodus): layout 1-op-1 naar het originele MRW-etiket (100 x 150 mm, maten uit de MRW-PDF van 28-11),
   // met TEST-stempel. Routegegevens (zone, franquicia bestemming, RR/CB) bestaan pas na aanmelding bij MRW en staan hier als streepjes.
@@ -1084,7 +1100,10 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       } else if (j.label_pdf){
         if (st.pdfUrl) URL.revokeObjectURL(st.pdfUrl);
         st.pdfUrl = b64Url(j.label_pdf);
-        printPdf(st.pdfUrl);
+        fitLabelPdf(j.label_pdf).then(function(fit){
+          if (fit){ URL.revokeObjectURL(st.pdfUrl); st.pdfUrl = fit; }
+          printPdf(st.pdfUrl);
+        });
         msg = j.kind === 'duplicate' ? 'Duplicaat Verzendetiket ' + j.numero_envio + ' naar het afdrukvenster gestuurd. Er is niets opnieuw naar MRW gestuurd.'
           : 'Zending ' + j.numero_envio + ' · etiket naar het afdrukvenster gestuurd' + (j.mode === 'pre' ? ' (MRW-testomgeving, geen echte zending)' : '') + '.';
         if (btn) btn.disabled = false;
