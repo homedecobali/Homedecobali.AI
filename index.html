@@ -489,10 +489,10 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       { n:'3.4', l:'Maand', pills:[['deze maand','Print alle facturen van deze maand'],['vorige maand','Print alle facturen van vorige maand']] },
       { n:'3.5', l:'Van datum t/m datum', fill:'Print de facturen van ' },
       { n:'3.6', l:'Alleen nog niet geprint', say:'Print alle facturen die nog niet geprint zijn' },
-      { n:'3.7', l:'Factuurnummer (online)', s:'Webshop', input:'SCH-F26-12', btn:'Zoek', wide:true, latest:'web', run:function(v){ ask('Print factuur ' + v) } },
+      { n:'3.7', l:'Factuurnummer (online)', s:'Webshop', input:'Factuurnummer', btn:'Zoek', wide:true, latest:'web', run:function(v){ ask('Print factuur ' + v) } },
       { n:'3.8', l:'Factuurnummer (winkel)', s:'Kassa / BellaFlow · contant en PIN', input:'FS-HDB-2026-…', btn:'Zoek', wide:true, latest:'kassa', run:function(v){ ask('Print factuur ' + v) } },
       { n:'3.9', l:'Ordernummer', input:'#1234', btn:'Zoek', wide:true, run:function(v){ ask('Print de factuur van order ' + v) } }
-    ], info: 'Laatste 10 klapt de nieuwste facturen uit, met een Print-knop per factuur (A4). Nummers met SCH- zijn proefdocumenten tot 01-01-2027.',
+    ], info: 'Laatste 10 klapt de nieuwste facturen uit, met een Print-knop per factuur (A4).',
       extra: [['Facturen printen: uitleg', '#helpf']] }
   };
   var PERM_OF = { ship:'shipping', price:'labels', inv:'invoices' };
