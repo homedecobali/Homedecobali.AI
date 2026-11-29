@@ -137,6 +137,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
 .menu .foot button{background:var(--hdb-white);border:1px solid var(--hdb-copper);color:var(--hdb-brand);border-radius:16px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
 .menu .foot .hint{font-size:12px;opacity:.8;margin-left:auto}
 @media (max-width:520px){.menu .grid{grid-template-columns:minmax(0,1fr)}.menu .it{flex-wrap:wrap}.menu .it input{flex:1}}
+.menu .shipmode{display:inline-block;font-size:11px;font-weight:bold;letter-spacing:.5px;padding:2px 8px;border-radius:9px;margin-left:8px;vertical-align:2px;background:#fde7c7;color:#7a4a10;border:1px solid #e8c48f}
 /* verzendetiket MRW (28-11): kaart + formulier */
 .job .mode{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;margin-left:6px;vertical-align:1px;background:#fde7c7;color:#7a4a10;border:1px solid #e8c48f}
 .job .mode.live{background:#dff3e4;color:#1f6b34;border-color:#a9d9b5}
@@ -452,14 +453,14 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   // Klikken of typen: "1", "2.3", "1.1 1882", "3.8 #1878"; "menu" / "0" = hoofdmenu.
   var MENU = {
     main: { title: 'Hoofdmenu', lead: 'Wat wil je doen? Klik een optie of typ het nummer.', items: [
-      { n:'1', l:'Verzendetiketten printen', s:'MRW-etiket, duplicaat of verzendbevestiging · DYMO 5XL', go:'ship', perm:'shipping' },
+      { n:'1', l:'Verzendetiketten printen', s:'MRW-etiket, duplicaat of verzendbevestiging · DYMO 5XL', go:'ship', perm:'shipping', badge:true },
       { n:'2', l:'Prijsetiketten printen', s:'Per SKU, reeks, collectie of zoekwoord · DYMO 450', go:'price', perm:'labels' },
       { n:'3', l:'Facturen printen', s:'Per periode, factuur- of ordernummer · A4', go:'inv', perm:'invoices' }
     ] },
     ship: { title: 'Verzendetiketten printen', lead: 'Wat wil je doen? Vul het ordernummer in.', items: [
       { n:'1.1', l:'Verzendetiket printen voor order', input:'#1234', btn:'Print', run:function(v){ addMrwCard(v, '') } },
       { n:'1.2', l:'Duplicaat Verzendetiket voor order', input:'#1234', btn:'Print', run:function(v){ addMrwCard(v, 'dup') }, s:'Print een bestaand etiket opnieuw, gaat nooit opnieuw naar MRW' },
-      { n:'1.3', l:'Verzendbevestiging verzenden voor order', input:'#1234', btn:'Open', run:function(v){ addMrwCard(v, 'confirm') }, s:'Order nu als verzonden markeren; klant krijgt direct de verzendmail' }
+      { n:'1.3', l:'Verzendbevestiging verzenden voor order', input:'#1234', btn:'Open', run:function(v){ addMrwCard(v, 'confirm') }, s:'Nu versturen in plaats van om 18:00, of opnieuw als de klant hem niet ontving' }
     ], extra: [['Verzendprinter instellen', '#helps']] },
     price: { title: 'Prijsetiketten printen', lead: 'Hoe wil je de producten kiezen?', items: [
       { n:'2.1', l:'Per stuk (één SKU)', s:'bv. DE26020234', fill:'Print etiketten voor SKU ' },
@@ -512,13 +513,13 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     var m=document.createElement('div'); m.className='msg menu';
     r.appendChild(av); r.appendChild(m); log.appendChild(r);
     var h = '';
-    if (level !== 'main') h += '<div class="crumb"><a data-back="1">Hoofdmenu</a> › <b>' + escH(cfg.title) + '</b></div>';
+    if (level !== 'main') h += '<div class="crumb"><a data-back="1">Hoofdmenu</a> › <b>' + escH(cfg.title) + '</b>' + (level === 'ship' ? '<span class="shipmode" style="display:none"></span>' : '') + '</div>';
     else h += '<div class="sec-h">HOOFDMENU</div>';
     h += '<p class="lead">' + escH(cfg.lead) + '</p>';
     var items = cfg.items.filter(function(it){ return !it.perm || can(it.perm) });
     var body = items.map(function(it, i){
       var nr = '<span class="nr">' + it.n + '</span>';
-      var tx = '<span class="tx"><b>' + escH(it.l) + '</b>' + (it.s ? '<span>' + escH(it.s) + '</span>' : '') + '</span>';
+      var tx = '<span class="tx"><b>' + escH(it.l) + (it.badge ? '<span class="shipmode" style="display:none"></span>' : '') + '</b>' + (it.s ? '<span>' + escH(it.s) + '</span>' : '') + '</span>';
       if (it.input) return '<div class="it" data-i="' + i + '">' + nr + tx + '<label class="vh" style="position:absolute;left:-9999px" for="mi' + level + i + '">' + escH(it.l) + '</label><input id="mi' + level + i + '" type="text" placeholder="' + escH(it.input) + '"><button type="button" class="b">' + escH(it.btn || 'OK') + '</button></div>';
       if (it.pills) return '<div class="it" data-i="' + i + '">' + nr + tx + it.pills.map(function(p, k){ return '<button type="button" class="pill" data-k="' + k + '">' + escH(p[0]) + '</button>' }).join('') + '</div>';
       return '<button type="button" class="it" data-i="' + i + '">' + nr + tx + '</button>';
@@ -551,8 +552,19 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       el.onclick = function(){ runItem(it, '') };
     });
     lastMenu = level;
+    paintShipMode();
     log.scrollTop = log.scrollHeight;
     return m;
+  }
+  // MRW-modus (test/pre/live) live uit dewi_config.mrw_shipping via de dewi-mrw-webhook: label in hoofdmenu en submenu 1
+  var shipMode = null;
+  function paintShipMode(){
+    var t = shipMode === 'test' ? 'TEST MODE' : shipMode === 'pre' ? 'MRW-TESTOMGEVING' : '';
+    document.querySelectorAll('.menu .shipmode').forEach(function(el){ el.textContent = t; el.style.display = t ? '' : 'none' });
+  }
+  function fetchShipMode(){
+    if (!can('shipping')) return;
+    mrwPost({ action:'lookup', order:'0' }).then(function(j){ if (j && j.mode){ shipMode = j.mode; paintShipMode(); } }).catch(function(){});
   }
   var lastMenu = null;
   // getypte keuze: "menu", "0", "1", "2.3", "1.1 1882", "3.8 #1878". Geeft true als het een menukeuze was.
@@ -590,6 +602,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     staffChips();
     caret.style.display='';
     var hi = nlHello();
+    fetchShipMode();
     q.placeholder = 'Typ een nummer (bijv. 1 of 2.1), "menu", of stel je vraag';
     if (first && staffHist.length){ intro.innerHTML=md(hi); caret.style.display='none'; showMenu('main'); return; }
     intro.textContent='';
@@ -1005,8 +1018,16 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       var kindNote = '';
       if (kind === 'dup') kindNote = (j.shipments || []).length ? '<div class="note">Kies hieronder de zending en klik op <b>Duplicaat Verzendetiket</b>. Er gaat niets opnieuw naar MRW.</div>'
         : '<div class="warn">Voor deze order is nog geen verzendetiket gemaakt, dus een duplicaat kan nog niet. <button type="button" class="sec to11">Etiket maken (1.1)</button></div>';
-      if (kind === 'confirm') kindNote = '<div class="note">Hiermee wordt de order <b>nu</b> als verzonden gemarkeerd in Shopify met het MRW-nummer, en krijgt de klant direct de verzendmail (in plaats van om 18:00 op de volgende werkdag).</div>'
-        + '<div class="acts"><button type="button" class="cf">Verzendbevestiging nu versturen</button><span class="prog"></span></div>';
+      if (kind === 'confirm'){
+        var shipped = (o.fulfillment === 'FULFILLED' || o.fulfillment === 'PARTIALLY_FULFILLED') && o.tracking && o.tracking.length;
+        var liveSh = (j.shipments || []).some(function(x){ return x.mode === 'live' });
+        if (o.cancelled) kindNote = '<div class="warn">Deze order is geannuleerd; er gaat geen verzendbevestiging uit.</div>';
+        else if (shipped) kindNote = '<div class="note">Deze order is al verzonden met MRW <b>' + escH(o.tracking.join(', ')) + '</b>. Ontving de klant de verzendbevestiging niet? Dan stuur ik dezelfde mail nog een keer naar ' + escH(o.email || 'het e-mailadres op de order') + '.</div>'
+          + '<div class="acts"><button type="button" class="cf">Verzendbevestiging opnieuw versturen</button><span class="prog"></span></div>';
+        else if (liveSh) kindNote = '<div class="note">Hiermee wordt de order <b>nu</b> als verzonden gemarkeerd in Shopify met het MRW-nummer, en krijgt de klant direct de verzendmail (in plaats van om 18:00 op de volgende werkdag).</div>'
+          + '<div class="acts"><button type="button" class="cf">Verzendbevestiging nu versturen</button><span class="prog"></span></div>';
+        else kindNote = '<div class="warn">Voor deze order is nog geen MRW-trackingnummer gevonden' + (st.mode === 'test' ? ' (TEST MODE: proefetiketten hebben geen echt trackingnummer)' : '') + '. Maak eerst het verzendetiket (1.1); daarna kun je de verzendbevestiging versturen.</div>';
+      }
       m.innerHTML = '<h4>' + TITLE + ' · ' + escH(o.name) + badge() + '</h4>'
         + '<div class="meta">' + escH(o.shipping_method || '') + ' · ' + o.items + ' artikel' + (o.items === 1 ? '' : 'en') + ' · gewicht volgens Shopify ' + o.weight_kg + ' kg'
         + ' · ' + escH(({UNFULFILLED:'nog niet verzonden',FULFILLED:'verzonden',PARTIALLY_FULFILLED:'deels verzonden'})[o.fulfillment] || String(o.fulfillment || '').toLowerCase()) + '</div>'
