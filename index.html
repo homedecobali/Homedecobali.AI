@@ -338,7 +338,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       ['Verzendetiket MRW', '#mrw'],
       ['Verzendprinter instellen', '#helps']
     ],
-    help: '**Verzendetiketten printen met de DYMO LabelWriter 5XL**\n1. Klik op **Etiket maken en printen**. Nog een keer hetzelfde etiket nodig? Klik bij de zending op **Duplicaat Verzendetiket**: dat print een kopie en meldt niets opnieuw bij MRW. Het afdrukvenster van de browser opent.\n2. Kies als printer de **DYMO LabelWriter 5XL**.\n3. Bij *Meer instellingen*: papierformaat **4 x 6 inch** (verzendetiket 104 × 159 mm), staand, marges **Geen**, schaal **100%** of "Werkelijke grootte", kop- en voetteksten **uit**.\n4. Klik op Afdrukken. Bij meerdere colli komt er per collo een etiket.\n\nOpent het afdrukvenster niet, klik dan op **Openen als PDF** en print vanuit dat tabblad met Ctrl+P.\n\nIn **TESTMODUS** gaat er niets naar MRW: je print een proefetiket met alle gegevens, maar zonder echte zending.',
+    help: '**Verzendetiketten printen met de DYMO LabelWriter 5XL**\n1. Klik op **Etiket maken en printen**. Nog een keer hetzelfde etiket nodig? Klik bij de zending op **Duplicaat Verzendetiket**: dat print een kopie en meldt niets opnieuw bij MRW. Het afdrukvenster van de browser opent.\n2. Kies als printer de **DYMO LabelWriter 5XL**.\n3. Bij *Meer instellingen*: papierformaat **4 x 6 inch** (verzendetiket 104 × 159 mm), staand, marges **Geen**, schaal **100%** of "Werkelijke grootte", kop- en voetteksten **uit**.\n4. Klik op Afdrukken. Bij meerdere colli komt er per collo een etiket.\n\nOpent het afdrukvenster niet, klik dan op **Openen als PDF** en print vanuit dat tabblad met Ctrl+P.\n\nIn **TESTMODUS** gaat er niets naar MRW: je print een proefetiket met alle gegevens, maar zonder echte zending.\n\nIn live staat het MRW-verzendnummer direct op de order in Shopify. De order wordt pas om 18:00 op de volgende werkdag (na ophalen door MRW) als verzonden gemarkeerd; dan krijgt de klant de verzendmail. Markeer de order dus niet zelf als verzonden in Shopify.',
     ph: 'Bijv. "verzendetiket 1882"',
     foot: 'Medewerkermodus · verzendetiketten MRW 10 × 15 cm (DYMO 5XL)'
   };
@@ -836,7 +836,9 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       var ships = (j.shipments || []).map(function(x){
         return '<div><b>' + escH(x.numero_envio) + '</b><span>' + escH(MODE_TXT[x.mode] || x.mode) + ' · ' + x.colli + ' colli · ' + x.kg + ' kg · '
           + escH(new Date(x.created_at).toLocaleString('nl-NL')) + (x.created_by ? ' · ' + escH(x.created_by) : '') + '</span>'
-          + (x.duplicates ? ' · ' + x.duplicates + '× duplicaat' : '') + '<button type="button" data-id="' + escH(x.id) + '">Duplicaat Verzendetiket</button></div>';
+          + (x.duplicates ? ' · ' + x.duplicates + '× duplicaat' : '')
+          + (x.fulfill_status === 'pending' && x.fulfill_at ? ' · verzonden + verzendmail: ' + escH(new Date(x.fulfill_at).toLocaleString('nl-NL', { weekday:'short', day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' })) : '')
+          + (x.fulfill_status === 'done' ? ' · verzonden in Shopify' : '') + (x.fulfill_status === 'error' || x.fulfill_status === 'skipped' ? ' · LET OP: niet als verzonden gemarkeerd' : '') + '<button type="button" data-id="' + escH(x.id) + '">Duplicaat Verzendetiket</button></div>';
       }).join('');
       var blocked = o.cancelled || !o.address;
       m.innerHTML = '<h4>Verzendetiket MRW · ' + escH(o.name) + badge() + '</h4>'
