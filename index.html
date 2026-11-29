@@ -338,7 +338,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       ['Verzendetiket MRW', '#mrw'],
       ['Verzendprinter instellen', '#helps']
     ],
-    help: '**Verzendetiketten printen met de DYMO LabelWriter 5XL**\n1. Klik op **Etiket maken en printen** (of **Opnieuw printen**). Het afdrukvenster van de browser opent.\n2. Kies als printer de **DYMO LabelWriter 5XL**.\n3. Bij *Meer instellingen*: papierformaat **4 x 6 inch** (verzendetiket 104 × 159 mm), staand, marges **Geen**, schaal **100%** of "Werkelijke grootte", kop- en voetteksten **uit**.\n4. Klik op Afdrukken. Bij meerdere colli komt er per collo een etiket.\n\nOpent het afdrukvenster niet, klik dan op **Openen als PDF** en print vanuit dat tabblad met Ctrl+P.\n\nIn **TESTMODUS** gaat er niets naar MRW: je print een proefetiket met alle gegevens, maar zonder echte zending.',
+    help: '**Verzendetiketten printen met de DYMO LabelWriter 5XL**\n1. Klik op **Etiket maken en printen**. Nog een keer hetzelfde etiket nodig? Klik bij de zending op **Duplicaat Verzendetiket**: dat print een kopie en meldt niets opnieuw bij MRW. Het afdrukvenster van de browser opent.\n2. Kies als printer de **DYMO LabelWriter 5XL**.\n3. Bij *Meer instellingen*: papierformaat **4 x 6 inch** (verzendetiket 104 × 159 mm), staand, marges **Geen**, schaal **100%** of "Werkelijke grootte", kop- en voetteksten **uit**.\n4. Klik op Afdrukken. Bij meerdere colli komt er per collo een etiket.\n\nOpent het afdrukvenster niet, klik dan op **Openen als PDF** en print vanuit dat tabblad met Ctrl+P.\n\nIn **TESTMODUS** gaat er niets naar MRW: je print een proefetiket met alle gegevens, maar zonder echte zending.',
     ph: 'Bijv. "verzendetiket 1882"',
     foot: 'Medewerkermodus · verzendetiketten MRW 10 × 15 cm (DYMO 5XL)'
   };
@@ -723,7 +723,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       + '<div class="b1"><div class="zone">–</div>'
       + '<div class="r1">' + escH(String(d.city || '').toUpperCase()) + '</div>'
       + '<div class="r2">PRUEBA / TEST</div>'
-      + '<div class="r3">NO ENVIAR</div>'
+      + '<div class="r3">' + (t.duplicado ? 'DUPLICADO · NO ENVIAR' : 'NO ENVIAR') + '</div>'
       + '<div class="f1">-----</div><div class="f2">--</div><div class="f3">19:00</div></div>'
       + '<div class="bcw">' + code128(t.numero_envio + seq) + '</div>'
       + '<div class="rr"><b>RR</b><span>--</span></div><div class="cb"><b>CB</b><span>--</span></div>'
@@ -745,7 +745,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       + '<div class="sv"><b>' + escH(t.service_name) + '</b><br>Sin plan<br><b>REF:</b> <small>#' + escH(t.referencia) + '</small><br><b>REF. BULTO:</b>'
         + '<div class="svr"><div></div><div><b>PESO BULTO</b><br><b>' + escH(kgPer) + ' Kg</b></div><div><b>MEDIDAS BULTO</b><br><b>' + escH(dims) + '</b></div></div></div>'
       + '<div class="stamp">TEST</div>'
-      + '<div class="ft">PROEFETIKET DEWI · GEEN MRW-ZENDING · NIET VERZENDEN</div>'
+      + '<div class="ft">' + (t.duplicado ? 'DUPLICAAT VERZENDETIKET · ' : '') + 'PROEFETIKET DEWI · GEEN MRW-ZENDING · NIET VERZENDEN</div>'
       + '</div>';
   }
   var SHIP_CSS = '@page{size:4in 6in;margin:0}html,body{margin:0;padding:0;background:#fff}'
@@ -836,7 +836,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       var ships = (j.shipments || []).map(function(x){
         return '<div><b>' + escH(x.numero_envio) + '</b><span>' + escH(MODE_TXT[x.mode] || x.mode) + ' · ' + x.colli + ' colli · ' + x.kg + ' kg · '
           + escH(new Date(x.created_at).toLocaleString('nl-NL')) + (x.created_by ? ' · ' + escH(x.created_by) : '') + '</span>'
-          + '<button type="button" data-id="' + escH(x.id) + '">Opnieuw printen</button></div>';
+          + (x.duplicates ? ' · ' + x.duplicates + '× duplicaat' : '') + '<button type="button" data-id="' + escH(x.id) + '">Duplicaat Verzendetiket</button></div>';
       }).join('');
       var blocked = o.cancelled || !o.address;
       m.innerHTML = '<h4>Verzendetiket MRW · ' + escH(o.name) + badge() + '</h4>'
@@ -871,12 +871,13 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       var msg;
       if (j.test_label){
         printShipTest(j.test_label, btn);
-        msg = 'Proefetiket ' + j.test_label.numero_envio + ' (' + j.test_label.colli + ' colli) naar het afdrukvenster gestuurd. Er is niets naar MRW gegaan.';
+        msg = (j.kind === 'duplicate' ? 'Duplicaat Verzendetiket (proef) ' : 'Proefetiket ') + j.test_label.numero_envio + ' (' + j.test_label.colli + ' colli) naar het afdrukvenster gestuurd. Er is niets naar MRW gegaan.';
       } else if (j.label_pdf){
         if (st.pdfUrl) URL.revokeObjectURL(st.pdfUrl);
         st.pdfUrl = b64Url(j.label_pdf);
         printPdf(st.pdfUrl);
-        msg = 'Zending ' + j.numero_envio + ' · etiket naar het afdrukvenster gestuurd' + (j.mode === 'pre' ? ' (MRW-testomgeving, geen echte zending)' : '') + '.';
+        msg = j.kind === 'duplicate' ? 'Duplicaat Verzendetiket ' + j.numero_envio + ' naar het afdrukvenster gestuurd. Er is niets opnieuw naar MRW gestuurd.'
+          : 'Zending ' + j.numero_envio + ' · etiket naar het afdrukvenster gestuurd' + (j.mode === 'pre' ? ' (MRW-testomgeving, geen echte zending)' : '') + '.';
         if (btn) btn.disabled = false;
       }
       // volgnummer in Shopify (alleen live): order als verzonden gemarkeerd of nummer toegevoegd; in test/PRE alleen een melding
