@@ -114,6 +114,29 @@ body.staff .chips button.alt{background:var(--hdb-white)}
 .lbl .a span{font-weight:bold}
 .lbl img{position:absolute;left:66.01mm;top:3.28mm;width:21.04mm;height:29.88mm;object-fit:contain}
 .lbl svg.bc{position:absolute;left:5.68mm;top:26.6mm;height:7mm;shape-rendering:crispEdges}
+/* medewerkermenu (29-11): hoofdmenu + submenu's als kaart in het gesprek */
+.msg.menu{white-space:normal;max-width:100%;width:100%;padding:14px}
+.menu .crumb{font-size:12px;color:var(--hdb-copper);margin-bottom:6px}
+.menu .crumb a{color:var(--hdb-copper);cursor:pointer;text-decoration:underline}
+.menu .lead{margin:0 0 10px;font-size:14px}
+.menu .sec-h{font-size:11px;letter-spacing:1.5px;color:var(--hdb-copper);font-weight:bold;margin:10px 0 6px}
+.menu .it{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:10px 12px;margin:0 0 8px;background:var(--hdb-cream);border:1px solid var(--hdb-border);border-radius:10px;text-align:left;font:inherit;color:var(--hdb-espresso)}
+.menu button.it{cursor:pointer}
+.menu button.it:hover,.menu .it:focus-within{border-color:var(--hdb-copper)}
+.menu .nr{min-width:34px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:13px;background:var(--hdb-espresso);color:var(--hdb-cream);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0}
+.menu .tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:58px}
+.menu .it .pill{padding:6px 9px}
+.menu .tx b{font-size:15px}
+.menu .tx span{font-size:12px;opacity:.85}
+.menu .it input{width:120px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--hdb-border);border-radius:6px;background:#fff;color:var(--hdb-espresso)}
+.menu .it .b,.menu .pill{background:var(--hdb-copper);color:#fff;border:0;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.menu .pill{background:var(--hdb-white);color:var(--hdb-brand);border:1px solid var(--hdb-copper)}
+.menu .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+.menu .info{background:var(--hdb-soft);border-radius:8px;padding:8px 12px;font-size:12px;margin:4px 0 8px}
+.menu .foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.menu .foot button{background:var(--hdb-white);border:1px solid var(--hdb-copper);color:var(--hdb-brand);border-radius:16px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.menu .foot .hint{font-size:12px;opacity:.8;margin-left:auto}
+@media (max-width:520px){.menu .grid{grid-template-columns:minmax(0,1fr)}.menu .it{flex-wrap:wrap}.menu .it input{flex:1}}
 /* verzendetiket MRW (28-11): kaart + formulier */
 .job .mode{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;margin-left:6px;vertical-align:1px;background:#fde7c7;color:#7a4a10;border:1px solid #e8c48f}
 .job .mode.live{background:#dff3e4;color:#1f6b34;border-color:#a9d9b5}
@@ -363,11 +386,31 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       foot: 'Medewerkermodus · ' + parts.map(function(p){ return p.short }).join(' · ')
     };
   }
-  function nlHello(){ return staffCfg().hello.replace('{n}', staff ? staff.display_name : '') }
+  function nlHello(){ return 'Welkom, ' + (staff ? staff.display_name : '') + '! Fijn dat je er bent. Wat wil je doen? Klik een optie hieronder of typ het nummer.' }
+  // Login (29-11): elke zin met een naam + code ("Sanne 1234", "hoi, marco hier, code 1234",
+  // "ik ben lisette en mijn code is 1234"). Naam = "ik ben <naam>" of een naam uit STAFF_NAMES;
+  // code = het getal na "code", anders het enige getal van 4-8 cijfers in de zin.
+  // De echte controle (naam + code als combinatie) doet de server; codes staan nooit in deze pagina.
+  // Nieuwe medewerker: naam hier toevoegen (of hij/zij logt in met "ik ben <naam> code ...").
+  var STAFF_NAMES = ['marco', 'sanne', 'lisette'];
   function matchLogin(text){
-    var a = text.match(/\bik\s+ben\s+([a-zà-ÿ]{2,20})\b/i);
-    var b = text.match(/\b(?:toegangs|pin)?code\b\D{0,15}(\d{4,8})\b/i);
-    return (a && b) ? { name: a[1].toLowerCase(), code: b[1] } : null;
+    var t = String(text || '').trim();
+    if (!t || t.length > 140) return null;
+    var name = null, code = null;
+    var a = t.match(/\bik\s+ben\s+([a-zà-ÿ]{2,20})\b/i);
+    if (a) name = a[1].toLowerCase();
+    else {
+      var words = t.toLowerCase().match(/[a-zà-ÿ]+/g) || [];
+      for (var i = 0; i < words.length; i++) if (STAFF_NAMES.indexOf(words[i]) !== -1){ name = words[i]; break; }
+    }
+    var b = t.match(/\b(?:toegangs|pin)?code\b\D{0,15}(\d{4,8})\b/i);
+    if (b) code = b[1];
+    else if (a || ((t.match(/\S+/g) || []).length <= 6 && !/pedid|encomend|orde[nr]|factura|n[ºo°]\s*\d|#/i.test(t))) {
+      // zonder het woord "code": alleen korte zinnen ("Sanne 1234", "hoi, marco hier 1234") en niets dat op een ordernummer lijkt,
+      // zodat een klant die Marco heet en zijn ordernummer noemt niet per ongeluk een medewerkerslogin probeert
+      var nums = t.match(/(?:^|[^\d#-])(\d{4,8})(?![\d])/g); if (nums && nums.length === 1) code = nums[0].replace(/\D/g, '');
+    }
+    return (name && code) ? { name: name, code: code } : null;
   }
   function saveStaff(){
     sset('hdbai_shist', JSON.stringify(staffHist.slice(-16)));
@@ -405,22 +448,134 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   }
   document.getElementById('logout').onclick = function(){ leaveStaff() };
 
+  // ---- Medewerkermenu (29-11): hoofdmenu 1/2/3 + submenu's als kaart in het gesprek.
+  // Klikken of typen: "1", "2.3", "1.1 1882", "3.8 #1878"; "menu" / "0" = hoofdmenu.
+  var MENU = {
+    main: { title: 'Hoofdmenu', lead: 'Wat wil je doen? Klik een optie of typ het nummer.', items: [
+      { n:'1', l:'Verzendetiketten printen', s:'MRW-etiket, duplicaat of verzendbevestiging · DYMO 5XL', go:'ship', perm:'shipping' },
+      { n:'2', l:'Prijsetiketten printen', s:'Per SKU, reeks, collectie of zoekwoord · DYMO 450', go:'price', perm:'labels' },
+      { n:'3', l:'Facturen printen', s:'Per periode, factuur- of ordernummer · A4', go:'inv', perm:'invoices' }
+    ] },
+    ship: { title: 'Verzendetiketten printen', lead: 'Wat wil je doen? Vul het ordernummer in.', items: [
+      { n:'1.1', l:'Verzendetiket printen voor order', input:'#1234', btn:'Print', run:function(v){ addMrwCard(v, '') } },
+      { n:'1.2', l:'Duplicaat Verzendetiket voor order', input:'#1234', btn:'Print', run:function(v){ addMrwCard(v, 'dup') }, s:'Print een bestaand etiket opnieuw, gaat nooit opnieuw naar MRW' },
+      { n:'1.3', l:'Verzendbevestiging verzenden voor order', input:'#1234', btn:'Open', run:function(v){ addMrwCard(v, 'confirm') }, s:'Order nu als verzonden markeren; klant krijgt direct de verzendmail' }
+    ], extra: [['Verzendprinter instellen', '#helps']] },
+    price: { title: 'Prijsetiketten printen', lead: 'Hoe wil je de producten kiezen?', items: [
+      { n:'2.1', l:'Per stuk (één SKU)', s:'bv. DE26020234', fill:'Print etiketten voor SKU ' },
+      { n:'2.2', l:'Meerdere SKU\'s', s:'Plak of typ een lijst, gescheiden door komma of enter', fill:'Print etiketten voor deze SKU\'s: ' },
+      { n:'2.3', l:'SKU-reeks', s:'Alles dat begint met …, bv. DE2602 of LI2602', fill:'Print etiketten voor alle SKU\'s die beginnen met ' },
+      { n:'2.4', l:'Per collectie / categorie', s:'Ik toon de lijst met collecties om uit te kiezen', say:'Welke collecties en categorieën kan ik kiezen voor prijsetiketten? Geef de lijst.' },
+      { n:'2.5', l:'Zoeken op naam of woord', s:'bv. "Kanawa" of "portavelas"', fill:'Print etiketten voor producten met het woord ' }
+    ], info: 'Daarna vraag ik per printlijst: aantal per etiket (standaard het bestelde aantal, of voorraad of een eigen getal), prijs op het etiket (ongewijzigd, +%, +€ of vaste prijs, afronden op ,95 / ,99 / ,50 / heel) en de etiketnaam. Prijsaanpassingen gelden alleen op het etiket, nooit in Shopify.',
+      extra: [['Testetiket', '#test'], ['Etiketprinter instellen', '#help']] },
+    inv: { title: 'Facturen printen', lead: 'Welke facturen wil je printen?', grid: true, items: [
+      { n:'3.1', l:'Vandaag', say:'Print alle facturen van vandaag' },
+      { n:'3.2', l:'Gisteren', say:'Print alle facturen van gisteren' },
+      { n:'3.3', l:'Week', pills:[['deze week','Print alle facturen van deze week'],['vorige week','Print alle facturen van vorige week']] },
+      { n:'3.4', l:'Maand', pills:[['deze maand','Print alle facturen van deze maand'],['vorige maand','Print alle facturen van vorige maand']] },
+      { n:'3.5', l:'Van datum t/m datum', fill:'Print de facturen van ' },
+      { n:'3.6', l:'Alleen nog niet geprint', say:'Print alle facturen die nog niet geprint zijn' },
+      { n:'3.7', l:'Factuurnummer', input:'SCH-F26-12', btn:'Zoek', wide:true, run:function(v){ ask('Print factuur ' + v) } },
+      { n:'3.8', l:'Ordernummer', input:'#1234', btn:'Zoek', wide:true, run:function(v){ ask('Print de factuur van order ' + v) } }
+    ], info: 'Tot 01-01-2027 zijn dit proefdocumenten (schaduwfacturen). Daarna zie je een lijst met een vinkje per factuur: Printen (A4) of Openen als PDF.',
+      extra: [['Facturen printen: uitleg', '#helpf']] }
+  };
+  var PERM_OF = { ship:'shipping', price:'labels', inv:'invoices' };
+  function menuItem(code){
+    var lv = { '1':'ship', '2':'price', '3':'inv' }[code.split('.')[0]];
+    if (!lv) return null;
+    var list = MENU[lv].items;
+    for (var i = 0; i < list.length; i++) if (list[i].n === code) return { level: lv, item: list[i] };
+    return null;
+  }
+  function runExtra(c, b){
+    if (c[1]==='#menu') return showMenu('main');
+    if (c[1]==='#test') return printLabels([{ sku:'TEST0001', name:'DEWI TESTETIKET', price_text:'EURO 0,00', copies:1 }], b);
+    if (c[1]==='#help') { var m=addDewi(NL.help,false); m.classList.add('help'); return; }
+    if (c[1]==='#helpf') { var mf=addDewi(NLF.help,false); mf.classList.add('help'); return; }
+    if (c[1]==='#helps') { var ms=addDewi(NLS.help,false); ms.classList.add('help'); return; }
+  }
+  function prefill(t){ q.value=t; q.focus(); q.setSelectionRange(q.value.length,q.value.length); }
+  function runItem(it, val){
+    if (it.run){ val = String(val || '').trim(); if (!val) return false; it.run(val); return true; }
+    if (it.fill){ prefill(it.fill + (val ? val : '')); if (val) ask(q.value); return true; }
+    if (it.say){ ask(it.say); return true; }
+    return false;
+  }
+  function showMenu(level){
+    level = MENU[level] ? level : 'main';
+    if (level !== 'main' && !can(PERM_OF[level])) { addDewi('Die optie staat niet aan voor jou.', false); level = 'main'; }
+    var cfg = MENU[level];
+    var r=document.createElement('div'); r.className='row a';
+    var av=document.createElement('span'); av.className='mini';
+    var m=document.createElement('div'); m.className='msg menu';
+    r.appendChild(av); r.appendChild(m); log.appendChild(r);
+    var h = '';
+    if (level !== 'main') h += '<div class="crumb"><a data-back="1">Hoofdmenu</a> › <b>' + escH(cfg.title) + '</b></div>';
+    else h += '<div class="sec-h">HOOFDMENU</div>';
+    h += '<p class="lead">' + escH(cfg.lead) + '</p>';
+    var items = cfg.items.filter(function(it){ return !it.perm || can(it.perm) });
+    var body = items.map(function(it, i){
+      var nr = '<span class="nr">' + it.n + '</span>';
+      var tx = '<span class="tx"><b>' + escH(it.l) + '</b>' + (it.s ? '<span>' + escH(it.s) + '</span>' : '') + '</span>';
+      if (it.input) return '<div class="it" data-i="' + i + '">' + nr + tx + '<label class="vh" style="position:absolute;left:-9999px" for="mi' + level + i + '">' + escH(it.l) + '</label><input id="mi' + level + i + '" type="text" placeholder="' + escH(it.input) + '"><button type="button" class="b">' + escH(it.btn || 'OK') + '</button></div>';
+      if (it.pills) return '<div class="it" data-i="' + i + '">' + nr + tx + it.pills.map(function(p, k){ return '<button type="button" class="pill" data-k="' + k + '">' + escH(p[0]) + '</button>' }).join('') + '</div>';
+      return '<button type="button" class="it" data-i="' + i + '">' + nr + tx + '</button>';
+    }).join('');
+    if (cfg.grid){
+      var small = [], wide = [];
+      items.forEach(function(it, i){ (it.wide ? wide : small).push(i) });
+      var parts = body.split(/(?=<(?:div|button) [^>]*class="it")/);
+      h += '<div class="sec-h">PER PERIODE</div><div class="grid">' + small.map(function(i){ return parts[i] }).join('') + '</div>'
+        + '<div class="sec-h">OP NUMMER</div>' + wide.map(function(i){ return parts[i] }).join('');
+    } else h += body;
+    if (!items.length) h += '<div class="info">Er staan nog geen opties voor je aan. Vraag Rick om je rechten.</div>';
+    if (cfg.info) h += '<div class="info">' + escH(cfg.info) + '</div>';
+    h += '<div class="foot">' + (level !== 'main' ? '<button type="button" data-back="1">‹ Terug naar hoofdmenu</button>' : '')
+      + (cfg.extra || []).map(function(c, k){ return '<button type="button" data-x="' + k + '">' + escH(c[0]) + '</button>' }).join('')
+      + '<span class="hint">Typ altijd <b>menu</b> om hier terug te komen</span></div>';
+    m.innerHTML = h;
+    m.querySelectorAll('[data-back]').forEach(function(b){ b.onclick = function(){ showMenu('main') } });
+    m.querySelectorAll('[data-x]').forEach(function(b){ b.onclick = function(){ runExtra(cfg.extra[+b.getAttribute('data-x')], b) } });
+    m.querySelectorAll('.it').forEach(function(el){
+      var it = items[+el.getAttribute('data-i')];
+      if (it.go){ el.onclick = function(){ showMenu(it.go) }; return; }
+      if (it.input){
+        var inp = el.querySelector('input'), b = el.querySelector('.b');
+        var go = function(){ if (!runItem(it, inp.value)) inp.focus(); };
+        b.onclick = go; inp.onkeydown = function(e){ if (e.key === 'Enter'){ e.preventDefault(); go() } };
+        return;
+      }
+      if (it.pills){ el.querySelectorAll('.pill').forEach(function(pb){ pb.onclick = function(){ ask(it.pills[+pb.getAttribute('data-k')][1]) } }); return; }
+      el.onclick = function(){ runItem(it, '') };
+    });
+    lastMenu = level;
+    log.scrollTop = log.scrollHeight;
+    return m;
+  }
+  var lastMenu = null;
+  // getypte keuze: "menu", "0", "1", "2.3", "1.1 1882", "3.8 #1878". Geeft true als het een menukeuze was.
+  function menuInput(text){
+    var t = text.trim();
+    if (/^(menu|hoofdmenu|terug|0)$/i.test(t)){ addUser(text); q.value=''; showMenu('main'); return true; }
+    if (/^[123]$/.test(t)){ addUser(text); q.value=''; showMenu({ '1':'ship', '2':'price', '3':'inv' }[t]); return true; }
+    var mm = t.match(/^([123]\.[1-8])(?:\s+(.+))?$/);
+    if (!mm) return false;
+    var f = menuItem(mm[1]);
+    if (!f) return false;
+    addUser(text); q.value='';
+    if (!can(PERM_OF[f.level])) { addDewi('Die optie staat niet aan voor jou.', false); return true; }
+    var it = f.item, val = mm[2] || '';
+    if (it.pills){ if (val){ var pk = /vorig/i.test(val) ? 1 : 0; ask(it.pills[pk][1]); } else showMenu(f.level); return true; }
+    if ((it.run || it.fill) && !val){ if (it.run) showMenu(f.level); else runItem(it, ''); return true; }
+    runItem(it, val);
+    return true;
+  }
   function staffChips(){
     chips.innerHTML='';
-    staffCfg().menu.forEach(function(c){
-      var b=document.createElement('button'); b.type='button'; b.textContent=c[0];
-      if (c[1].charAt(0)==='#') b.className='alt';
-      b.onclick=function(){
-        if (c[1]==='#test') return printLabels([{ sku:'TEST0001', name:'DEWI TESTETIKET', price_text:'EURO 0,00', copies:1 }], b);
-        if (c[1]==='#help') { var m=addDewi(NL.help,false); m.classList.add('help'); return; }
-        if (c[1]==='#helpf') { var mf=addDewi(NLF.help,false); mf.classList.add('help'); return; }
-        if (c[1]==='#helps') { var ms=addDewi(NLS.help,false); ms.classList.add('help'); return; }
-        if (c[1]==='#mrw') return addMrwCard('');
-        if (/\s$/.test(c[1])) { q.value=c[1]; q.focus(); q.setSelectionRange(q.value.length,q.value.length); }
-        else ask(c[1]);
-      };
-      chips.appendChild(b);
-    });
+    var b=document.createElement('button'); b.type='button'; b.textContent='Hoofdmenu'; b.onclick=function(){ showMenu('main') };
+    chips.appendChild(b);
   }
   function enterStaff(first){
     document.body.classList.add('staff');
@@ -435,20 +590,22 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     staffChips();
     caret.style.display='';
     var hi = nlHello();
-    if (first && staffHist.length){ intro.innerHTML=md(hi); caret.style.display='none'; return; }
+    q.placeholder = 'Typ een nummer (bijv. 1 of 2.1), "menu", of stel je vraag';
+    if (first && staffHist.length){ intro.innerHTML=md(hi); caret.style.display='none'; showMenu('main'); return; }
     intro.textContent='';
-    speak(intro, hi, function(){ caret.style.display='none' });
+    speak(intro, hi, function(){ caret.style.display='none'; showMenu('main') });
   }
   // "verzendetiket 1882", "mrw #HDB26-1882", "zending 1882": rechtstreeks naar de MRW-kaart, niet naar Claude
   function matchShip(text){
     if (!can('shipping')) return null;
-    var m = text.match(/\b(?:verzend\w*|mrw|zending|pakket|label\s+order)\b[^#\d]{0,25}(#?(?:HDB\d{2}-?)?\d{3,6})\b/i);
+    var m = text.match(/\b(?:verzend\w*|mrw|zending|pakket|label\s+order|duplica\w*)\b[^#\d]{0,40}(#?(?:HDB\d{2}-?)?\d{3,6})\b/i);
     if (!m && !can('labels') && !can('invoices')) m = text.trim().match(/^(#?(?:HDB\d{2}-?)?\d{3,6})$/i);
     return m ? m[1] : null;
   }
   function askStaff(text){
+    if (menuInput(text)) return;
     var shipOrder = matchShip(text);
-    if (shipOrder){ addUser(text); q.value=''; return addMrwCard(shipOrder); }
+    if (shipOrder){ addUser(text); q.value=''; return addMrwCard(shipOrder, /duplica/i.test(text) ? 'dup' : /bevestig/i.test(text) ? 'confirm' : ''); }
     addUser(text);
     staffHist.push({role:'user', content:text});
     send.disabled=true; q.value='';
@@ -801,7 +958,11 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     };
     fr.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>' + SHIP_CSS + '</style></head><body>' + pages.join('') + '</body></html>';
   }
-  function addMrwCard(orderInput){
+  // kind (29-11): '' = 1.1 verzendetiket maken, 'dup' = 1.2 Duplicaat Verzendetiket (alleen bestaande zendingen, nooit naar MRW),
+  // 'confirm' = 1.3 Verzendbevestiging verzenden (live zending nu als verzonden in Shopify -> verzendmail; in test/PRE alleen melding)
+  function addMrwCard(orderInput, kind){
+    kind = kind || '';
+    var TITLE = kind === 'dup' ? 'Duplicaat Verzendetiket' : kind === 'confirm' ? 'Verzendbevestiging verzenden' : 'Verzendetiket MRW';
     var r=document.createElement('div'); r.className='row a';
     var m=document.createElement('div'); m.className='msg job';
     r.appendChild(m); log.appendChild(r);
@@ -813,7 +974,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       return '';
     }
     function askOrder(msg){
-      m.innerHTML = '<h4>Verzendetiket MRW</h4>' + (msg ? '<div class="note">' + escH(msg) + '</div>' : '')
+      m.innerHTML = '<h4>' + TITLE + '</h4>' + (msg ? '<div class="note">' + escH(msg) + '</div>' : '')
         + '<div class="frm"><label>Ordernummer<input class="ord" type="text" placeholder="1882 of #HDB26-1882" value="' + escH(orderInput || '') + '"></label>'
         + '<div class="acts" style="margin:0"><button type="button" class="go">Zoeken</button></div></div>';
       var inp = m.querySelector('.ord'), go = m.querySelector('.go');
@@ -825,7 +986,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     function lookup(val){
       val = String(val || '').trim(); if (!val) return askOrder('Vul een ordernummer in.');
       orderInput = val;
-      m.innerHTML = '<h4>Verzendetiket MRW</h4><div class="prog">Order ' + escH(val) + ' ophalen…</div>';
+      m.innerHTML = '<h4>' + TITLE + '</h4><div class="prog">Order ' + escH(val) + ' ophalen…</div>';
       mrwPost({ action:'lookup', order: val }).then(function(j){
         if (!j.ok) return askOrder(j.reply || 'Order niet gevonden.');
         st.order = j.order; st.mode = j.mode; show(j);
@@ -840,8 +1001,13 @@ body.staff .chips button.alt{background:var(--hdb-white)}
           + (x.fulfill_status === 'pending' && x.fulfill_at ? ' · verzonden + verzendmail: ' + escH(new Date(x.fulfill_at).toLocaleString('nl-NL', { weekday:'short', day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' })) : '')
           + (x.fulfill_status === 'done' ? ' · verzonden in Shopify' : '') + (x.fulfill_status === 'error' || x.fulfill_status === 'skipped' ? ' · LET OP: niet als verzonden gemarkeerd' : '') + '<button type="button" data-id="' + escH(x.id) + '">Duplicaat Verzendetiket</button></div>';
       }).join('');
-      var blocked = o.cancelled || !o.address;
-      m.innerHTML = '<h4>Verzendetiket MRW · ' + escH(o.name) + badge() + '</h4>'
+      var blocked = o.cancelled || !o.address || kind !== '';
+      var kindNote = '';
+      if (kind === 'dup') kindNote = (j.shipments || []).length ? '<div class="note">Kies hieronder de zending en klik op <b>Duplicaat Verzendetiket</b>. Er gaat niets opnieuw naar MRW.</div>'
+        : '<div class="warn">Voor deze order is nog geen verzendetiket gemaakt, dus een duplicaat kan nog niet. <button type="button" class="sec to11">Etiket maken (1.1)</button></div>';
+      if (kind === 'confirm') kindNote = '<div class="note">Hiermee wordt de order <b>nu</b> als verzonden gemarkeerd in Shopify met het MRW-nummer, en krijgt de klant direct de verzendmail (in plaats van om 18:00 op de volgende werkdag).</div>'
+        + '<div class="acts"><button type="button" class="cf">Verzendbevestiging nu versturen</button><span class="prog"></span></div>';
+      m.innerHTML = '<h4>' + TITLE + ' · ' + escH(o.name) + badge() + '</h4>'
         + '<div class="meta">' + escH(o.shipping_method || '') + ' · ' + o.items + ' artikel' + (o.items === 1 ? '' : 'en') + ' · gewicht volgens Shopify ' + o.weight_kg + ' kg'
         + ' · ' + escH(({UNFULFILLED:'nog niet verzonden',FULFILLED:'verzonden',PARTIALLY_FULFILLED:'deels verzonden'})[o.fulfillment] || String(o.fulfillment || '').toLowerCase()) + '</div>'
         + modeNote()
@@ -850,6 +1016,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
           + '<br>' + escH(a.zip) + ' ' + escH(a.city) + (a.province ? ' (' + escH(a.province) + ')' : '') + ' · ' + escH(a.country)
           + (o.phone ? '<br>Tel. ' + escH(o.phone) : '') + (o.email ? ' · ' + escH(o.email) : '') + '</div>' : '<div class="warn">Geen verzendadres (winkel- of afhaalorder?).</div>')
         + (o.tracking && o.tracking.length ? '<div class="note">Al volgnummer in Shopify: ' + escH(o.tracking.join(', ')) + '</div>' : '')
+        + kindNote
         + (ships ? '<div class="ships"><div class="sl-h" style="border:0">Eerder aangemaakt</div>' + ships + '</div>' : '')
         + (blocked ? '' : '<div class="frm">'
           + '<label>Colli<input class="colli" type="number" min="1" max="20" value="' + (d.colli || 1) + '"></label>'
@@ -864,7 +1031,23 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       var go = m.querySelector('.go'), pdfBtn = m.querySelector('.pdf');
       if (pdfBtn && st.pdfUrl){ pdfBtn.style.display = ''; pdfBtn.onclick = function(){ window.open(st.pdfUrl, '_blank') } }
       if (go) go.onclick = function(){ create(go) };
+      var to11 = m.querySelector('.to11'); if (to11) to11.onclick = function(){ kind = ''; TITLE = 'Verzendetiket MRW'; blocked = false; show(j) };
+      var cf = m.querySelector('.cf'); if (cf) cf.onclick = function(){ confirmNow(cf) };
+      if (kind !== 'dup') m.querySelectorAll('.ships button').forEach(function(b){ if (kind === 'confirm') b.style.display = 'none' });
       log.scrollTop = log.scrollHeight;
+    }
+    function confirmNow(btn){
+      if (st.busy) return; st.busy = true; btn.disabled = true;
+      var prog = m.querySelector('.prog'); if (prog) prog.textContent = 'Bezig…';
+      mrwPost({ action:'lookup', confirm:true, order: st.order.name }).then(function(j){
+        st.busy = false; if (prog) prog.textContent = '';
+        var txt = j.reply || (j.ok ? 'Verzendbevestiging verstuurd.' : 'Er ging iets mis.');
+        mrwPost({ action:'lookup', order: st.order.name }).then(function(k){
+          if (k.ok){ st.mode = k.mode; show(k, '<div class="' + (j.ok ? 'note' : 'warn') + '">' + escH(txt) + '</div>') }
+          else m.querySelector('.res').innerHTML = '<div class="' + (j.ok ? 'note' : 'warn') + '">' + escH(txt) + '</div>';
+          if (j.ok){ var b2 = m.querySelector('.cf'); if (b2) b2.disabled = true; }
+        }).catch(function(){ m.querySelector('.res').innerHTML = '<div class="note">' + escH(txt) + '</div>' });
+      }).catch(function(e){ st.busy = false; btn.disabled = false; if (prog) prog.textContent = ''; if (e && e.message === 'session') return; m.querySelector('.res').innerHTML = '<div class="warn">Geen verbinding. Controleer de order in Shopify voordat je het opnieuw probeert.</div>' });
     }
     function done(j, btn){
       var res = m.querySelector('.res'), prog = m.querySelector('.prog');
@@ -973,7 +1156,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     if (history.length && first){ intro.innerHTML=md(hi); showChips(); return; }
     intro.textContent='';
     // even wachten tot de stuiter-binnenkomst bijna klaar is
-    setTimeout(function(){ speak(intro, hi, showChips) }, first && !reduce ? 900 : 0);
+    setTimeout(function(){ if (staff) return; speak(intro, hi, showChips) }, first && !reduce ? 900 : 0);
   }
   document.querySelectorAll('[data-l]').forEach(function(b){ b.onclick=function(){ if(lang===b.getAttribute('data-l')) return; lang=b.getAttribute('data-l'); TRK.ev('chat_lang', lang); render(false) } });
 
