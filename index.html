@@ -485,10 +485,10 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       { n:'3', l:'Facturen printen', s:'Per periode, factuur- of ordernummer · A4', go:'inv', perm:'invoices' }
     ] },
     ship: { title: 'Verzendetiketten printen', lead: 'Wat wil je doen? Vul het ordernummer in.', items: [
-      { n:'1.1', l:'Verzendetiket printen voor order', input:'#1234', btn:'Print', run:function(v){ addMrwCard(v, '') } },
-      { n:'1.2', l:'Duplicaat Verzendetiket voor order', input:'#1234', btn:'Print', run:function(v){ addMrwCard(v, 'dup') }, s:'Print een bestaand etiket opnieuw, gaat nooit opnieuw naar MRW' },
-      { n:'1.3', l:'Verzendbevestiging verzenden voor order', input:'#1234', btn:'Open', run:function(v){ addMrwCard(v, 'confirm') }, s:'Nu versturen in plaats van om 18:00, of opnieuw als de klant hem niet ontving' }
-    ], extra: [['Verzendprinter instellen', '#helps']] },
+      { n:'1.1', l:'Verzendetiket printen voor order', input:'#1234', btn:'Print', latest:'ship', run:function(v){ addMrwCard(v, '') } },
+      { n:'1.2', l:'Duplicaat Verzendetiket voor order', input:'#1234', btn:'Print', latest:'ship', run:function(v){ addMrwCard(v, 'dup') }, s:'Print een bestaand etiket opnieuw, gaat nooit opnieuw naar MRW' },
+      { n:'1.3', l:'Verzendbevestiging verzenden voor order', input:'#1234', btn:'Open', latest:'ship', run:function(v){ addMrwCard(v, 'confirm') }, s:'Nu versturen in plaats van om 18:00, of opnieuw als de klant hem niet ontving' }
+    ], info: 'Laatste 10 klapt de nieuwste verzendorders uit (met adres, zonder kassa- en afhaalorders), met per order de knop om direct verder te gaan.', extra: [['Verzendprinter instellen', '#helps']] },
     price: { title: 'Prijsetiketten printen', lead: 'Hoe wil je de producten kiezen?', items: [
       { n:'2.1', l:'Per stuk (één SKU)', s:'bv. DE26020234', fill:'Print etiketten voor SKU ' },
       { n:'2.2', l:'Meerdere SKU\'s', s:'Plak of typ een lijst, gescheiden door komma of enter', fill:'Print etiketten voor deze SKU\'s: ' },
@@ -576,6 +576,50 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       load();
     };
   }
+  // "Laatste 10" verzendetiketten (30-11): nieuwste verzendorders via dewi-mrw action 'recent' (HDB · CUSTSERV · Dewi Verzendetiket MRW),
+  // zonder Claude. Per order de knop van het menu-item: 1.1 Print, 1.2 Duplicaat, 1.3 Open -> dezelfde MRW-kaart als met het ordernummer.
+  function shipLatestToggle(el, it){
+    var tg = el.querySelector('.tg'), box = el.querySelector('.lst'), orders = null, at = 0;
+    var BTN = it.n === '1.2' ? 'Duplicaat' : it.n === '1.3' ? 'Open' : 'Print';
+    function when(d){ var t = new Date(d); if (isNaN(t)) return ''; return t.toLocaleDateString('nl-NL', { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit' }) + ' ' + t.toLocaleTimeString('nl-NL', { timeZone:'Europe/Madrid', hour:'2-digit', minute:'2-digit' }); }
+    function status(o){
+      var m = o.mrw;
+      if (m && m.mode === 'live') return 'MRW ' + (m.numero_envio || '') + (m.fulfill_status === 'done' || o.fulfillment === 'FULFILLED' ? ' · verzonden' : ' · etiket gemaakt');
+      if (o.fulfillment === 'FULFILLED') return 'Verzonden' + (o.tracking && o.tracking.length ? ' · ' + o.tracking[0] : '');
+      if (o.fulfillment === 'PARTIALLY_FULFILLED') return 'Deels verzonden';
+      if (m) return m.mode === 'test' ? 'Proefetiket (test)' : 'Proefzending (MRW-test)';
+      return 'Nog geen etiket';
+    }
+    function render(){
+      if (!orders || !orders.length){ box.innerHTML = '<div class="msgl">Geen recente verzendorders gevonden.</div>'; return; }
+      box.innerHTML = '<table><tbody>' + orders.map(function(o, i){
+        var pay = o.financial && o.financial !== 'PAID' ? ' · ' + ({ PENDING:'nog niet betaald', EXPIRED:'betaling verlopen', REFUNDED:'terugbetaald', PARTIALLY_REFUNDED:'deels terugbetaald', AUTHORIZED:'geautoriseerd' }[o.financial] || o.financial.toLowerCase()) : '';
+        return '<tr><td><b>' + escH(o.name) + '</b><br><span style="opacity:.8">' + escH(when(o.date)) + escH(pay) + '</span></td>'
+          + '<td>' + escH(o.customer || '') + '<br><span style="opacity:.8">' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</span></td>'
+          + '<td class="r">' + escH(eur(o.total)) + '</td>'
+          + '<td class="st">' + escH(status(o)) + '</td>'
+          + '<td class="r"><button type="button" class="pr" data-k="' + i + '">' + BTN + '</button></td></tr>';
+      }).join('') + '</tbody></table>';
+      box.querySelectorAll('.pr').forEach(function(b){ b.onclick = function(){ it.run(orders[+b.getAttribute('data-k')].name) } });
+    }
+    function load(){
+      box.hidden = false; box.innerHTML = '<div class="msgl">Orders ophalen…</div>';
+      return mrwPost({ action:'recent' }).then(function(j){
+        if (j && j.mode){ shipMode = j.mode; paintShipMode(); }
+        if (!j || j.ok !== true){ box.innerHTML = '<div class="msgl">' + escH((j && j.reply) || 'De orders konden niet worden opgehaald. Probeer het opnieuw.') + '</div>'; orders = null; return; }
+        orders = j.orders || []; at = Date.now();
+        render();
+      }).catch(function(e){ if (String(e && e.message) !== 'session') box.innerHTML = '<div class="msgl">Geen verbinding. Probeer het opnieuw.</div>'; orders = null; });
+    }
+    tg.onclick = function(){
+      var open = box.hidden;
+      tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+      tg.textContent = open ? 'Laatste 10 ▴' : 'Laatste 10 ▾';
+      if (!open){ box.hidden = true; return; }
+      if (orders && Date.now() - at < 60000){ box.hidden = false; return; }
+      load();
+    };
+  }
   function showMenu(level){
     level = MENU[level] ? level : 'main';
     if (level !== 'main' && !can(PERM_OF[level])) { addDewi('Die optie staat niet aan voor jou.', false); level = 'main'; }
@@ -619,7 +663,8 @@ body.staff .chips button.alt{background:var(--hdb-white)}
         var inp = el.querySelector('input'), b = el.querySelector('.b');
         var go = function(){ if (!runItem(it, inp.value)) inp.focus(); };
         b.onclick = go; inp.onkeydown = function(e){ if (e.key === 'Enter'){ e.preventDefault(); go() } };
-        if (it.latest) latestToggle(el, it.latest);
+        if (it.latest === 'ship') shipLatestToggle(el, it);
+        else if (it.latest) latestToggle(el, it.latest);
         return;
       }
       if (it.pills){ el.querySelectorAll('.pill').forEach(function(pb){ pb.onclick = function(){ ask(it.pills[+pb.getAttribute('data-k')][1]) } }); return; }
