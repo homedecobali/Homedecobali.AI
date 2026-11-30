@@ -2,6 +2,21 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+/* 30-11: rechtstreeks bezoek aan homedecobali.ai gaat naar de Soporte-pagina in de winkel.
+   Niet doorsturen: de chat zelf in die pagina (?embed=1 of in een iframe). Taal, ordernummer en utm gaan mee. */
+(function(){try{
+  var p=new URLSearchParams(location.search);
+  if(p.get('embed')==='1'||window.self!==window.top)return;
+  var l=p.get('lang'),pre=l==='pt'?'/pt':l==='en'?'/en':'';
+  var q=new URLSearchParams();
+  var o=(p.get('order')||'').replace(/[^#A-Za-z0-9-]/g,'').slice(0,20);
+  if(o)q.set('order',o);
+  ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){if(p.get(k))q.set(k,p.get(k))});
+  var s=q.toString();
+  location.replace('https://homedecobali.es'+pre+'/pages/soporte'+(s?'?'+s:''));
+}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dewi · HomeDecoBali</title>
 <meta name="robots" content="noindex">
