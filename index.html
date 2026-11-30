@@ -350,6 +350,9 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   function sdel(k){ try{ sessionStorage.removeItem(k) }catch(e){} }
   var staff = jget('hdbai_staff');
   if (staff && (!staff.token || !staff.expires_at || new Date(staff.expires_at) <= new Date())) { staff = null; sdel('hdbai_staff'); }
+  // 30-11 (Rick): medewerkers werken niet meer in Dewi maar in HDB Gestión (homedecobali.ai/gestion/).
+  // Een oude medewerkersessie in deze chat wordt daarom niet meer geopend.
+  if (staff) { staff = null; sdel('hdbai_staff'); sdel('hdbai_shist'); sdel('hdbai_job'); }
   var staffHist = jget('hdbai_shist') || [];
   var lastJob = jget('hdbai_job');
   var NL = {
@@ -448,21 +451,48 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
       .then(function(r){ return r.json().catch(function(){ return {} }).then(function(j){ j._status = r.status; return j }) });
   }
+  // 30-11 (Rick): naam + code in een regel -> HDB Gestión opent automatisch in een eigen venster op volle schermgrootte.
+  // Dewi blijft daarna gewoon de klantchat; in Dewi zelf is geen medewerkermodus meer.
+  // Het venster wordt al bij het verzenden geopend (anders blokkeert de browser het) en na een geslaagde login naar Gestión gestuurd;
+  // de sessie gaat mee in het #-deel van de link (komt nooit bij een server) en Gestión haalt die meteen uit de adresbalk.
+  var GESTION = 'https://homedecobali.ai/gestion/';
+  function openGestionWin(){
+    var w = null;
+    try {
+      var W = screen.availWidth || 1280, H = screen.availHeight || 800;
+      w = window.open('', 'hdb-gestion', 'popup=yes,left=0,top=0,width=' + W + ',height=' + H);
+      if (w) { try { w.document.title = 'HDB Gestión'; w.document.body.innerHTML = '<p style="font-family:Georgia,serif;color:#5C5245;background:#EFE6D6;margin:0;padding:48px;min-height:100vh">HDB Gestión wordt geopend…</p>'; } catch (e) {} }
+    } catch (e) { w = null; }
+    return w;
+  }
   function staffLogin(m, original){
     chips.innerHTML=''; addUser(original.replace(/\d{4,8}/g,'••••'));
     send.disabled=true; q.value='';
+    var win = openGestionWin();
     var dots=addDots();
     post(STAFF_EP,{action:'login', name:m.name, code:m.code})
       .then(function(j){
         dots.remove();
         if (j.ok && j.staff && j.staff.token){
-          staff = j.staff; sset('hdbai_staff', JSON.stringify(staff));
+          var s = j.staff;
           try{ localStorage.setItem('hdb_nt','1') }catch(e){}
-          staffHist = []; lastJob = null; saveStaff();
-          enterStaff(true);
-        } else addDewi(j.reply || 'Inloggen lukte niet. Probeer het opnieuw.', true);
+          var url = GESTION + '#s=' + encodeURIComponent(JSON.stringify({ name:s.name, display_name:s.display_name, perms:s.perms || [], token:s.token, expires_at:s.expires_at }));
+          var opened = false;
+          if (win && !win.closed) { try { win.location.replace(url); opened = true; } catch (e) {} }
+          if (!opened) { try { opened = !!window.open(url, 'hdb-gestion'); } catch (e) {} }
+          if (opened) { addDewi('Hoi ' + s.display_name + '! HDB Gestión is geopend in een eigen venster. Daar doe je al je werk; hier in Dewi is geen medewerkermodus meer.', true); return; }
+          var mm = addDewi('Hoi ' + s.display_name + '! Je browser hield het nieuwe venster tegen. Klik hieronder om HDB Gestión te openen.', false);
+          var a = document.createElement('a');
+          a.href = url; a.target = 'hdb-gestion'; a.textContent = 'Open HDB Gestión';
+          a.style.cssText = 'display:inline-block;margin-top:8px;background:#7A5230;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none';
+          a.onclick = function(){ setTimeout(function(){ a.remove() }, 500) };
+          mm.appendChild(document.createElement('br')); mm.appendChild(a);
+        } else {
+          if (win && !win.closed) win.close();
+          addDewi(j.reply || 'Inloggen lukte niet. Probeer het opnieuw.', true);
+        }
       })
-      .catch(function(){ dots.remove(); addDewi('Geen verbinding. Probeer het opnieuw.', true) })
+      .catch(function(){ dots.remove(); if (win && !win.closed) win.close(); addDewi('Geen verbinding. Probeer het opnieuw.', true) })
       .then(function(){ send.disabled=false; q.focus() });
   }
   function leaveStaff(msg){

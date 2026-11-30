@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HDB Gestión · HomeDecoBali</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../assets/dewi.jpg">
+<style>
+:root{--hdb-sand:#EFE6D6;--hdb-cream:#FAF6EF;--hdb-border:#E2D6C2;--hdb-soft:#F3EBDD;--hdb-brand:#7A5230;--hdb-copper:#A4763F;--hdb-espresso:#3B2F24;--hdb-text:#5C5245;--hdb-footer-text:#D8CBB4;--hdb-white:#FFFFFF;--hdb-font:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--hdb-sand);color:var(--hdb-text);font-family:var(--hdb-font);font-size:16px;line-height:1.45;display:flex;flex-direction:column;min-height:100vh}
+a{color:var(--hdb-brand)}a:hover{color:var(--hdb-espresso)}
+button,input,select,textarea{font:inherit}
+.vh{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+:focus-visible{outline:3px solid var(--hdb-copper);outline-offset:2px}
+/* kop */
+header.top{background:var(--hdb-espresso);color:var(--hdb-cream)}
+.top .in{max-width:1400px;margin:0 auto;padding:0 28px;display:flex;flex-wrap:wrap;align-items:center;gap:20px;min-height:76px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--hdb-cream)}
+.brand img{height:40px;width:auto;display:block}
+.brand span{font-size:13px;letter-spacing:2px;color:var(--hdb-footer-text);text-transform:uppercase}
+nav.main{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto;justify-content:center}
+.dd{position:relative}
+.dd>button{background:transparent;border:0;border-bottom:3px solid transparent;color:var(--hdb-cream);font-size:16px;padding:14px 18px 11px;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:48px}
+.dd>button svg{width:12px;height:12px}
+.dd>button[aria-expanded=true],.dd.cur>button{border-bottom-color:var(--hdb-copper);background:#5C4633}
+.dd .pan{position:absolute;top:100%;left:0;z-index:50;min-width:340px;background:var(--hdb-cream);border:1px solid var(--hdb-border);border-top:3px solid var(--hdb-copper);box-shadow:0 12px 28px rgba(59,47,36,.18);padding:6px 0;display:none}
+.dd .pan.open{display:block}
+.dd .pan a{display:block;padding:11px 20px;text-decoration:none;border-bottom:1px solid var(--hdb-soft)}
+.dd .pan a:last-child{border-bottom:0}
+.dd .pan a b{display:block;font-weight:normal;color:var(--hdb-espresso)}
+.dd .pan a span{display:block;font-size:13px;color:var(--hdb-text)}
+.dd .pan a:hover,.dd .pan a:focus{background:var(--hdb-soft)}
+.user{display:flex;align-items:center;gap:12px}
+.user .av{width:36px;height:36px;border-radius:50%;background:var(--hdb-copper);color:#fff;display:flex;align-items:center;justify-content:center}
+.user .nm{line-height:1.25}.user .nm small{display:block;font-size:12px;color:var(--hdb-footer-text)}
+.user button{background:transparent;color:var(--hdb-footer-text);border:1px solid #6b5a49;padding:8px 12px;font-size:13px;cursor:pointer;min-height:40px}
+.user button:hover{color:#fff;border-color:var(--hdb-copper)}
+/* subbalk */
+.sub{background:var(--hdb-cream);border-bottom:1px solid var(--hdb-border)}
+.sub nav{max-width:1400px;margin:0 auto;padding:0 28px;display:flex;flex-wrap:wrap;gap:2px}
+.sub a{padding:13px 16px 10px;text-decoration:none;border-bottom:3px solid transparent;font-size:15px}
+.sub a[aria-current=page]{color:var(--hdb-espresso);border-bottom-color:var(--hdb-brand)}
+/* inhoud */
+main{flex:1 1 auto;width:100%;max-width:1400px;margin:0 auto;padding:32px 28px 48px}
+h1{margin:0;font-size:30px;font-weight:normal;color:var(--hdb-espresso)}
+h2{margin:0 0 6px;font-size:22px;font-weight:normal;color:var(--hdb-espresso)}
+.kick{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--hdb-brand)}
+.lead{margin:6px 0 0}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
+.panel{background:var(--hdb-cream);border:1px solid var(--hdb-border);padding:24px}
+.cols{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.cols>.wide{flex:999 1 560px;min-width:0}.cols>.side{flex:1 1 500px;min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.card h2{font-size:24px}
+.card .live{font-size:15px;color:var(--hdb-brand);margin:6px 0 10px;min-height:22px}
+.card .links{border-top:1px solid var(--hdb-border);margin-top:12px}
+.card .links a{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--hdb-soft);text-decoration:none}
+.btn{background:var(--hdb-brand);color:#fff;border:0;padding:12px 20px;min-height:46px;cursor:pointer;font-size:16px}
+.btn:hover{background:var(--hdb-espresso)}.btn:disabled{opacity:.5;cursor:default}
+.btn.sec{background:#fff;color:var(--hdb-brand);border:1px solid var(--hdb-brand)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:#fff;color:var(--hdb-espresso);border:1px solid var(--hdb-border);padding:10px 16px;min-height:44px;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--hdb-brand);color:#fff;border-color:var(--hdb-brand)}
+.f{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin-top:16px}
+.f label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--hdb-espresso)}
+.f input,.f select,.f textarea{padding:10px 12px;border:1px solid var(--hdb-border);background:#fff;color:var(--hdb-espresso);min-height:46px;font-size:16px}
+.f textarea{min-height:110px;width:min(520px,100%);resize:vertical}
+.f .chk{flex-direction:row;align-items:center;gap:8px;min-height:46px}
+.f .chk input{width:20px;height:20px;min-height:0}
+.opts{background:var(--hdb-soft);padding:16px;margin-top:18px}
+.hint{font-size:14px;margin-top:10px}
+.tblw{overflow-x:auto}
+table.list{width:100%;border-collapse:collapse;font-size:15px;min-width:640px;background:#fff}
+table.list th{text-align:left;font-weight:normal;color:var(--hdb-brand);font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:10px;border-bottom:1px solid var(--hdb-border);background:var(--hdb-soft)}
+table.list td{padding:10px;border-bottom:1px solid var(--hdb-soft);vertical-align:middle}
+table.list td.r{text-align:right;white-space:nowrap}
+table.list .tag{font-size:13px;padding:3px 9px;background:var(--hdb-soft);color:var(--hdb-brand);display:inline-block}
+table.list .tag.done{background:var(--hdb-border);color:var(--hdb-espresso)}
+table.list button{background:var(--hdb-brand);color:#fff;border:0;padding:8px 14px;min-height:38px;cursor:pointer;font-size:14px}
+.msgl{padding:12px 0}
+#res:empty{display:none}
+#res{margin-top:24px}
+.help ol{margin:8px 0 0 20px;padding:0}.help li{margin:6px 0}
+footer.bot{background:var(--hdb-espresso);color:var(--hdb-footer-text);font-size:13px}
+footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--hdb-espresso);color:var(--hdb-cream);padding:14px 20px;max-width:min(640px,92vw);box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:100;display:none}
+/* inloggen */
+.login{max-width:440px;margin:8vh auto 0}
+.login .panel{padding:32px}
+.login .f{flex-direction:column;align-items:stretch}
+.err{color:#8a2a1a;margin-top:12px;min-height:22px}
+/* kaarten (overgenomen uit Dewi, groter op volle breedte) */
+.job{background:var(--hdb-cream);border:1px solid var(--hdb-border);padding:24px;margin-bottom:24px;white-space:normal}
+.job h4{margin:0 0 6px;font-weight:normal;color:var(--hdb-espresso);font-size:22px}
+.job .meta{font-size:14px;margin-bottom:12px}
+.job .tbl{max-height:60vh;overflow:auto;border:1px solid var(--hdb-border);background:#fff}
+.job table{border-collapse:collapse;width:100%;font-size:15px}
+.job th,.job td{padding:8px 10px;border-bottom:1px solid var(--hdb-soft);text-align:left;vertical-align:middle}
+.job th{position:sticky;top:0;background:var(--hdb-soft);font-weight:normal;color:var(--hdb-brand);font-size:13px}
+.job td.n{white-space:nowrap}
+.job td s{opacity:.55;font-size:12px;margin-right:4px}
+.job input[type=number]{width:70px;padding:6px;border:1px solid var(--hdb-border)}
+.job input[type=checkbox]{width:18px;height:18px}
+.job .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.job .acts button{background:var(--hdb-brand);color:#fff;border:0;padding:12px 20px;min-height:46px;font-size:16px;cursor:pointer}
+.job .acts button.sec{background:#fff;color:var(--hdb-brand);border:1px solid var(--hdb-brand)}
+.job .acts button:disabled{opacity:.5;cursor:default}
+.job .note{font-size:14px;margin-top:8px}
+.job td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.job td a{color:var(--hdb-brand)}
+.job td.st{font-size:13px}
+.job tr.off td{opacity:.5}
+.job .prog{font-size:14px}
+.job .mode{display:inline-block;font-size:12px;padding:2px 8px;margin-left:8px;vertical-align:3px;background:#fde7c7;color:#7a4a10;border:1px solid #e8c48f}
+.job .mode.live{background:#dff3e4;color:#1f6b34;border-color:#a9d9b5}
+.job .warn{font-size:14px;margin:8px 0;padding:10px 12px;background:#fff4e0;border:1px solid #f0d3a2}
+.job .addr{font-size:15px;line-height:1.5;background:#fff;border:1px solid var(--hdb-border);padding:12px 14px;margin:8px 0}
+.job .frm{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-top:12px}
+.job .frm label{display:flex;flex-direction:column;font-size:14px;gap:6px;color:var(--hdb-espresso)}
+.job .frm input{font-size:16px;padding:8px 10px;border:1px solid var(--hdb-border);width:100px;min-height:44px;background:#fff}
+.job .frm input.ord{width:200px}
+.job .frm .dims{display:flex;gap:6px;align-items:center}.job .frm .dims input{width:70px}
+.job .ships{font-size:14px;margin-top:12px}
+.job .ships div{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--hdb-border)}
+.job .ships button{background:#fff;color:var(--hdb-brand);border:1px solid var(--hdb-brand);padding:6px 12px;font-size:14px;cursor:pointer}
+.prev{margin:12px 0 6px;display:flex;gap:14px;flex-wrap:wrap}
+.prev .lblwrap{width:89mm;height:36mm;box-shadow:0 1px 4px rgba(59,47,36,.25);border-radius:2mm;background:#fff;overflow:hidden}
+/* etiket 30321 (89 x 36 mm), maten 1-op-1 uit het DYMO-sjabloon Etiket1.label */
+.lbl{position:relative;width:89mm;height:36mm;overflow:hidden;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
+.lbl .a{position:absolute;left:5.68mm;top:4.41mm;width:59.36mm;height:12.45mm;display:flex;align-items:center;overflow:hidden}
+.lbl .p{position:absolute;left:5.68mm;top:22.07mm;width:21.59mm;height:3.81mm;display:flex;align-items:flex-start;overflow:hidden}
+.lbl .a span,.lbl .p span{white-space:pre;line-height:1.12;display:block}
+.lbl .a span{font-weight:bold}
+.lbl img{position:absolute;left:66.01mm;top:3.28mm;width:21.04mm;height:29.88mm;object-fit:contain}
+.lbl svg.bc{position:absolute;left:5.68mm;top:26.6mm;height:7mm;shape-rendering:crispEdges}
+@media (max-width:700px){.top .in,.sub nav,main{padding-left:16px;padding-right:16px}.dd .pan{min-width:280px}}
+</style>
+</head>
+<body>
+<header class="top" id="top" hidden>
+  <div class="in">
+    <a class="brand" href="#/"><img src="https://res.cloudinary.com/dkujwmni2/image/upload/w_320,f_png/4349_wit_rnt5kk.png" alt="HomeDecoBali"><span>Gestión</span></a>
+    <nav class="main" id="nav" aria-label="Hoofdmenu"></nav>
+    <div class="user">
+      <span class="av" id="av" aria-hidden="true"></span>
+      <span class="nm"><span id="uname"></span><small id="usess"></small></span>
+      <button type="button" id="fs">Volledig scherm</button>
+      <button type="button" id="logout">Uitloggen</button>
+    </div>
+  </div>
+</header>
+<div class="sub" id="sub" hidden><nav id="subnav" aria-label="Submenu"></nav></div>
+<main id="main"></main>
+<footer class="bot" id="bot" hidden><div><span>HomeDecoBali · Handmade Bali Treasures · intern beheersysteem</span><span id="fmode"></span></div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  'use strict';
+  // HDB Gestión (30-11): beheersysteem voor medewerkers op volle schermbreedte.
+  // Inloggen gebeurt in Dewi (naam + code in een regel); Dewi opent dit venster met de sessie in #s=… (fragment gaat nooit naar een server).
+  // Backend: n8n CUSTSERV — webhook dewi-staff (login/logout, direct find_labels / list_categories / find_invoices, printed)
+  // en webhook dewi-mrw (recent / lookup / create / reprint / confirm). Codes staan nooit in deze pagina.
+  try { window.opener = null; } catch (e) {}
+  var STAFF_EP = 'https://homedecobali.app.n8n.cloud/webhook/dewi-staff';
+  var LOGO = '../assets/etiket-logo.png';
+  var NAMES = ['Sanne', 'Lisette', 'Marco'];
+  var main = document.getElementById('main');
+  function sget(k){ try{ return sessionStorage.getItem(k) }catch(e){ return null } }
+  function sset(k,v){ try{ sessionStorage.setItem(k,v) }catch(e){} }
+  function sdel(k){ try{ sessionStorage.removeItem(k) }catch(e){} }
+  var staff = null;
+  // sessie uit Dewi overnemen en meteen uit de adresbalk halen
+  (function(){
+    var h = location.hash || '';
+    var m = h.match(/^#s=([^&]+)/);
+    if (m) {
+      try {
+        var s = JSON.parse(decodeURIComponent(m[1]));
+        if (s && s.token && s.expires_at) sset('hdbg_staff', JSON.stringify({ name:s.name, display_name:s.display_name, perms:s.perms || [], token:String(s.token), expires_at:s.expires_at }));
+      } catch (e) {}
+      history.replaceState(null, '', location.pathname + location.search + '#/');
+    }
+    try { staff = JSON.parse(sget('hdbg_staff') || 'null'); } catch (e) { staff = null; }
+    if (staff && (!staff.token || new Date(staff.expires_at) <= new Date())) { staff = null; sdel('hdbg_staff'); }
+  })();
+
+  function post(url, body){
+    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){ return r.json().catch(function(){ return {} }).then(function(j){ j._status = r.status; return j }) });
+  }
+  var toastT = null;
+  function toast(text){
+    var t = document.getElementById('toast'); t.textContent = String(text || '').replace(/\*\*/g, ''); t.style.display = 'block';
+    clearTimeout(toastT); toastT = setTimeout(function(){ t.style.display = 'none' }, 7000);
+  }
+  // namen die de gedeelde Dewi-code verwacht
+  function addDewi(text){ toast(text) }
+  function saveStaff(){}
+  function leaveStaff(msg){
+    var tok = staff && staff.token;
+    staff = null; sdel('hdbg_staff');
+    if (tok) post(STAFF_EP,{action:'logout', token:tok}).catch(function(){});
+    showLogin(msg || '');
+  }
+  function can(p){ return !!(staff && Array.isArray(staff.perms) && staff.perms.indexOf(p) !== -1) }
+  var res = null; // resultaatvak van het huidige scherm
+  function newCard(){
+    var m = document.createElement('div'); m.className = 'job';
+    if (!res) { res = document.createElement('div'); res.id = 'res'; main.appendChild(res); }
+    res.insertBefore(m, res.firstChild);
+    while (res.children.length > 3) res.removeChild(res.lastChild);
+    return m;
+  }
+
+  // ---- overgenomen uit Dewi (homedecobali.ai/index.html, medewerkermodus) ----
+  var NL = {
+    hello: 'Hoi {n}! Je bent ingelogd als medewerker. Ik zet etiketten voor de DYMO klaar: per SKU, meerdere SKU\'s, of een hele categorie (bijv. BO2602), met of zonder prijsaanpassing. Wat wil je printen?',
+    menu: [
+      ['Etiket per SKU', 'Print etiketten voor SKU '],
+      ['Meerdere SKU\'s', 'Print etiketten voor deze SKU\'s: '],
+      ['Per categorie', 'Print etiketten voor categorie (twee letters + vier cijfers, bijv. BO2602): '],
+      ['SKU-reeks', 'Print etiketten voor alle SKU\'s die beginnen met '],
+      ['Prijzen verhogen', 'Maak dezelfde lijst opnieuw maar verhoog de prijzen met 10% en rond af op ,95'],
+      ['Testetiket', '#test'],
+      ['Printer instellen', '#help']
+    ],
+    help: '**Printen met de DYMO LabelWriter 450 Turbo**\n1. Klik onder een printlijst op **Printen**. Het afdrukvenster van de browser opent.\n2. Kies als printer de **DYMO LabelWriter 450 Turbo**.\n3. Bij *Meer instellingen*: papierformaat **30321 Large Address**, marges **Geen** (belangrijk, anders komt er een leeg etiket mee), schaal **100%**, kop- en voetteksten **uit**.\n4. Klik op Afdrukken. De browser onthoudt deze keuze voor de volgende keer.\n\nAlleen het gewone printerstuurprogramma van de DYMO is nodig, geen DYMO-labelsoftware. Druk eerst één **Testetiket** af om te controleren of alles goed op het etiket valt.\n\n**Zonder afdrukvenster (optioneel)**: zet de DYMO als standaardprinter met 30321 als standaardpapier en open Dewi via een snelkoppeling naar Chrome of Edge met de toevoeging --kiosk-printing achter het programmapad, gevolgd door https://homedecobali.ai/. Dan gaat Printen meteen naar de DYMO.'
+  };
+  var NLF = {
+    hello: 'Hoi {n}! Je bent ingelogd als medewerker. Ik zet facturen voor je klaar om te printen: van vandaag, deze week of deze maand, van datum t/m datum, of op factuurnummer of ordernummer. Wat wil je printen?',
+    menu: [
+      ['Facturen vandaag', 'Print alle facturen van vandaag'],
+      ['Deze week', 'Print alle facturen van deze week'],
+      ['Deze maand', 'Print alle facturen van deze maand'],
+      ['Van datum t/m datum', 'Print de facturen van '],
+      ['Op factuurnummer', 'Print factuur '],
+      ['Op ordernummer', 'Print de factuur van order '],
+      ['Nog niet geprint', 'Print alle facturen die nog niet geprint zijn'],
+      ['Printer instellen', '#helpf']
+    ],
+    help: '**Facturen printen (A4)**\n1. Klik onder een factuurlijst op **Printen**. Alle aangevinkte facturen staan samen in een afdrukvenster.\n2. Kies de gewone **A4-printer** (niet de DYMO).\n3. Bij *Meer instellingen*: papierformaat **A4** en schaal **100%** (of "Werkelijke grootte").\n4. Klik op Afdrukken.\n\nOpent het afdrukvenster niet, klik dan op **Openen als PDF**: de facturen openen in een nieuw tabblad en daar print je met Ctrl+P.\n\nEen factuur die je print of opent wordt als geprint gemarkeerd. Met **Nog niet geprint** haal je daarna alleen de nieuwe facturen op.',
+    ph: 'Bijv. "print alle facturen van vandaag" of "print de factuur van order 1878"',
+    foot: 'Medewerkermodus · facturen op A4 · je print wat de facturatie heeft aangemaakt, er wordt niets gewijzigd'
+  };
+  // Verzendetiketten MRW (28-11): recht 'shipping' -> webhook dewi-mrw (HDB · CUSTSERV · Dewi Verzendetiket MRW)
+  var NLS = {
+    hello: 'Hoi {n}! Je bent ingelogd als medewerker. Ik maak MRW-verzendetiketten (10 × 15 cm) voor de DYMO 5XL. Geef een ordernummer, bijvoorbeeld "verzendetiket 1882".',
+    short: 'MRW-verzendetiketten (DYMO 5XL)',
+    menu: [
+      ['Verzendetiket MRW', '#mrw'],
+      ['Verzendprinter instellen', '#helps']
+    ],
+    help: '**Verzendetiketten printen met de DYMO LabelWriter 5XL**\n1. Klik op **Etiket maken en printen**. Nog een keer hetzelfde etiket nodig? Klik bij de zending op **Duplicaat Verzendetiket**: dat print een kopie en meldt niets opnieuw bij MRW. Het afdrukvenster van de browser opent.\n2. Kies als printer de **DYMO LabelWriter 5XL**.\n3. Bij *Meer instellingen*: papierformaat **4 x 6 inch** (verzendetiket 104 × 159 mm), staand, marges **Geen**, schaal **100%** of "Werkelijke grootte", kop- en voetteksten **uit**.\n4. Klik op Afdrukken. Bij meerdere colli komt er per collo een etiket.\n\nOpent het afdrukvenster niet, klik dan op **Openen als PDF** en print vanuit dat tabblad met Ctrl+P.\n\nIn **TESTMODUS** gaat er niets naar MRW: je print een proefetiket met alle gegevens, maar zonder echte zending.\n\nIn live staat het MRW-verzendnummer direct op de order in Shopify. De order wordt pas om 18:00 op de volgende werkdag (na ophalen door MRW) als verzonden gemarkeerd; dan krijgt de klant de verzendmail. Markeer de order dus niet zelf als verzonden in Shopify.',
+    ph: 'Bijv. "verzendetiket 1882"',
+    foot: 'Medewerkermodus · verzendetiketten MRW 10 × 15 cm (DYMO 5XL)'
+  };
+  NL.short = 'prijsetiketten (DYMO 450)';
+  NLF.short = 'facturen (A4)';
+  NL.ph = 'Bijv. "print etiketten voor DE26020234 en DE26020002" of "alle lampen +10%"';
+  NL.foot = 'Medewerkermodus · etiketten 89 × 36 mm (DYMO 30321) · prijsaanpassingen gelden alleen op het etiket';
+  // ---- etiket opmaken (gedeeld door voorbeeld en print)
+  function escH(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
+  // Code 128 (B, met C voor cijferreeksen) als SVG; module = hele printer-dots op 300 dpi (DYMO 450 Turbo), zo breed als past
+  var C128 = '212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112'.split(' ');
+  function code128(txt){
+    var s = String(txt).replace(/[^\x20-\x7e]/g,''), codes = [], i = 0, set = null;
+    function digitsAt(k){ var n = 0; while (k + n < s.length && /\d/.test(s[k + n])) n++; return n; }
+    while (i < s.length){
+      var n = digitsAt(i);
+      if (n >= 4 && (i === 0 || i + n === s.length || n >= 6)){
+        var pairs = Math.floor(n / 2);
+        if (set === null && n % 2 === 0) { codes.push(105); set = 'C'; }
+        else if (set === null) { codes.push(104, s.charCodeAt(i) - 32); set = 'B'; i++; continue; }
+        else if (set !== 'C') { codes.push(99); set = 'C'; }
+        for (var p = 0; p < pairs; p++) { codes.push(+s.substr(i, 2)); i += 2; }
+        continue;
+      }
+      if (set === null) { codes.push(104); set = 'B'; } else if (set !== 'B') { codes.push(100); set = 'B'; }
+      codes.push(s.charCodeAt(i) - 32); i++;
+    }
+    var sum = codes[0]; for (var k = 1; k < codes.length; k++) sum += codes[k] * k;
+    codes.push(sum % 103, 106);
+    var x = 0, rects = '';
+    codes.forEach(function(c){ var pat = C128[c]; for (var j = 0; j < pat.length; j++){ var w = +pat[j]; if (j % 2 === 0) rects += '<rect x="'+x+'" y="0" width="'+w+'" height="1"/>'; x += w; } });
+    // zo breed mogelijk in hele printer-dots (300 dpi): 6, 5, 4 of 3 dots per module, max 58 mm breed
+    var dot = 25.4 / 300, mod = dot * 3;
+    [6, 5, 4, 3].some(function(d){ if (x * d * dot <= 58) { mod = d * dot; return true; } return false; });
+    if (x * mod > 58) mod = 58 / x;
+    return '<svg class="bc" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+x+' 1" preserveAspectRatio="none" style="width:'+(x*mod).toFixed(3)+'mm">'+rects+'</svg>';
+  }
+  function labelHTML(l){
+    return '<div class="lbl"><div class="a"><span>'+escH(l.sku)+'\n'+escH(l.name)+'</span></div>'
+      + '<div class="p"><span>'+escH(l.price_text)+'</span></div>' + (l.sku ? code128(l.sku) : '') + '<img src="'+LOGO+'" alt=""></div>';
+  }
+  // DYMO "ShrinkToFit": grootste lettergrootte (max 72pt) waarbij de tekst in het vak past
+  function fitAll(root){
+    root.querySelectorAll('.lbl .a, .lbl .p').forEach(function(box){
+      var sp = box.firstChild, lo = 4, hi = 72;
+      while (hi - lo > 0.25){
+        var mid = (lo + hi) / 2; sp.style.fontSize = mid + 'pt';
+        if (sp.offsetWidth <= box.clientWidth && sp.offsetHeight <= box.clientHeight) lo = mid; else hi = mid;
+      }
+      sp.style.fontSize = lo + 'pt';
+    });
+  }
+  var printing = false;
+  function printLabels(labels, btn){
+    if (printing) return; printing = true; if (btn) btn.disabled = true;
+    var pages = [];
+    labels.forEach(function(l){ for (var i = 0; i < (l.copies || 0); i++) pages.push(labelHTML(l)); });
+    if (!pages.length){ printing=false; if(btn) btn.disabled=false; return; }
+    var css = Array.prototype.map.call(document.querySelectorAll('style'), function(s){ return s.textContent }).join('\n')
+      .split('\n').filter(function(x){ return /^\.lbl/.test(x.trim()) }).join('\n');
+    var doc = '<!doctype html><html><head><meta charset="utf-8"><base href="'+escH(location.href)+'"><style>'
+      + '@page{size:88.9mm 35.56mm;margin:0}html,body{margin:0;padding:0;background:#fff;height:auto}'
+      + css + '.lbl{height:33.8mm;page-break-inside:avoid;break-inside:avoid;page-break-after:always;break-after:page}'
+      + '.lbl:last-child{page-break-after:auto;break-after:auto}'
+      + '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>' + pages.join('') + '</body></html>';
+    var fr = document.createElement('iframe');
+    fr.setAttribute('aria-hidden','true');
+    fr.style.cssText = 'position:fixed;right:0;bottom:0;width:89mm;height:36mm;border:0;opacity:0;pointer-events:none';
+    document.body.appendChild(fr);
+    var done = function(){ printing=false; if(btn) btn.disabled=false; setTimeout(function(){ fr.remove() }, 1000) };
+    fr.onload = function(){
+      var d = fr.contentDocument, w = fr.contentWindow;
+      var imgs = Array.prototype.slice.call(d.images);
+      Promise.all(imgs.map(function(im){ return im.decode ? im.decode().catch(function(){}) : Promise.resolve() }))
+        .then(function(){ return d.fonts && d.fonts.ready ? d.fonts.ready : null })
+        .then(function(){
+          fitAll(d);
+          w.addEventListener('afterprint', done);
+          w.focus(); w.print();
+          setTimeout(function(){ if (printing) done() }, 60000);
+        });
+    };
+    fr.srcdoc = doc;
+  }
+
+  // ---- facturen: PDF's ophalen, samenvoegen tot een enkele PDF en printen (A4)
+  // pdf-lib 1.17.1 (MIT), vastgepind met SRI; alleen geladen als er meer dan een factuur tegelijk geprint wordt, of om een MRW-etiket bij te snijden tot 4 x 6 inch.
+  var PDFLIB_SRI = 'sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI';
+  var PDFLIB_SRC = ['https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', 'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'];
+  var pdfLibP = null;
+  function loadPdfLib(){
+    if (window.PDFLib) return Promise.resolve(window.PDFLib);
+    if (pdfLibP) return pdfLibP;
+    var tryLoad = function(i){
+      return new Promise(function(res, rej){
+        var el = document.createElement('script');
+        el.src = PDFLIB_SRC[i]; el.integrity = PDFLIB_SRI; el.crossOrigin = 'anonymous';
+        el.onload = function(){ window.PDFLib ? res(window.PDFLib) : rej(new Error('pdflib')) };
+        el.onerror = function(){ el.remove(); rej(new Error('pdflib')) };
+        document.head.appendChild(el);
+      }).catch(function(e){ if (i + 1 < PDFLIB_SRC.length) return tryLoad(i + 1); throw e; });
+    };
+    pdfLibP = tryLoad(0).catch(function(e){ pdfLibP = null; throw e; });
+    return pdfLibP;
+  }
+  function fetchPdf(url){ return fetch(url).then(function(r){ if (!r.ok) throw new Error('pdf ' + r.status); return r.arrayBuffer() }) }
+  // haalt alle PDF's op (max 6 tegelijk) en geeft ze in de volgorde van de lijst terug
+  function fetchAllPdf(list, onStep){
+    var out = new Array(list.length), next = 0, done = 0;
+    function worker(){
+      if (next >= list.length) return Promise.resolve();
+      var i = next++;
+      return fetchPdf(list[i].pdf).then(function(b){ out[i] = b; done++; if (onStep) onStep(done, list.length); return worker(); });
+    }
+    var ws = []; for (var k = 0; k < Math.min(6, list.length); k++) ws.push(worker());
+    return Promise.all(ws).then(function(){ return out });
+  }
+  function mergePdf(list, onStep){
+    var blobUrl = function(bytes){ return URL.createObjectURL(new Blob([bytes], { type:'application/pdf' })) };
+    if (list.length === 1) return fetchPdf(list[0].pdf).then(blobUrl);
+    return Promise.all([loadPdfLib(), fetchAllPdf(list, onStep)]).then(function(a){
+      var L = a[0], files = a[1];
+      return L.PDFDocument.create().then(function(doc){
+        var i = 0;
+        var step = function(){
+          if (i >= files.length) return doc.save();
+          return L.PDFDocument.load(files[i++])
+            .then(function(src){ return doc.copyPages(src, src.getPageIndices()) })
+            .then(function(pages){ pages.forEach(function(pg){ doc.addPage(pg) }); return step(); });
+        };
+        return step();
+      });
+    }).then(blobUrl);
+  }
+  function printPdf(url){
+    var fr = document.createElement('iframe');
+    fr.setAttribute('aria-hidden','true');
+    fr.style.cssText = 'position:fixed;right:0;bottom:0;width:10px;height:10px;border:0;opacity:0;pointer-events:none';
+    fr.onload = function(){ setTimeout(function(){ try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch(e) { window.open(url, '_blank'); } }, 500) };
+    fr.src = url; document.body.appendChild(fr);
+    setTimeout(function(){ fr.remove() }, 15 * 60000);
+  }
+  function nlDate(d){ var p = String(d || '').slice(0,10).split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : '' }
+  function eur(v){ return (Number(v) || 0).toLocaleString('nl-NL', { style:'currency', currency:'EUR' }) }
+  function invStatus(inv){
+    if (!inv.pdf) return 'geen PDF';
+    var t = [];
+    if (inv.kind === 'rectificativa') t.push('creditnota' + (inv.rectifies ? ' op ' + inv.rectifies : ''));
+    if (inv.mode !== 'live') t.push('proef');
+    if (inv.printed_at) t.push('geprint ' + nlDate(new Date(inv.printed_at).toLocaleDateString('sv-SE')) + (inv.printed_by ? ' door ' + inv.printed_by : ''));
+    return t.join(' · ');
+  }
+  function addInvoiceJob(job){
+    var m = newCard();
+    var expired = job.expires_at && new Date(job.expires_at) <= new Date();
+    var rg = job.range || {};
+    var rows = job.invoices.map(function(inv,i){
+      return '<tr data-i="'+i+'"><td><input type="checkbox" data-i="'+i+'"'+(inv.pdf && inv.off !== true ? ' checked' : '')+(inv.pdf ? '' : ' disabled')+' aria-label="Meenemen"></td>'
+        + '<td class="n">' + (inv.pdf && !expired ? '<a href="'+escH(inv.pdf)+'" target="_blank" rel="noopener">'+escH(inv.number)+'</a>' : escH(inv.number)) + '</td>'
+        + '<td class="n">'+escH(nlDate(inv.date))+'</td><td class="n">'+escH(inv.order)+'</td><td>'+escH(inv.customer)+'</td>'
+        + '<td class="r">'+escH(eur(inv.total))+'</td><td class="st">'+escH(invStatus(inv))+'</td></tr>';
+    }).join('');
+    var noPdf = job.invoices.filter(function(x){ return !x.pdf }).length;
+    var proef = job.invoices.filter(function(x){ return x.mode !== 'live' }).length;
+    m.innerHTML = '<h4>Facturen · <span class="tot"></span></h4>'
+      + '<div class="meta">' + escH(job.by || '') + ' · ' + new Date(job.created_at).toLocaleString('nl-NL')
+      + (rg.from ? ' · factuurdatum ' + escH(nlDate(rg.from)) + (rg.to && rg.to !== rg.from ? ' t/m ' + escH(nlDate(rg.to)) : '') : '') + '</div>'
+      + '<div class="tbl"><table><thead><tr><th></th><th>Nummer</th><th>Datum</th><th>Order</th><th>Klant</th><th>Bedrag</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+      + '<div class="acts"><button type="button" class="go">Printen</button><button type="button" class="sec open">Openen als PDF</button><span class="prog"></span></div>'
+      + (expired ? '<div class="note">Deze lijst is verlopen (de PDF-links zijn een uur geldig). Vraag de lijst opnieuw op.</div>' : '')
+      + (noPdf ? '<div class="note">'+noPdf+' document'+(noPdf===1?'':'en')+' zonder PDF: '+(noPdf===1?'die kan':'die kunnen')+' niet geprint worden.</div>' : '')
+      + (proef ? '<div class="note">Proefdocumenten uit de proefperiode van de eigen facturatie, zonder fiscale geldigheid.</div>' : '')
+      + (job.not_found && job.not_found.length ? '<div class="note">Niet gevonden: '+escH(job.not_found.join(', '))+'</div>' : '')
+      + (job.truncated ? '<div class="note">Er zijn '+job.found+' documenten gevonden; de lijst toont de eerste '+job.invoices.length+'. Print per week of per dag om alles te krijgen.</div>' : '');
+    
+    var tot = m.querySelector('.tot'), go = m.querySelector('.go'), op = m.querySelector('.open'), prog = m.querySelector('.prog');
+    var busy = false, cache = { key:'', url:'' };
+    function picked(){ return job.invoices.filter(function(x){ return x.pdf && x.off !== true }) }
+    function upd(){
+      var sel = picked(), sum = sel.reduce(function(a,x){ return a + (Number(x.total)||0) }, 0);
+      tot.textContent = job.invoices.length + ' document' + (job.invoices.length===1?'':'en') + ', ' + sel.length + ' te printen (' + eur(sum) + ')';
+      go.textContent = 'Printen (' + sel.length + ')';
+      go.disabled = op.disabled = busy || expired || !sel.length;
+      job.invoices.forEach(function(x,i){
+        var tr = m.querySelector('tr[data-i="'+i+'"]');
+        tr.className = (x.pdf && x.off !== true) ? '' : 'off';
+        tr.querySelector('.st').textContent = invStatus(x);
+      });
+    }
+    m.querySelectorAll('input[type=checkbox]').forEach(function(cb){
+      cb.onchange = function(){ job.invoices[+cb.getAttribute('data-i')].off = !cb.checked; upd(); saveStaff(); };
+    });
+    function build(){
+      var sel = picked(), key = sel.map(function(x){ return x.id }).join(',');
+      if (cache.key === key && cache.url) return Promise.resolve({ url: cache.url, sel: sel });
+      prog.textContent = 'Facturen ophalen…';
+      return mergePdf(sel, function(d,n){ prog.textContent = 'Facturen ophalen… ' + d + ' van ' + n })
+        .then(function(url){ if (cache.url) URL.revokeObjectURL(cache.url); cache = { key: key, url: url }; return { url: url, sel: sel }; });
+    }
+    function mark(sel){
+      var ids = sel.map(function(x){ return x.id });
+      post(STAFF_EP, { action:'printed', token: staff ? staff.token : '', ids: ids })
+        .then(function(j){
+          if (!j.ok) return;
+          var now = new Date().toISOString();
+          sel.forEach(function(x){ x.printed_at = now; x.printed_by = staff ? staff.display_name : '' });
+          upd(); saveStaff();
+        }).catch(function(){});
+    }
+    function run(openTab){
+      if (busy) return;
+      // nieuw tabblad meteen bij de klik openen, anders houdt de browser het tegen
+      var win = openTab ? window.open('', '_blank') : null;
+      busy = true; upd();
+      build().then(function(res){
+        prog.textContent = '';
+        if (win) win.location = res.url; else if (openTab) window.open(res.url, '_blank'); else printPdf(res.url);
+        mark(res.sel);
+      }).catch(function(e){
+        if (win) win.close();
+        prog.textContent = '';
+        addDewi(e && e.message === 'pdflib'
+          ? 'Samenvoegen van de facturen lukt nu niet. Klik in de lijst op een factuurnummer om die factuur los te openen en te printen, of probeer het zo nog eens.'
+          : 'De facturen konden niet worden opgehaald. Vraag de lijst opnieuw op en probeer het nog eens.', true);
+      }).then(function(){ busy = false; upd(); });
+    }
+    go.onclick = function(){ run(false) };
+    op.onclick = function(){ run(true) };
+    upd();
+    
+  }
+
+  // ---- verzendetiket MRW (28-11): opzoeken -> colli/gewicht -> zending + etiket -> printen op DYMO 5XL (10 x 15 cm)
+  // Modus (test / pre / live) bepaalt n8n uit dewi_config.mrw_shipping. In test gaat er niets naar MRW.
+  var MRW_EP = 'https://homedecobali.app.n8n.cloud/webhook/dewi-mrw';
+  var MODE_TXT = { test: 'TESTMODUS', pre: 'MRW-TESTOMGEVING', live: 'LIVE' };
+  function mrwPost(body){
+    body.token = staff ? staff.token : '';
+    return post(MRW_EP, body).then(function(j){
+      if (j._status === 401 || j.error === 'session'){ leaveStaff('Je medewerkersessie is verlopen. Log opnieuw in met je naam en code.'); throw new Error('session'); }
+      return j;
+    });
+  }
+  function b64Url(b64){
+    var bin = atob(b64), n = bin.length, u = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([u], { type:'application/pdf' }));
+  }
+  // MRW levert het etiket op een A4-pagina, linksboven (100 x 150 mm; gemeten op de PRE-zending van 29-11).
+  // Voor de DYMO 5XL (4 x 6 inch) snijden we elke A4-pagina bij tot de linkerbovenhoek van 288 x 432 pt (101,6 x 152,4 mm).
+  // Lukt pdf-lib niet, dan blijft de originele PDF (null).
+  function fitLabelPdf(b64){
+    return loadPdfLib().then(function(L){
+      var bin = atob(b64), n = bin.length, u = new Uint8Array(n);
+      for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+      return L.PDFDocument.load(u).then(function(doc){
+        doc.getPages().forEach(function(pg){
+          var mb = pg.getMediaBox();
+          if (mb.width > 400 && mb.height > 700){ pg.setMediaBox(mb.x, mb.y + mb.height - 432, 288, 432); pg.setCropBox(mb.x, mb.y + mb.height - 432, 288, 432); }
+        });
+        return doc.save();
+      }).then(function(bytes){ return URL.createObjectURL(new Blob([bytes], { type:'application/pdf' })) });
+    }).catch(function(){ return null });
+  }
+  // proefetiket (testmodus): layout 1-op-1 naar het originele MRW-etiket (100 x 150 mm, maten uit de MRW-PDF van 28-11),
+  // met TEST-stempel. Routegegevens (zone, franquicia bestemming, RR/CB) bestaan pas na aanmelding bij MRW en staan hier als streepjes.
+  function shipLabelHTML(t, i, n){
+    var d = t.destinatario || {}, r = t.remitente || {};
+    var kg = String(t.kg).replace('.', ',');
+    var kgPer = String(Math.round((Number(t.kg) || 0) / n * 10) / 10).replace('.', ',');
+    var dims = t.dims ? t.dims.l + 'x' + t.dims.b + 'x' + t.dims.h : '';
+    var seq = String(i).padStart(3, '0');
+    var ab = String(t.abonado || '').split('/').map(function(x){ return x.trim() });
+    return '<div class="sl">'
+      + '<div class="logo">MRW</div><div class="web">www.mrw.es<br>918 296 689</div>'
+      + '<div class="dt">' + escH(t.hora) + '<br>FECHA: ' + escH(t.fecha) + '</div>'
+      + '<div class="b1"><div class="zone">–</div>'
+      + '<div class="r1">' + escH(String(d.city || '').toUpperCase()) + '</div>'
+      + '<div class="r2">PRUEBA / TEST</div>'
+      + '<div class="r3">' + (t.duplicado ? 'DUPLICADO · NO ENVIAR' : 'NO ENVIAR') + '</div>'
+      + '<div class="f1">-----</div><div class="f2">--</div><div class="f3">19:00</div></div>'
+      + '<div class="bcw">' + code128(t.numero_envio + seq) + '</div>'
+      + '<div class="rr"><b>RR</b><span>--</span></div><div class="cb"><b>CB</b><span>--</span></div>'
+      + '<div class="bct">' + '<b>' + escH(t.numero_envio) + '</b> ' + seq + '</div>'
+      + '<div class="sagec">SAGEC<br>' + seq + '</div>'
+      + '<div class="dh"><b>DESTINATARIO:</b> OFICINA MRW ENTREGA TEL:</div>'
+      + '<div class="db"><div class="dl">'
+        + escH(d.name) + '<br>' + escH(d.address1) + (d.address2 ? ' ' + escH(d.address2) : '') + '<br>' + escH(String(d.city || '').toUpperCase())
+        + '<br><b>' + escH(d.zip) + '</b>&nbsp;&nbsp;&nbsp;' + escH(String(d.city || '').toUpperCase()) + (d.country && d.country !== 'ES' ? ' (' + escH(d.country) + ')' : '')
+        + '<br>' + escH(d.company || d.name)
+        + '<div class="km">KM.ENT.:–</div></div>'
+        + '<div class="dr"><div class="c1"><b>BULTO EXP.</b><br><b>' + i + ' / ' + n + '</b></div><div class="c2"><b>PESO EXP.</b><br><b>' + escH(kg) + ' Kg</b></div>'
+        + '<div class="c3"><b>PESO V.EXP.</b></div><div class="c4">PORTES<br>PAGADOS</div></div></div>'
+      + '<div class="bar"><i style="left:0;width:19.3mm"></i><i style="left:38.7mm;width:17.1mm"></i><i style="left:80mm;width:17.8mm"></i></div>'
+      + '<div class="ch"><b>CLIENTE:</b><span>OFICINA MRW CLIENTE TEL:</span></div>'
+      + '<div class="cbx">' + escH(ab[0] || '') + '&nbsp;&nbsp;HOME DECO BALI<span>COD.ABO.' + escH(ab[1] || '') + '&nbsp;&nbsp;DEP:</span></div>'
+      + '<div class="rh"><b>REMITENTE:</b><span>OFICINA MRW RECOGIDA TEL:</span></div>'
+      + '<div class="rbx">' + escH(r.name) + '<span class="kr">KM.REC.:–</span><br>' + escH(r.line) + '<br><b>' + escH(r.zip) + '</b>&nbsp;&nbsp;' + escH(r.city) + '</div>'
+      + '<div class="sv"><b>' + escH(t.service_name) + '</b><br>Sin plan<br><b>REF:</b> <small>#' + escH(t.referencia) + '</small><br><b>REF. BULTO:</b>'
+        + '<div class="svr"><div></div><div><b>PESO BULTO</b><br><b>' + escH(kgPer) + ' Kg</b></div><div><b>MEDIDAS BULTO</b><br><b>' + escH(dims) + '</b></div></div></div>'
+      + '<div class="stamp">TEST</div>'
+      + '<div class="ft">' + (t.duplicado ? 'DUPLICAAT VERZENDETIKET · ' : '') + 'PROEFETIKET DEWI · GEEN MRW-ZENDING · NIET VERZENDEN</div>'
+      + '</div>';
+  }
+  var SHIP_CSS = '@page{size:4in 6in;margin:0}html,body{margin:0;padding:0;background:#fff}'
+    + '.sl{box-sizing:border-box;position:relative;width:100mm;height:150mm;font-family:Arial,Helvetica,sans-serif;color:#000;font-size:8pt;line-height:1.2;overflow:hidden;page-break-after:always;break-after:page}'
+    + '.sl:last-child{page-break-after:auto;break-after:auto}.sl div{box-sizing:border-box;position:absolute}'
+    + '.sl .logo{left:2mm;top:.9mm;font-size:19pt;font-weight:900;font-style:italic;letter-spacing:-.5mm;line-height:1}'
+    + '.sl .web{left:26.2mm;top:1.3mm;font-size:7.5pt;font-weight:bold;line-height:1.1}'
+    + '.sl .dt{right:2mm;top:1.3mm;font-size:7.5pt;font-weight:bold;text-align:right;line-height:1.1}'
+    + '.sl .b1{left:2mm;top:7.1mm;width:97.2mm;height:15mm;border:.4mm solid #000}'
+    + '.sl .zone{left:0;top:0;width:18mm;height:100%;border-right:.4mm solid #000;font-size:34pt;display:flex;align-items:center;justify-content:center}'
+    + '.sl .r1{left:18mm;top:0;width:60.3mm;height:4.8mm;padding-left:2mm;font-size:10pt;border-bottom:.4mm solid #000;line-height:4.8mm}'
+    + '.sl .r2{left:18mm;top:4.8mm;width:60.3mm;height:5mm;padding-left:2mm;font-size:12pt;font-weight:bold;border-bottom:.4mm solid #000;line-height:5mm}'
+    + '.sl .r3{left:18mm;top:9.8mm;width:54.5mm;height:4.8mm;text-align:center;font-size:9pt;line-height:4.8mm}'
+    + '.sl .f1{left:78.3mm;top:0;width:18.5mm;height:4.8mm;text-align:center;font-size:12pt;font-weight:bold;border-left:.4mm solid #000;border-bottom:.4mm solid #000;line-height:4.8mm}'
+    + '.sl .f2{left:78.3mm;top:4.8mm;width:18.5mm;height:5mm;background:#000;color:#fff;text-align:center;font-size:12pt;font-weight:bold;line-height:5mm}'
+    + '.sl .f3{left:72.5mm;top:9.8mm;width:24.3mm;height:4.8mm;border-left:.4mm solid #000;text-align:center;font-size:12pt;font-weight:bold;line-height:4.8mm}'
+    + '.sl .bcw{left:3.7mm;top:25mm;width:81.8mm;height:23.2mm}.sl .bcw svg.bc{position:static;display:block;width:81.8mm!important;height:23.2mm;shape-rendering:crispEdges}'
+    + '.sl .rr,.sl .cb{left:89.7mm;width:9.5mm;height:9.6mm;border:.4mm solid #000;text-align:center;font-size:8pt;line-height:1.1;padding-top:.6mm}'
+    + '.sl .rr{top:26.6mm}.sl .cb{top:36.1mm;border-top:0}.sl .rr span,.sl .cb span{display:block;font-size:11pt;font-weight:bold}'
+    + '.sl .bct{left:3.7mm;top:49mm;width:81.8mm;text-align:center;font-size:10pt}'
+    + '.sl .sagec{right:1mm;top:52.6mm;font-size:5.5pt;text-align:right;line-height:1.1}'
+    + '.sl .dh{left:1.4mm;top:54.4mm;font-size:7pt}.sl .dh b{font-size:7.5pt}'
+    + '.sl .db{left:1.4mm;top:57.9mm;width:97.8mm;height:31mm;border:.4mm solid #000}'
+    + '.sl .dl{left:0;top:0;width:80.2mm;height:21mm;padding:.8mm 1.5mm;font-size:8.4pt;line-height:1.2;border-bottom:.4mm solid #000}'
+    + '.sl .km{right:2mm;bottom:.4mm;font-size:7pt;font-weight:bold}'
+    + '.sl .dr{left:80.2mm;top:0;width:17.2mm;height:100%;border-left:.4mm solid #000;text-align:center;font-size:7pt;line-height:1.15}'
+    + '.sl .dr div{left:0;width:100%;border-bottom:.4mm solid #000;padding-top:.5mm}'
+    + '.sl .c1{top:0;height:7.8mm}.sl .c2{top:7.8mm;height:7.1mm}.sl .c3{top:14.9mm;height:5.9mm}.sl .c4{top:20.8mm;height:10mm;border-bottom:0!important;padding-top:2mm!important;font-size:7.5pt}'
+    + '.sl .bar{left:1.4mm;top:91.9mm;width:97.8mm;height:6.6mm;border:.4mm solid #000}.sl .bar i{position:absolute;top:0;height:100%;background:#000}'
+    + '.sl .ch,.sl .rh{left:1.4mm;width:97.8mm;font-size:7pt}.sl .ch{top:98.8mm}.sl .rh{top:107.8mm}.sl .ch b,.sl .rh b{font-size:7.5pt;display:inline-block;width:25mm}'
+    + '.sl .cbx{left:1.4mm;top:102.3mm;width:97.8mm;height:4.7mm;border:.4mm solid #000;padding:.6mm 1.5mm;font-size:7.5pt}.sl .cbx span{position:absolute;left:49mm;top:.6mm}'
+    + '.sl .rbx{left:1.4mm;top:110.9mm;width:97.8mm;height:11.4mm;border:.4mm solid #000;padding:.6mm 1.5mm;font-size:7.5pt;line-height:1.25}.sl .rbx .kr{position:absolute;left:61mm;top:.6mm;font-weight:bold}'
+    + '.sl .sv{left:1.4mm;top:122.3mm;width:66.3mm;height:21.6mm;border:.4mm solid #000;border-top:0;padding:.6mm 1.5mm;font-size:7.5pt;line-height:1.3}.sl .sv small{font-size:6.5pt}'
+    + '.sl .svr{left:-.4mm;bottom:-.4mm;width:66.3mm;height:7.1mm}.sl .svr div{top:0;height:100%;border:.4mm solid #000;text-align:center;font-size:6.8pt;line-height:1.2;padding-top:.4mm}'
+    + '.sl .svr div:nth-child(1){left:0;width:21.5mm}.sl .svr div:nth-child(2){left:21.1mm;width:19.8mm}.sl .svr div:nth-child(3){left:40.5mm;width:25.8mm}'
+    + '.sl .stamp{left:70mm;top:124mm;width:27mm;height:18mm;border:.8mm solid #000;font-size:18pt;font-weight:900;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg)}'
+    + '.sl .ft{left:1.4mm;top:145mm;width:97mm;font-size:6pt}'
+    + '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}';
+  function printShipTest(t, btn){
+    if (printing) return; printing = true; if (btn) btn.disabled = true;
+    var n = Math.max(1, t.colli || 1), pages = [];
+    for (var i = 1; i <= n; i++) pages.push(shipLabelHTML(t, i, n));
+    var fr = document.createElement('iframe');
+    fr.setAttribute('aria-hidden','true');
+    fr.style.cssText = 'position:fixed;right:0;bottom:0;width:100mm;height:150mm;border:0;opacity:0;pointer-events:none';
+    document.body.appendChild(fr);
+    var done = function(){ printing=false; if(btn) btn.disabled=false; setTimeout(function(){ fr.remove() }, 1000) };
+    fr.onload = function(){
+      var w = fr.contentWindow;
+      w.addEventListener('afterprint', done);
+      setTimeout(function(){ w.focus(); w.print(); }, 150);
+      setTimeout(function(){ if (printing) done() }, 60000);
+    };
+    fr.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>' + SHIP_CSS + '</style></head><body>' + pages.join('') + '</body></html>';
+  }
+  // kind (29-11): '' = 1.1 verzendetiket maken, 'dup' = 1.2 Duplicaat Verzendetiket (alleen bestaande zendingen, nooit naar MRW),
+  // 'confirm' = 1.3 Verzendbevestiging verzenden (live zending nu als verzonden in Shopify -> verzendmail; in test/PRE alleen melding)
+  function addMrwCard(orderInput, kind){
+    kind = kind || '';
+    var TITLE = kind === 'dup' ? 'Duplicaat Verzendetiket' : kind === 'confirm' ? 'Verzendbevestiging verzenden' : 'Verzendetiket MRW';
+    var m = newCard();
+    
+    var st = { order: null, mode: null, busy: false, pdfUrl: null };
+    function badge(){ return st.mode ? '<span class="mode' + (st.mode === 'live' ? ' live' : '') + '">' + MODE_TXT[st.mode] + '</span>' : '' }
+    function modeNote(){
+      if (st.mode === 'test') return '<div class="warn"><b>TESTMODUS</b>: er gaat niets naar MRW. Je print een proefetiket met alle gegevens; er wordt geen zending aangemaakt en niets opgehaald.</div>';
+      if (st.mode === 'pre') return '<div class="warn"><b>MRW-testomgeving</b>: MRW maakt een proefzending aan (geen echte zending, geen ophaalverzoek).</div>';
+      return '';
+    }
+    function askOrder(msg){
+      m.innerHTML = '<h4>' + TITLE + '</h4>' + (msg ? '<div class="note">' + escH(msg) + '</div>' : '')
+        + '<div class="frm"><label>Ordernummer<input class="ord" type="text" placeholder="1882 of #HDB26-1882" value="' + escH(orderInput || '') + '"></label>'
+        + '<div class="acts" style="margin:0"><button type="button" class="go">Zoeken</button></div></div>';
+      var inp = m.querySelector('.ord'), go = m.querySelector('.go');
+      go.onclick = function(){ lookup(inp.value) };
+      inp.onkeydown = function(e){ if (e.key === 'Enter'){ e.preventDefault(); lookup(inp.value) } };
+      setTimeout(function(){ inp.focus() }, 50);
+      
+    }
+    function lookup(val){
+      val = String(val || '').trim(); if (!val) return askOrder('Vul een ordernummer in.');
+      orderInput = val;
+      m.innerHTML = '<h4>' + TITLE + '</h4><div class="prog">Order ' + escH(val) + ' ophalen…</div>';
+      mrwPost({ action:'lookup', order: val }).then(function(j){
+        if (!j.ok) return askOrder(j.reply || 'Order niet gevonden.');
+        st.order = j.order; st.mode = j.mode; show(j);
+      }).catch(function(e){ if (e && e.message === 'session') return; askOrder('Geen verbinding. Probeer het opnieuw.') });
+    }
+    function show(j, result){
+      var o = j.order, a = o.address || {}, d = j.defaults || { colli:1, kg:o.weight_kg };
+      var ships = (j.shipments || []).map(function(x){
+        return '<div><b>' + escH(x.numero_envio) + '</b><span>' + escH(MODE_TXT[x.mode] || x.mode) + ' · ' + x.colli + ' colli · ' + x.kg + ' kg · '
+          + escH(new Date(x.created_at).toLocaleString('nl-NL')) + (x.created_by ? ' · ' + escH(x.created_by) : '') + '</span>'
+          + (x.duplicates ? ' · ' + x.duplicates + '× duplicaat' : '')
+          + (x.fulfill_status === 'pending' && x.fulfill_at ? ' · verzonden + verzendmail: ' + escH(new Date(x.fulfill_at).toLocaleString('nl-NL', { weekday:'short', day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' })) : '')
+          + (x.fulfill_status === 'done' ? ' · verzonden in Shopify' : '') + (x.fulfill_status === 'error' || x.fulfill_status === 'skipped' ? ' · LET OP: niet als verzonden gemarkeerd' : '') + '<button type="button" data-id="' + escH(x.id) + '">Duplicaat Verzendetiket</button></div>';
+      }).join('');
+      var blocked = o.cancelled || !o.address || kind !== '';
+      var kindNote = '';
+      if (kind === 'dup') kindNote = (j.shipments || []).length ? '<div class="note">Kies hieronder de zending en klik op <b>Duplicaat Verzendetiket</b>. Er gaat niets opnieuw naar MRW.</div>'
+        : '<div class="warn">Voor deze order is nog geen verzendetiket gemaakt, dus een duplicaat kan nog niet. <button type="button" class="sec to11">Etiket maken (1.1)</button></div>';
+      if (kind === 'confirm'){
+        var shipped = (o.fulfillment === 'FULFILLED' || o.fulfillment === 'PARTIALLY_FULFILLED') && o.tracking && o.tracking.length;
+        var liveSh = (j.shipments || []).some(function(x){ return x.mode === 'live' });
+        if (o.cancelled) kindNote = '<div class="warn">Deze order is geannuleerd; er gaat geen verzendbevestiging uit.</div>';
+        else if (shipped) kindNote = '<div class="note">Deze order is al verzonden met MRW <b>' + escH(o.tracking.join(', ')) + '</b>. Ontving de klant de verzendbevestiging niet? Dan stuur ik dezelfde mail nog een keer naar ' + escH(o.email || 'het e-mailadres op de order') + '.</div>'
+          + '<div class="acts"><button type="button" class="cf">Verzendbevestiging opnieuw versturen</button><span class="prog"></span></div>';
+        else if (liveSh) kindNote = '<div class="note">Hiermee wordt de order <b>nu</b> als verzonden gemarkeerd in Shopify met het MRW-nummer, en krijgt de klant direct de verzendmail (in plaats van om 18:00 op de volgende werkdag).</div>'
+          + '<div class="acts"><button type="button" class="cf">Verzendbevestiging nu versturen</button><span class="prog"></span></div>';
+        else kindNote = '<div class="warn">Voor deze order is nog geen MRW-trackingnummer gevonden' + (st.mode === 'test' ? ' (TEST MODE: proefetiketten hebben geen echt trackingnummer)' : '') + '. Maak eerst het verzendetiket (1.1); daarna kun je de verzendbevestiging versturen.</div>';
+      }
+      m.innerHTML = '<h4>' + TITLE + ' · ' + escH(o.name) + badge() + '</h4>'
+        + '<div class="meta">' + escH(o.shipping_method || '') + ' · ' + o.items + ' artikel' + (o.items === 1 ? '' : 'en') + ' · gewicht volgens Shopify ' + o.weight_kg + ' kg'
+        + ' · ' + escH(({UNFULFILLED:'nog niet verzonden',FULFILLED:'verzonden',PARTIALLY_FULFILLED:'deels verzonden'})[o.fulfillment] || String(o.fulfillment || '').toLowerCase()) + '</div>'
+        + modeNote()
+        + (o.cancelled ? '<div class="warn">Deze order is geannuleerd.</div>' : '')
+        + (o.address ? '<div class="addr"><b>' + escH(a.name) + '</b>' + (a.company ? '<br>' + escH(a.company) : '') + '<br>' + escH(a.address1) + (a.address2 ? ', ' + escH(a.address2) : '')
+          + '<br>' + escH(a.zip) + ' ' + escH(a.city) + (a.province ? ' (' + escH(a.province) + ')' : '') + ' · ' + escH(a.country)
+          + (o.phone ? '<br>Tel. ' + escH(o.phone) : '') + (o.email ? ' · ' + escH(o.email) : '') + '</div>' : '<div class="warn">Geen verzendadres (winkel- of afhaalorder?).</div>')
+        + (o.tracking && o.tracking.length ? '<div class="note">Al volgnummer in Shopify: ' + escH(o.tracking.join(', ')) + '</div>' : '')
+        + kindNote
+        + (ships ? '<div class="ships"><div class="sl-h" style="border:0">Eerder aangemaakt</div>' + ships + '</div>' : '')
+        + (blocked ? '' : '<div class="frm">'
+          + '<label>Colli<input class="colli" type="number" min="1" max="20" value="' + (d.colli || 1) + '"></label>'
+          + '<label>Gewicht (kg)<input class="kg" type="number" min="0.1" max="600" step="0.1" value="' + (d.kg || 1) + '"></label>'
+          + '<label>Afmeting per collo (cm, optioneel)<span class="dims"><input class="dl" type="number" min="1" max="300" placeholder="L">×<input class="db" type="number" min="1" max="300" placeholder="B">×<input class="dh" type="number" min="1" max="300" placeholder="H"></span></label>'
+          + '</div>'
+          + '<div class="acts"><button type="button" class="go">Etiket maken en printen</button><button type="button" class="sec pdf" style="display:none">Openen als PDF</button><span class="prog"></span></div>')
+        + '<div class="res"></div>';
+      var res = m.querySelector('.res');
+      if (result) res.innerHTML = result;
+      m.querySelectorAll('.ships button').forEach(function(b){ b.onclick = function(){ reprint(b.getAttribute('data-id'), b) } });
+      var go = m.querySelector('.go'), pdfBtn = m.querySelector('.pdf');
+      if (pdfBtn && st.pdfUrl){ pdfBtn.style.display = ''; pdfBtn.onclick = function(){ window.open(st.pdfUrl, '_blank') } }
+      if (go) go.onclick = function(){ create(go) };
+      var to11 = m.querySelector('.to11'); if (to11) to11.onclick = function(){ kind = ''; TITLE = 'Verzendetiket MRW'; blocked = false; show(j) };
+      var cf = m.querySelector('.cf'); if (cf) cf.onclick = function(){ confirmNow(cf) };
+      if (kind !== 'dup') m.querySelectorAll('.ships button').forEach(function(b){ if (kind === 'confirm') b.style.display = 'none' });
+      
+    }
+    function confirmNow(btn){
+      if (st.busy) return; st.busy = true; btn.disabled = true;
+      var prog = m.querySelector('.prog'); if (prog) prog.textContent = 'Bezig…';
+      mrwPost({ action:'lookup', confirm:true, order: st.order.name }).then(function(j){
+        st.busy = false; if (prog) prog.textContent = '';
+        var txt = j.reply || (j.ok ? 'Verzendbevestiging verstuurd.' : 'Er ging iets mis.');
+        mrwPost({ action:'lookup', order: st.order.name }).then(function(k){
+          if (k.ok){ st.mode = k.mode; show(k, '<div class="' + (j.ok ? 'note' : 'warn') + '">' + escH(txt) + '</div>') }
+          else m.querySelector('.res').innerHTML = '<div class="' + (j.ok ? 'note' : 'warn') + '">' + escH(txt) + '</div>';
+          if (j.ok){ var b2 = m.querySelector('.cf'); if (b2) b2.disabled = true; }
+        }).catch(function(){ m.querySelector('.res').innerHTML = '<div class="note">' + escH(txt) + '</div>' });
+      }).catch(function(e){ st.busy = false; btn.disabled = false; if (prog) prog.textContent = ''; if (e && e.message === 'session') return; m.querySelector('.res').innerHTML = '<div class="warn">Geen verbinding. Controleer de order in Shopify voordat je het opnieuw probeert.</div>' });
+    }
+    function done(j, btn){
+      var res = m.querySelector('.res'), prog = m.querySelector('.prog');
+      if (prog) prog.textContent = '';
+      if (!j.ok){ if (res) res.innerHTML = '<div class="warn">' + escH(j.reply || 'Er ging iets mis.') + '</div>'; if (btn) btn.disabled = false; return false; }
+      var msg;
+      if (j.test_label){
+        printShipTest(j.test_label, btn);
+        msg = (j.kind === 'duplicate' ? 'Duplicaat Verzendetiket (proef) ' : 'Proefetiket ') + j.test_label.numero_envio + ' (' + j.test_label.colli + ' colli) naar het afdrukvenster gestuurd. Er is niets naar MRW gegaan.';
+      } else if (j.label_pdf){
+        if (st.pdfUrl) URL.revokeObjectURL(st.pdfUrl);
+        st.pdfUrl = b64Url(j.label_pdf);
+        fitLabelPdf(j.label_pdf).then(function(fit){
+          if (fit){ URL.revokeObjectURL(st.pdfUrl); st.pdfUrl = fit; }
+          printPdf(st.pdfUrl);
+        });
+        msg = j.kind === 'duplicate' ? 'Duplicaat Verzendetiket ' + j.numero_envio + ' naar het afdrukvenster gestuurd. Er is niets opnieuw naar MRW gestuurd.'
+          : 'Zending ' + j.numero_envio + ' · etiket naar het afdrukvenster gestuurd' + (j.mode === 'pre' ? ' (MRW-testomgeving, geen echte zending)' : '') + '.';
+        if (btn) btn.disabled = false;
+      }
+      // volgnummer in Shopify (alleen live): order als verzonden gemarkeerd of nummer toegevoegd; in test/PRE alleen een melding
+      if (msg && j.shopify && j.shopify.message) msg += (j.shopify.ok ? ' ' : ' LET OP: ') + j.shopify.message;
+      return msg;
+    }
+    function create(btn){
+      if (st.busy) return;
+      var colli = +m.querySelector('.colli').value, kg = m.querySelector('.kg').value;
+      var dims = { l: m.querySelector('.dl').value, b: m.querySelector('.db').value, h: m.querySelector('.dh').value };
+      st.busy = true; btn.disabled = true; m.querySelector('.prog').textContent = st.mode === 'test' ? 'Proefetiket maken…' : 'Zending aanmelden bij MRW…';
+      mrwPost({ action:'create', order: st.order.name, colli: colli, kg: kg, dims: dims }).then(function(j){
+        st.busy = false;
+        var msg = done(j, btn);
+        if (msg) mrwPost({ action:'lookup', order: st.order.name }).then(function(k){ if (k.ok){ st.mode = k.mode; show(k, '<div class="note">' + escH(msg) + '</div>') } }).catch(function(){});
+      }).catch(function(e){ st.busy = false; btn.disabled = false; if (e && e.message === 'session') return; m.querySelector('.res').innerHTML = '<div class="warn">Geen verbinding. Controleer in de lijst hieronder of de zending toch is aangemaakt voordat je het opnieuw probeert.</div>' });
+    }
+    function reprint(id, btn){
+      if (st.busy) return; st.busy = true; btn.disabled = true;
+      mrwPost({ action:'reprint', order: st.order.name, shipment_id: id }).then(function(j){
+        st.busy = false; btn.disabled = false;
+        var msg = done(j, null);
+        if (msg) m.querySelector('.res').innerHTML = '<div class="note">' + escH(msg) + '</div>';
+        var pdfBtn = m.querySelector('.pdf');
+        if (pdfBtn && st.pdfUrl){ pdfBtn.style.display = ''; pdfBtn.onclick = function(){ window.open(st.pdfUrl, '_blank') } }
+      }).catch(function(e){ st.busy = false; btn.disabled = false; if (e && e.message === 'session') return; m.querySelector('.res').innerHTML = '<div class="warn">Geen verbinding. Probeer het opnieuw.</div>' });
+    }
+    if (orderInput) lookup(orderInput); else askOrder('');
+  }
+
+  // ---- printlijst-kaart in het gesprek
+  function addJob(job){
+    if (job && job.type === 'invoices') return addInvoiceJob(job);
+    var m = newCard();
+    var pc = job.selection && job.selection.price_change;
+    var cm = job.copies_mode || (job.selection && job.selection.copies) || '';
+    var hasOrd = job.labels.some(function(l){ return typeof l.ordered === 'number' });
+    var rows = job.labels.map(function(l,i){
+      var changed = Math.abs((l.base_price||0) - l.price) > 0.001;
+      return '<tr><td class="n">'+escH(l.sku)+'</td><td>'+escH(l.name)+'</td><td class="n">'
+        + (changed ? '<s>'+escH(String(l.base_price).replace('.',','))+'</s>' : '') + escH(l.price_text.replace('EURO ',''))
+        + '</td>' + (hasOrd ? '<td class="n">' + (typeof l.ordered === 'number' ? l.ordered : '&mdash;') + '</td>' : '')
+        + '<td class="n"><input type="number" min="0" max="500" value="'+l.copies+'" data-i="'+i+'" aria-label="Aantal"></td></tr>';
+    }).join('');
+    m.innerHTML = '<h4>Printlijst · <span class="tot"></span></h4>'
+      + '<div class="meta">' + escH(job.by || '') + ' · ' + new Date(job.created_at).toLocaleString('nl-NL')
+      + (pc ? ' · prijs ' + (pc.mode==='percent' ? (pc.value>0?'+':'')+pc.value+'%' : pc.mode==='amount' ? (pc.value>0?'+':'')+'€'+pc.value : 'vast €'+pc.value) + (job.selection.rounding && job.selection.rounding!=='none' ? ', afgerond ' + ({whole:'op hele euro',95:'op ,95',99:'op ,99',50:'op ,50/,00'}[job.selection.rounding] || '') : '') + ' (alleen op etiket)' : '')
+      + (cm==='ordered' ? ' · aantal = besteld (goederenontvangst)' : cm==='stock' ? ' · aantal = voorraad' : '')
+      + '</div>'
+      + '<div class="prev"></div>'
+      + '<div class="tbl"><table><thead><tr><th>SKU</th><th>Naam op etiket</th><th>Prijs</th>'+(hasOrd?'<th>Besteld</th>':'')+'<th>Aantal</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+      + '<div class="acts"><button type="button" class="go">Printen</button><button type="button" class="sec one">Eerste etiket printen</button></div>'
+      + (job.not_found && job.not_found.length ? '<div class="note">Niet gevonden: '+escH(job.not_found.join(', '))+'</div>' : '')
+      + (job.no_ordered ? '<div class="note">'+job.no_ordered+' product'+(job.no_ordered===1?'':'en')+' zonder besteld aantal staan niet in deze lijst. Vraag "ook de rest, aantal gelijk aan de voorraad" om ze mee te nemen.</div>' : '')
+      + (job.multi_variant && job.multi_variant.length ? '<div class="note">Meerdere varianten, aantal = voorraad per variant: '+escH(job.multi_variant.join(', '))+'</div>' : '')
+      + (job.truncated ? '<div class="note">Afgekapt op 500 etiketten; splits de opdracht op.</div>' : '');
+    
+    var tot = m.querySelector('.tot'), go = m.querySelector('.go');
+    function upd(){
+      var n = job.labels.reduce(function(a,l){ return a + (l.copies||0) }, 0);
+      tot.textContent = job.labels.length + ' etiket' + (job.labels.length===1?'':'ten') + ', ' + n + ' stuks';
+      go.textContent = 'Printen (' + n + ')'; go.disabled = !n;
+    }
+    m.querySelectorAll('input[type=number]').forEach(function(inp){
+      inp.oninput = function(){ var v = Math.max(0, Math.min(500, parseInt(inp.value,10)||0)); job.labels[+inp.getAttribute('data-i')].copies = v; upd(); saveStaff(); };
+    });
+    go.onclick = function(){ printLabels(job.labels, go) };
+    m.querySelector('.one').onclick = function(){ var l = job.labels[0]; printLabels([{ sku:l.sku, name:l.name, price_text:l.price_text, copies:1 }], this) };
+    var pv = m.querySelector('.prev');
+    job.labels.slice(0,2).forEach(function(l){ var w=document.createElement('div'); w.className='lblwrap'; w.innerHTML=labelHTML(l); pv.appendChild(w) });
+    var im = pv.querySelector('img');
+    var fit = function(){ fitAll(pv) };
+    if (im && !im.complete) im.onload = fit;
+    fit();
+    upd();
+    
+  }
+
+
+  // ===================== HDB Gestión: menu, schermen, inloggen =====================
+  var MENUS = [
+    { id:'ship', perm:'shipping', label:'Verzendingen', items:[
+      ['label','Verzendetiket printen','MRW-etiket op de DYMO 5XL, per order'],
+      ['dup','Duplicaat verzendetiket','Opnieuw printen, gaat nooit opnieuw naar MRW'],
+      ['confirm','Verzendbevestiging verzenden','Nu versturen, of opnieuw als de klant hem niet ontving'],
+      ['help','Verzendprinter instellen','DYMO LabelWriter 5XL · 4 × 6 inch'] ] },
+    { id:'price', perm:'labels', label:'Prijsetiketten', items:[
+      ['sku','Per SKU','Eén artikelnummer'],
+      ['multi','Meerdere SKU’s','Lijst plakken of typen'],
+      ['prefix','Per categorie (SKU-reeks)','Alles dat begint met bv. BO2602 of DE2602'],
+      ['collection','Per webshop-collectie','Vazen, lampen, schalen …'],
+      ['search','Zoeken op naam','Bijv. Kanawa of portavelas'],
+      ['help','Etiketprinter instellen','DYMO LabelWriter 450 Turbo · testetiket'] ] },
+    { id:'inv', perm:'invoices', label:'Facturen', items:[
+      ['period','Per periode','Vandaag, deze week, deze maand, van – t/m'],
+      ['number','Op factuurnummer','Webshop of winkel (FS-…)'],
+      ['order','Op ordernummer','Alle documenten van een order'],
+      ['web','Laatste online facturen','Nieuwste facturen van de webshop'],
+      ['kassa','Laatste winkelfacturen','Kassa BellaFlow · contant en PIN'],
+      ['help','Facturen printen: uitleg','A4-printer, schaal 100%'] ] }
+  ];
+  function menusFor(){ return MENUS.filter(function(m){ return can(m.perm) }) }
+  var CHEV = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="#D8CBB4" stroke-width="1.6"/></svg>';
+  function closeMenus(except){
+    document.querySelectorAll('.dd').forEach(function(d){ if (d === except) return; d.querySelector('button').setAttribute('aria-expanded','false'); d.querySelector('.pan').classList.remove('open') });
+  }
+  function buildNav(){
+    var nav = document.getElementById('nav'); nav.innerHTML = '';
+    menusFor().forEach(function(m){
+      var d = document.createElement('div'); d.className = 'dd'; d.setAttribute('data-m', m.id);
+      d.innerHTML = '<button type="button" aria-expanded="false" aria-haspopup="true">' + escH(m.label) + CHEV + '</button><div class="pan">'
+        + m.items.map(function(it){ return '<a href="#/' + m.id + '/' + it[0] + '"><b>' + escH(it[1]) + '</b><span>' + escH(it[2]) + '</span></a>' }).join('') + '</div>';
+      var b = d.querySelector('button'), p = d.querySelector('.pan');
+      b.onclick = function(e){ e.stopPropagation(); var open = b.getAttribute('aria-expanded') !== 'true'; closeMenus(d); b.setAttribute('aria-expanded', open ? 'true' : 'false'); p.classList.toggle('open', open); if (open) { var a = p.querySelector('a'); if (a) a.focus(); } };
+      p.querySelectorAll('a').forEach(function(a){ a.onclick = function(){ closeMenus() } });
+      nav.appendChild(d);
+    });
+  }
+  document.addEventListener('click', function(){ closeMenus() });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeMenus() });
+
+  function hhmm(d){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleTimeString('nl-NL', { timeZone:'Europe/Madrid', hour:'2-digit', minute:'2-digit' }) }
+  function chrome(on){ ['top','sub','bot'].forEach(function(id){ document.getElementById(id).hidden = !on }) }
+  function startApp(){
+    chrome(true);
+    document.getElementById('av').textContent = (staff.display_name || '?').charAt(0).toUpperCase();
+    document.getElementById('uname').textContent = staff.display_name || '';
+    document.getElementById('usess').textContent = 'sessie tot ' + hhmm(staff.expires_at);
+    buildNav();
+    clearTimeout(startApp.t);
+    var left = new Date(staff.expires_at) - new Date();
+    if (left > 0 && left < 2147483000) startApp.t = setTimeout(function(){ leaveStaff('Je sessie is verlopen. Log opnieuw in.') }, left);
+    route();
+  }
+  document.getElementById('logout').onclick = function(){ leaveStaff('Je bent uitgelogd.') };
+  document.getElementById('fs').onclick = function(){
+    var d = document.documentElement;
+    if (document.fullscreenElement) { document.exitFullscreen && document.exitFullscreen(); }
+    else if (d.requestFullscreen) { d.requestFullscreen().catch(function(){}); }
+  };
+  document.addEventListener('fullscreenchange', function(){ document.getElementById('fs').textContent = document.fullscreenElement ? 'Venster' : 'Volledig scherm' });
+
+  function showLogin(msg){
+    chrome(false); res = null;
+    main.innerHTML = '<div class="login"><div style="text-align:center;margin-bottom:20px"><img src="https://res.cloudinary.com/dkujwmni2/image/upload/w_420,f_png/4349_mocca_ldd9gu.png" alt="HomeDecoBali" style="height:64px;width:auto"></div>'
+      + '<div class="panel"><h1>HDB Gestión</h1><p class="lead">Log in met je naam en je code. Dat kan ook in Dewi op de Soporte-pagina: typ daar je naam en code in één regel, dan opent dit venster vanzelf.</p>'
+      + '<form class="f" id="lf"><label>Naam<select id="ln">' + NAMES.map(function(n){ return '<option value="' + n.toLowerCase() + '">' + n + '</option>' }).join('') + '</select></label>'
+      + '<label>Code<input id="lc" type="password" inputmode="numeric" autocomplete="off" minlength="4" maxlength="8" required></label>'
+      + '<button class="btn" type="submit">Inloggen</button></form><div class="err" id="le" role="alert">' + escH(msg || '') + '</div></div></div>';
+    var f = document.getElementById('lf'), le = document.getElementById('le');
+    document.getElementById('lc').focus();
+    f.onsubmit = function(e){
+      e.preventDefault();
+      var b = f.querySelector('button'); b.disabled = true; le.textContent = '';
+      post(STAFF_EP, { action:'login', name: document.getElementById('ln').value, code: document.getElementById('lc').value.replace(/\D/g,'') })
+        .then(function(j){
+          if (j.ok && j.staff && j.staff.token) { staff = j.staff; sset('hdbg_staff', JSON.stringify(staff)); if (location.hash !== '#/') history.replaceState(null, '', location.pathname + '#/'); startApp(); }
+          else { le.textContent = j.reply || 'Inloggen lukte niet. Probeer het opnieuw.'; b.disabled = false; }
+        }).catch(function(){ le.textContent = 'Geen verbinding. Probeer het opnieuw.'; b.disabled = false; });
+    };
+  }
+
+  // ---- router
+  function route(){
+    if (!staff) return showLogin('');
+    closeMenus(); res = null;
+    var parts = (location.hash || '#/').replace(/^#\/?/, '').split('/');
+    var mod = parts[0] || '', sub = parts[1] || '';
+    var menu = null; menusFor().forEach(function(m){ if (m.id === mod) menu = m });
+    document.querySelectorAll('.dd').forEach(function(d){ d.classList.toggle('cur', d.getAttribute('data-m') === mod) });
+    var subnav = document.getElementById('subnav');
+    if (!menu) { subnav.innerHTML = '<a href="#/" aria-current="page">Start</a>'; return viewHome(); }
+    if (!menu.items.some(function(it){ return it[0] === sub })) sub = menu.items[0][0];
+    subnav.innerHTML = menu.items.map(function(it){ return '<a href="#/' + menu.id + '/' + it[0] + '"' + (it[0] === sub ? ' aria-current="page"' : '') + '>' + escH(it[1]) + '</a>' }).join('');
+    var title = ''; menu.items.forEach(function(it){ if (it[0] === sub) title = it[1] });
+    document.title = title + ' · HDB Gestión';
+    window.scrollTo(0, 0);
+    if (mod === 'ship') return sub === 'help' ? viewHelp(NLS.help, menu.label) : viewShip(sub, title);
+    if (mod === 'price') return sub === 'help' ? viewPriceHelp() : viewPrice(sub, title);
+    if (mod === 'inv') return sub === 'help' ? viewHelp(NLF.help, menu.label) : viewInv(sub, title);
+  }
+  window.addEventListener('hashchange', route);
+
+  function md(s){ return escH(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>') }
+  function helpHTML(text){
+    var lines = String(text).split('\n'), out = '', inList = false;
+    lines.forEach(function(l){
+      var m = l.match(/^\d+\.\s+(.*)$/);
+      if (m) { if (!inList) { out += '<ol>'; inList = true; } out += '<li>' + md(m[1]) + '</li>'; return; }
+      if (inList) { out += '</ol>'; inList = false; }
+      if (l.trim()) out += '<p>' + md(l) + '</p>';
+    });
+    if (inList) out += '</ol>';
+    return out;
+  }
+  function headHTML(kick, title, lead){ return '<div class="head"><div><div class="kick">' + escH(kick) + '</div><h1>' + escH(title) + '</h1>' + (lead ? '<p class="lead">' + escH(lead) + '</p>' : '') + '</div></div>' }
+
+  // ---- start
+  function greet(){ var h = Number(new Date().toLocaleTimeString('en-GB', { timeZone:'Europe/Madrid', hour:'2-digit', hour12:false })); return h < 12 ? 'Goedemorgen' : h < 18 ? 'Goedemiddag' : 'Goedenavond' }
+  function viewHome(){
+    document.title = 'HDB Gestión · HomeDecoBali';
+    var day = new Date().toLocaleDateString('nl-NL', { timeZone:'Europe/Madrid', weekday:'long', day:'numeric', month:'long' });
+    var ms = menusFor();
+    main.innerHTML = headHTML(day, greet() + ', ' + (staff.display_name || ''), 'Kies bovenaan een onderdeel, of begin direct met een van de snelle acties.')
+      + (ms.length ? '<div class="grid3">' + ms.map(function(m){
+          return '<section class="panel card"><h2>' + escH(m.label) + '</h2><div class="live" id="live-' + m.id + '"></div><div class="links">'
+            + m.items.filter(function(it){ return it[0] !== 'help' }).slice(0, 4).map(function(it){ return '<a href="#/' + m.id + '/' + it[0] + '">' + escH(it[1]) + '<span aria-hidden="true">→</span></a>' }).join('') + '</div></section>';
+        }).join('') + '</div>'
+        : '<div class="panel">Er staan nog geen onderdelen voor je aan. Vraag Rick om je rechten.</div>');
+    var lv = { ship:'MRW · DYMO LabelWriter 5XL', price:'DYMO LabelWriter 450 Turbo · 89 × 36 mm', inv:'A4 · webshop en winkel (BellaFlow)' };
+    ms.forEach(function(m){ var el = document.getElementById('live-' + m.id); if (el) el.textContent = lv[m.id] });
+    if (can('shipping')) mrwPost({ action:'recent' }).then(function(j){
+      var el = document.getElementById('live-ship'); if (!el || !j || j.ok !== true) return;
+      if (j.mode) setMode(j.mode);
+      var open = (j.orders || []).filter(function(o){ return !o.mrw && o.fulfillment !== 'FULFILLED' && (!o.financial || o.financial === 'PAID') }).length;
+      el.textContent = open + (open === 1 ? ' recente order heeft' : ' recente orders hebben') + ' nog geen verzendetiket';
+    }).catch(function(){});
+  }
+  function setMode(mode){ shipMode = mode; document.getElementById('fmode').textContent = mode === 'test' ? 'Verzendetiketten: TESTMODUS (niets naar MRW)' : mode === 'pre' ? 'Verzendetiketten: MRW-testomgeving' : '' }
+  var shipMode = null;
+
+  function viewHelp(text, kick){
+    main.innerHTML = headHTML(kick, 'Uitleg', '') + '<div class="panel help" style="max-width:860px">' + helpHTML(text) + '</div>';
+  }
+  function viewPriceHelp(){
+    main.innerHTML = headHTML('Prijsetiketten', 'Etiketprinter instellen', '') + '<div class="panel help" style="max-width:860px">' + helpHTML(NL.help.replace(/\n\n\*\*Zonder afdrukvenster[\s\S]*$/, ''))
+      + '<p><b>Zonder afdrukvenster (optioneel)</b>: zet de DYMO als standaardprinter met 30321 als standaardpapier en open HDB Gestión via een snelkoppeling naar Chrome of Edge met <code>--kiosk-printing</code>. Dan gaat Printen meteen naar de DYMO.</p>'
+      + '<div class="acts" style="margin-top:16px"><button type="button" class="btn" id="tst">Testetiket printen</button></div></div>';
+    document.getElementById('tst').onclick = function(){ printLabels([{ sku:'TEST0001', name:'DEWI TESTETIKET', price_text:'EURO 0,00', copies:1 }], this) };
+  }
+
+  // ---- verzendingen
+  function viewShip(sub, title){
+    var kind = sub === 'dup' ? 'dup' : sub === 'confirm' ? 'confirm' : '';
+    var leads = { label:'Zoek de order of kies hem uit de lijst. Daarna vul je colli en gewicht in en print je het etiket.', dup:'Print een bestaand etiket opnieuw. Er gaat niets opnieuw naar MRW.', confirm:'Stuur de verzendmail nu (in plaats van om 18:00 op de volgende werkdag), of opnieuw als de klant hem niet ontving.' };
+    main.innerHTML = headHTML('Verzendingen', title, leads[sub])
+      + '<div class="cols"><div class="wide"><div class="panel" id="srch"><h2>Order zoeken</h2><form class="f" id="sf"><label>Ordernummer<input id="so" type="text" placeholder="1882 of #HDB26-1882" autocomplete="off"></label><button class="btn" type="submit">Openen</button></form></div><div id="res"></div></div>'
+      + '<div class="side"><div class="panel"><h2>Recente verzendorders</h2><div id="rl" class="msgl">Orders ophalen…</div></div></div></div>';
+    res = document.getElementById('res');
+    var so = document.getElementById('so');
+    document.getElementById('sf').onsubmit = function(e){ e.preventDefault(); var v = so.value.trim(); if (!v) { so.focus(); return; } res.innerHTML = ''; addMrwCard(v, kind); so.value = ''; };
+    so.focus();
+    var rl = document.getElementById('rl');
+    function fits(o){
+      if (kind === 'dup') return !!o.mrw;
+      if (kind === 'confirm') return !!((o.mrw && o.mrw.mode === 'live') || (o.tracking && o.tracking.length));
+      return true;
+    }
+    function when(d){ var t = new Date(d); if (isNaN(t)) return ''; return t.toLocaleDateString('nl-NL', { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit' }) + ' ' + hhmm(d); }
+    function status(o){
+      var m = o.mrw;
+      if (m && m.mode === 'live') return ['MRW ' + (m.numero_envio || '') + (m.fulfill_status === 'done' || o.fulfillment === 'FULFILLED' ? ' · verzonden' : ' · etiket gemaakt'), true];
+      if (o.fulfillment === 'FULFILLED') return ['Verzonden' + (o.tracking && o.tracking.length ? ' · ' + o.tracking[0] : ''), true];
+      if (o.fulfillment === 'PARTIALLY_FULFILLED') return ['Deels verzonden', true];
+      if (m) return [m.mode === 'test' ? 'Proefetiket (test)' : 'Proefzending (MRW-test)', true];
+      return ['Nog geen etiket', false];
+    }
+    var BTN = kind === 'dup' ? 'Duplicaat' : kind === 'confirm' ? 'Openen' : 'Etiket';
+    mrwPost({ action:'recent' }).then(function(j){
+      if (j && j.mode) setMode(j.mode);
+      if (!j || j.ok !== true) { rl.textContent = (j && j.reply) || 'De orders konden niet worden opgehaald.'; return; }
+      var list = (j.orders || []).filter(fits).slice(0, 15);
+      if (!list.length) { rl.textContent = kind === 'dup' ? 'Geen recente orders met een verzendetiket.' : kind === 'confirm' ? 'Geen recente orders met een MRW-trackingnummer.' : 'Geen recente verzendorders.'; return; }
+      rl.className = 'tblw';
+      rl.innerHTML = '<table class="list" style="min-width:0"><thead><tr><th>Order</th><th>Klant</th><th>Status</th><th><span class="vh">Actie</span></th></tr></thead><tbody>' + list.map(function(o, i){
+        var s = status(o);
+        var pay = o.financial && o.financial !== 'PAID' ? ' · ' + ({ PENDING:'nog niet betaald', EXPIRED:'betaling verlopen', REFUNDED:'terugbetaald', PARTIALLY_REFUNDED:'deels terugbetaald', AUTHORIZED:'geautoriseerd' }[o.financial] || String(o.financial).toLowerCase()) : '';
+        return '<tr><td><b style="color:#3B2F24">' + escH(o.name) + '</b><br><small>' + escH(when(o.date)) + escH(pay) + '</small></td>'
+          + '<td>' + escH(o.customer || '') + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small></td>'
+          + '<td><span class="tag' + (s[1] ? ' done' : '') + '">' + escH(s[0]) + '</span></td>'
+          + '<td class="r"><button type="button" data-k="' + i + '">' + BTN + '</button></td></tr>';
+      }).join('') + '</tbody></table>';
+      rl.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ res.innerHTML = ''; addMrwCard(list[+b.getAttribute('data-k')].name, kind); window.scrollTo(0, 0); } });
+    }).catch(function(e){ if (String(e && e.message) !== 'session') rl.textContent = 'Geen verbinding. Probeer het opnieuw.'; });
+  }
+
+  // ---- prijsetiketten
+  function viewPrice(sub, title){
+    var leads = {
+      sku:'Eén artikelnummer. Standaard het bestelde aantal etiketten (goederenontvangst); zonder besteld aantal 1.',
+      multi:'Plak of typ een lijst SKU’s, gescheiden door komma, spatie of enter.',
+      prefix:'Een categorie in HDB-taal: twee letters + vier cijfers, bijv. BO2602. Alle SKU’s die zo beginnen.',
+      collection:'Kies een collectie uit de webshop.',
+      search:'Zoek op een woord in de productnaam (Spaans of Engels). Standaard 1 etiket per product.' };
+    var field = {
+      sku:'<label>SKU<input id="pv" type="text" placeholder="DE26020234" autocomplete="off" required></label>',
+      multi:'<label>SKU’s<textarea id="pv" placeholder="DE26020234, DE26020002" required></textarea></label>',
+      prefix:'<label>Categorie / SKU-reeks<input id="pv" type="text" placeholder="BO2602" autocomplete="off" required></label>',
+      collection:'<label>Collectie<select id="pv" required><option value="">Collecties laden…</option></select></label>',
+      search:'<label>Zoekwoord<input id="pv" type="text" placeholder="Kanawa" autocomplete="off" required></label>' }[sub];
+    main.innerHTML = headHTML('Prijsetiketten', title, leads[sub])
+      + '<div class="panel"><form id="pf"><div class="f" style="margin-top:0">' + field + '</div>'
+      + '<div class="opts"><div class="f" style="margin-top:0">'
+      + '<label>Aantal per etiket<select id="pc"><option value="">Standaard' + (sub === 'search' ? ' (1)' : ' (besteld aantal)') + '</option><option value="ordered">Besteld aantal</option><option value="stock">Voorraad</option><option value="n">Vast aantal…</option></select></label>'
+      + '<label id="pcnl" hidden>Aantal<input id="pcn" type="number" min="1" max="500" value="1" style="width:110px"></label>'
+      + '<label>Prijs op etiket<select id="pm"><option value="">Ongewijzigd</option><option value="percent">+/- procent</option><option value="amount">+/- euro</option><option value="set">Vaste prijs</option></select></label>'
+      + '<label id="pvl" hidden>Waarde<input id="pval" type="number" step="0.01" style="width:120px"></label>'
+      + '<label>Afronden<select id="pr"><option value="none">Niet afronden</option><option value="95">Op ,95</option><option value="99">Op ,99</option><option value="50">Op ,50 / ,00</option><option value="whole">Op hele euro</option></select></label>'
+      + '<label class="chk"><input id="ps" type="checkbox"> Alleen op voorraad</label>'
+      + '</div><div class="hint">Prijsaanpassingen gelden alleen op het etiket, nooit in de webshop.</div></div>'
+      + '<div class="f"><button class="btn" type="submit" id="pgo">Printlijst maken</button><span id="pprog"></span></div></form></div>';
+    var pc = document.getElementById('pc'), pm = document.getElementById('pm');
+    pc.onchange = function(){ document.getElementById('pcnl').hidden = pc.value !== 'n' };
+    pm.onchange = function(){ document.getElementById('pvl').hidden = !pm.value };
+    var pv = document.getElementById('pv');
+    if (sub === 'collection') {
+      staffDirect('list_categories', {}, 'Welke collecties zijn er?').then(function(j){
+        var t = j && j.tool; if (Array.isArray(t)) t = t[0];
+        var cats = (t && (t.categories || (t.hdb_ai_categories_json && t.hdb_ai_categories_json.categories))) || [];
+        pv.innerHTML = '<option value="">Kies een collectie</option>' + cats.map(function(c){ return '<option value="' + escH(c.handle) + '">' + escH(c.category || c.handle) + (c.products ? ' (' + c.products + ')' : '') + '</option>' }).join('');
+        if (!cats.length) pv.innerHTML = '<option value="">Geen collecties gevonden</option>';
+      }).catch(function(e){ if (String(e && e.message) !== 'session') pv.innerHTML = '<option value="">Laden lukte niet</option>'; });
+    } else pv.focus();
+    document.getElementById('pf').onsubmit = function(e){
+      e.preventDefault();
+      var v = String(pv.value || '').trim(); if (!v) { pv.focus(); return; }
+      var inp = {};
+      if (sub === 'sku' || sub === 'multi') inp.skus = v.toUpperCase().split(/[\s,;]+/).filter(Boolean).slice(0, 300);
+      if (sub === 'prefix') inp.sku_prefix = v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (sub === 'collection') inp.category = v;
+      if (sub === 'search') inp.search = v;
+      if (pc.value === 'n') inp.copies = String(Math.max(1, Math.min(500, parseInt(document.getElementById('pcn').value, 10) || 1)));
+      else if (pc.value) inp.copies = pc.value;
+      if (pm.value) {
+        var val = Number(String(document.getElementById('pval').value).replace(',', '.'));
+        if (!isFinite(val) || document.getElementById('pval').value === '') { toast('Vul een waarde in voor de prijsaanpassing.'); return; }
+        inp.price_change = { mode: pm.value, value: val };
+      }
+      var rd = document.getElementById('pr').value; if (rd !== 'none') inp.rounding = rd;
+      if (document.getElementById('ps').checked) inp.only_in_stock = true;
+      var go = document.getElementById('pgo'), prog = document.getElementById('pprog');
+      go.disabled = true; prog.textContent = 'Producten zoeken in Shopify…';
+      staffDirect('find_labels', inp, 'Printlijst etiketten').then(function(j){
+        go.disabled = false; prog.textContent = '';
+        if (j.print_job) { addJob(j.print_job); return; }
+        var t = j.tool || {};
+        var why = t.error ? String(t.error) : (t.not_found_skus && t.not_found_skus.length ? 'Niet gevonden: ' + t.not_found_skus.join(', ') : '')
+          || (t.without_ordered_qty_left_out ? t.without_ordered_qty_left_out + ' product(en) zonder besteld aantal. Kies bij Aantal per etiket "Voorraad" of een vast aantal.' : '')
+          || 'Geen producten gevonden voor deze selectie.';
+        toast(why);
+      }).catch(function(e){ go.disabled = false; prog.textContent = ''; if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
+    };
+  }
+  function staffDirect(name, input, label){
+    return post(STAFF_EP, { action:'chat', token: staff ? staff.token : '', messages:[{ role:'user', content: label || name }], direct:{ name: name, input: input } })
+      .then(function(j){
+        if (j._status === 401 || j.error === 'session') { leaveStaff('Je sessie is verlopen. Log opnieuw in met je naam en code.'); throw new Error('session'); }
+        if (j.error === true) throw new Error('server');
+        return j;
+      });
+  }
+
+  // ---- facturen
+  function viewInv(sub, title){
+    var body = '';
+    if (sub === 'period') body = '<div class="pills" id="pp">'
+      + [['today','Vandaag'],['yesterday','Gisteren'],['this_week','Deze week'],['last_week','Vorige week'],['this_month','Deze maand'],['last_month','Vorige maand']].map(function(p){ return '<button type="button" class="pill" data-p="' + p[0] + '" aria-pressed="false">' + p[1] + '</button>' }).join('')
+      + '</div><form class="f" id="ir"><label>Van<input id="d1" type="date" required></label><label>T/m<input id="d2" type="date"></label><button class="btn sec" type="submit">Toon periode</button>'
+      + '<label class="chk"><input id="iu" type="checkbox"> Alleen nog niet geprint</label></form>';
+    if (sub === 'number') body = '<form class="f" id="in" style="margin-top:0"><label>Factuurnummer(s)<input id="iv" type="text" placeholder="F-HDB-2026-… of FS-HDB-2026-…" autocomplete="off" required style="min-width:320px"></label><button class="btn" type="submit">Zoeken</button></form><div class="hint">Meerdere nummers scheiden met een komma of spatie. Alleen het volgnummer kan ook.</div>';
+    if (sub === 'order') body = '<form class="f" id="in" style="margin-top:0"><label>Ordernummer(s)<input id="iv" type="text" placeholder="1878 of #HDB26-1878" autocomplete="off" required style="min-width:320px"></label><button class="btn" type="submit">Zoeken</button></form>';
+    if (sub === 'web' || sub === 'kassa') body = '<div class="pills"><button type="button" class="pill" data-n="10" aria-pressed="true">Laatste 10</button><button type="button" class="pill" data-n="25" aria-pressed="false">Laatste 25</button><button type="button" class="pill" data-n="50" aria-pressed="false">Laatste 50</button></div>';
+    var leads = { period:'Kies een periode of vul een datumbereik in.', number:'Zoek een of meer facturen op nummer.', order:'Alle facturen en creditnota’s van een order.', web:'De nieuwste facturen van de webshop.', kassa:'De nieuwste facturen uit de winkel (BellaFlow), contant en PIN.' };
+    main.innerHTML = headHTML('Facturen', title, leads[sub]) + '<div class="panel">' + body + '<div id="iprog" class="hint"></div></div>';
+    var prog = document.getElementById('iprog');
+    function run(inp){
+      prog.textContent = 'Facturen ophalen…';
+      return staffDirect('find_invoices', inp, 'Facturen').then(function(j){
+        prog.textContent = '';
+        if (j.print_job && j.print_job.invoices && j.print_job.invoices.length) { addInvoiceJob(j.print_job); return; }
+        var t = j.tool || {};
+        toast(t.error ? String(t.error) : (t.not_found_numbers && t.not_found_numbers.length ? 'Niet gevonden: ' + t.not_found_numbers.join(', ') : t.not_found_orders && t.not_found_orders.length ? 'Geen facturen voor order ' + t.not_found_orders.join(', ') : 'Geen facturen gevonden.'));
+      }).catch(function(e){ prog.textContent = ''; if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
+    }
+    if (sub === 'period') {
+      var iu = document.getElementById('iu');
+      document.querySelectorAll('#pp .pill').forEach(function(b){ b.onclick = function(){
+        document.querySelectorAll('#pp .pill').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false') });
+        var inp = { period: b.getAttribute('data-p') }; if (iu.checked) inp.only_unprinted = true; run(inp);
+      } });
+      document.getElementById('ir').onsubmit = function(e){ e.preventDefault();
+        var a = document.getElementById('d1').value, z = document.getElementById('d2').value;
+        if (!a) return; if (z && z < a) { toast('De einddatum ligt voor de begindatum.'); return; }
+        document.querySelectorAll('#pp .pill').forEach(function(x){ x.setAttribute('aria-pressed','false') });
+        var inp = { date_from: a, date_to: z || a }; if (iu.checked) inp.only_unprinted = true; run(inp);
+      };
+    }
+    if (sub === 'number' || sub === 'order') {
+      var iv = document.getElementById('iv'); iv.focus();
+      document.getElementById('in').onsubmit = function(e){ e.preventDefault();
+        var list = iv.value.split(/[\s,;]+/).filter(Boolean).slice(0, 50); if (!list.length) return;
+        run(sub === 'number' ? { invoice_numbers: list } : { order_numbers: list });
+      };
+    }
+    if (sub === 'web' || sub === 'kassa') {
+      var pills = document.querySelectorAll('.pills .pill');
+      pills.forEach(function(b){ b.onclick = function(){ pills.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false') }); res && (res.innerHTML = ''); run({ latest: +b.getAttribute('data-n'), channel: sub }); } });
+      run({ latest: 10, channel: sub });
+    }
+  }
+
+  if (staff) startApp(); else { if (location.hash && location.hash !== '#/') history.replaceState(null, '', location.pathname + '#/'); showLogin(''); }
+})();
+</script>
+</body>
+</html>
