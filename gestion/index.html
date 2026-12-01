@@ -817,6 +817,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       ['sku','Per SKU','Eén artikelnummer'],
       ['multi','Meerdere SKU’s','Lijst plakken of typen'],
       ['prefix','Per categorie (SKU-reeks)','Alles dat begint met bv. BO2602 of DE2602'],
+      ['range','Van nummer t/m nummer','Bijv. DE26020001 t/m DE26020050'],
       ['collection','Per webshop-collectie','Vazen, lampen, schalen …'],
       ['search','Zoeken op naam','Bijv. Kanawa of portavelas'],
       ['help','Etiketprinter instellen','DYMO LabelWriter 450 Turbo · testetiket'] ] },
@@ -1009,12 +1010,14 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       sku:'Eén artikelnummer. Standaard het bestelde aantal etiketten (goederenontvangst); zonder besteld aantal 1.',
       multi:'Plak of typ een lijst SKU’s, gescheiden door komma, spatie of enter.',
       prefix:'Een categorie in HDB-taal: twee letters + vier cijfers, bijv. BO2602. Alle SKU’s die zo beginnen.',
+      range:'Alle SKU’s van het beginnummer tot en met het eindnummer (beide tellen mee). Bij “t/m” mag je ook alleen het eindnummer typen, bijv. 50. Standaard het bestelde aantal etiketten.',
       collection:'Kies een collectie uit de webshop.',
       search:'Zoek op een woord in de productnaam (Spaans of Engels). Standaard 1 etiket per product.' };
     var field = {
       sku:'<label>SKU<input id="pv" type="text" placeholder="DE26020234" autocomplete="off" required></label>',
       multi:'<label>SKU’s<textarea id="pv" placeholder="DE26020234, DE26020002" required></textarea></label>',
       prefix:'<label>Categorie / SKU-reeks<input id="pv" type="text" placeholder="BO2602" autocomplete="off" required></label>',
+      range:'<label>Van SKU<input id="pv" type="text" placeholder="DE26020001" autocomplete="off" required></label><label>T/m SKU<input id="pv2" type="text" placeholder="DE26020050 of 50" autocomplete="off" required></label>',
       collection:'<label>Collectie<select id="pv" required><option value="">Collecties laden…</option></select></label>',
       search:'<label>Zoekwoord<input id="pv" type="text" placeholder="Kanawa" autocomplete="off" required></label>' }[sub];
     main.innerHTML = headHTML('Prijsetiketten', title, leads[sub])
@@ -1044,6 +1047,11 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       e.preventDefault();
       var v = String(pv.value || '').trim(); if (!v) { pv.focus(); return; }
       var inp = {};
+      if (sub === 'range') {
+        var pv2 = document.getElementById('pv2'), v2 = String(pv2.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (!v2) { pv2.focus(); return; }
+        inp.sku_from = v.toUpperCase().replace(/[^A-Z0-9]/g, ''); inp.sku_to = v2;
+      }
       if (sub === 'sku' || sub === 'multi') inp.skus = v.toUpperCase().split(/[\s,;]+/).filter(Boolean).slice(0, 300);
       if (sub === 'prefix') inp.sku_prefix = v.toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (sub === 'collection') inp.category = v;
