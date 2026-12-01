@@ -403,6 +403,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     if (!inv.pdf) return 'geen PDF';
     var t = [];
     if (inv.kind === 'rectificativa') t.push('creditnota' + (inv.rectifies ? ' op ' + inv.rectifies : ''));
+    if (inv.pay === 'contant') t.push('contant');
     if (inv.mode !== 'live') t.push('proef');
     if (inv.printed_at) t.push('geprint ' + nlDate(new Date(inv.printed_at).toLocaleDateString('sv-SE')) + (inv.printed_by ? ' door ' + inv.printed_by : ''));
     return t.join(' · ');
@@ -823,10 +824,12 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       ['help','Etiketprinter instellen','DYMO LabelWriter 450 Turbo · testetiket'] ] },
     { id:'inv', perm:'invoices', label:'Facturen', items:[
       ['period','Per periode','Vandaag, deze week, deze maand, van – t/m'],
-      ['number','Op factuurnummer','Webshop of winkel (FS-…)'],
+      ['number','Op factuurnummer','Webshop of winkel (FS-… of FSE-…)'],
       ['order','Op ordernummer','Alle documenten van een order'],
       ['web','Laatste online facturen','Nieuwste facturen van de webshop'],
       ['kassa','Laatste winkelfacturen','Kassa BellaFlow · contant en PIN'],
+      ['cash','Contante facturen (FSE)','Winkel · contant betaald, incl. credits'],
+      ['credit','Creditfacturen','Alle creditnota’s: webshop, PIN en contant'],
       ['help','Facturen printen: uitleg','A4-printer, schaal 100%'] ] }
   ];
   function menusFor(){ return MENUS.filter(function(m){ return can(m.perm) }) }
@@ -1094,10 +1097,14 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       + [['today','Vandaag'],['yesterday','Gisteren'],['this_week','Deze week'],['last_week','Vorige week'],['this_month','Deze maand'],['last_month','Vorige maand']].map(function(p){ return '<button type="button" class="pill" data-p="' + p[0] + '" aria-pressed="false">' + p[1] + '</button>' }).join('')
       + '</div><form class="f" id="ir"><label>Van<input id="d1" type="date" required></label><label>T/m<input id="d2" type="date"></label><button class="btn sec" type="submit">Toon periode</button>'
       + '<label class="chk"><input id="iu" type="checkbox"> Alleen nog niet geprint</label></form>';
-    if (sub === 'number') body = '<form class="f" id="in" style="margin-top:0"><label>Factuurnummer(s)<input id="iv" type="text" placeholder="F-HDB-2026-… of FS-HDB-2026-…" autocomplete="off" required style="min-width:320px"></label><button class="btn" type="submit">Zoeken</button></form><div class="hint">Meerdere nummers scheiden met een komma of spatie. Alleen het volgnummer kan ook.</div>';
+    if (sub === 'number') body = '<form class="f" id="in" style="margin-top:0"><label>Factuurnummer(s)<input id="iv" type="text" placeholder="F-HDB-2026-…, FS-HDB-2026-… of FSE-HDB-2026-…" autocomplete="off" required style="min-width:320px"></label><button class="btn" type="submit">Zoeken</button></form><div class="hint">Meerdere nummers scheiden met een komma of spatie. Alleen het volgnummer kan ook.</div>';
     if (sub === 'order') body = '<form class="f" id="in" style="margin-top:0"><label>Ordernummer(s)<input id="iv" type="text" placeholder="1878 of #HDB26-1878" autocomplete="off" required style="min-width:320px"></label><button class="btn" type="submit">Zoeken</button></form>';
+    if (sub === 'cash' || sub === 'credit') body = '<div class="pills" id="cl"><button type="button" class="pill" data-n="10" aria-pressed="true">Laatste 10</button><button type="button" class="pill" data-n="25" aria-pressed="false">Laatste 25</button><button type="button" class="pill" data-n="50" aria-pressed="false">Laatste 50</button></div>'
+      + '<div class="pills" id="pp">' + [['today','Vandaag'],['this_week','Deze week'],['this_month','Deze maand'],['last_month','Vorige maand']].map(function(p){ return '<button type="button" class="pill" data-p="' + p[0] + '" aria-pressed="false">' + p[1] + '</button>' }).join('') + '</div>'
+      + '<form class="f" id="ir"><label>Van<input id="d1" type="date" required></label><label>T/m<input id="d2" type="date"></label><button class="btn sec" type="submit">Toon periode</button>'
+      + '<label class="chk"><input id="iu" type="checkbox"> Alleen nog niet geprint</label></form>';
     if (sub === 'web' || sub === 'kassa') body = '<div class="pills"><button type="button" class="pill" data-n="10" aria-pressed="true">Laatste 10</button><button type="button" class="pill" data-n="25" aria-pressed="false">Laatste 25</button><button type="button" class="pill" data-n="50" aria-pressed="false">Laatste 50</button></div>';
-    var leads = { period:'Kies een periode of vul een datumbereik in.', number:'Zoek een of meer facturen op nummer.', order:'Alle facturen en creditnota’s van een order.', web:'De nieuwste facturen van de webshop.', kassa:'De nieuwste facturen uit de winkel (BellaFlow), contant en PIN.' };
+    var leads = { period:'Kies een periode of vul een datumbereik in.', number:'Zoek een of meer facturen op nummer.', order:'Alle facturen en creditnota’s van een order.', web:'De nieuwste facturen van de webshop.', kassa:'De nieuwste facturen uit de winkel (BellaFlow), contant en PIN.', cash:'Contant betaalde winkelfacturen (FSE) en hun credits, zoals de facturatie ze heeft bewaard.', credit:'Alle creditnota’s: webshop, winkel PIN en winkel contant.' };
     main.innerHTML = headHTML('Facturen', title, leads[sub]) + '<div class="panel">' + body + '<div id="iprog" class="hint"></div></div>';
     var prog = document.getElementById('iprog');
     function run(inp){
@@ -1128,6 +1135,20 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
         var list = iv.value.split(/[\s,;]+/).filter(Boolean).slice(0, 50); if (!list.length) return;
         run(sub === 'number' ? { invoice_numbers: list } : { order_numbers: list });
       };
+    }
+    if (sub === 'cash' || sub === 'credit') {
+      var FX = sub === 'cash' ? { channel:'kassa', pay:'contant' } : { kind:'rectificativa' };
+      var withF = function(o){ for (var k in FX) o[k] = FX[k]; var u = document.getElementById('iu'); if (u && u.checked) o.only_unprinted = true; return o };
+      var all = document.querySelectorAll('#cl .pill, #pp .pill');
+      var press = function(b){ all.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false') }) };
+      document.querySelectorAll('#cl .pill').forEach(function(b){ b.onclick = function(){ press(b); res && (res.innerHTML = ''); run(withF({ latest: +b.getAttribute('data-n') })); } });
+      document.querySelectorAll('#pp .pill').forEach(function(b){ b.onclick = function(){ press(b); run(withF({ period: b.getAttribute('data-p') })); } });
+      document.getElementById('ir').onsubmit = function(e){ e.preventDefault();
+        var a = document.getElementById('d1').value, z = document.getElementById('d2').value;
+        if (!a) return; if (z && z < a) { toast('De einddatum ligt voor de begindatum.'); return; }
+        press(null); run(withF({ date_from: a, date_to: z || a }));
+      };
+      run(withF({ latest: 10 }));
     }
     if (sub === 'web' || sub === 'kassa') {
       var pills = document.querySelectorAll('.pills .pill');
