@@ -6,7 +6,10 @@
 <title>HDB Gestión · HomeDecoBali</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="../assets/dewi.jpg">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#3B2F24">
 <style>
 :root{--hdb-sand:#EFE6D6;--hdb-cream:#FAF6EF;--hdb-border:#E2D6C2;--hdb-soft:#F3EBDD;--hdb-brand:#7A5230;--hdb-copper:#A4763F;--hdb-espresso:#3B2F24;--hdb-text:#5C5245;--hdb-footer-text:#D8CBB4;--hdb-white:#FFFFFF;--hdb-font:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box}
@@ -20,20 +23,17 @@ button,input,select,textarea{font:inherit}
 header.top{background:var(--hdb-espresso);color:var(--hdb-cream)}
 .top .in{max-width:1400px;margin:0 auto;padding:0 28px;display:flex;flex-wrap:wrap;align-items:center;gap:20px;min-height:76px}
 .brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--hdb-cream)}
-.brand img{height:40px;width:auto;display:block}
-.brand span{font-size:13px;letter-spacing:2px;color:var(--hdb-footer-text);text-transform:uppercase}
+.brand .mk{width:50px;height:50px;display:block;flex:none;transition:transform .35s ease}
+.brand:hover .mk{transform:rotate(-6deg) scale(1.04)}
+.brand .wm{display:flex;flex-direction:column;line-height:1;padding-left:14px;border-left:1px solid rgba(216,203,180,.35)}
+.brand .wm b{font-weight:normal;font-size:25px;letter-spacing:3px;color:var(--hdb-cream)}
+.brand .wm b i{font-style:italic;letter-spacing:.5px;color:var(--hdb-footer-text);margin-left:6px}
+.brand .wm small{margin-top:7px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--hdb-copper)}
+.brand:hover{color:var(--hdb-cream)}
 nav.main{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto;justify-content:center}
-.dd{position:relative}
-.dd>button{background:transparent;border:0;border-bottom:3px solid transparent;color:var(--hdb-cream);font-size:16px;padding:14px 18px 11px;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:48px}
-.dd>button svg{width:12px;height:12px}
-.dd>button[aria-expanded=true],.dd.cur>button{border-bottom-color:var(--hdb-copper);background:#5C4633}
-.dd .pan{position:absolute;top:100%;left:0;z-index:50;min-width:340px;background:var(--hdb-cream);border:1px solid var(--hdb-border);border-top:3px solid var(--hdb-copper);box-shadow:0 12px 28px rgba(59,47,36,.18);padding:6px 0;display:none}
-.dd .pan.open{display:block}
-.dd .pan a{display:block;padding:11px 20px;text-decoration:none;border-bottom:1px solid var(--hdb-soft)}
-.dd .pan a:last-child{border-bottom:0}
-.dd .pan a b{display:block;font-weight:normal;color:var(--hdb-espresso)}
-.dd .pan a span{display:block;font-size:13px;color:var(--hdb-text)}
-.dd .pan a:hover,.dd .pan a:focus{background:var(--hdb-soft)}
+.mi{color:var(--hdb-cream);text-decoration:none;font-size:16px;padding:14px 20px 11px;border-bottom:3px solid transparent;min-height:48px;display:flex;align-items:center}
+.mi:hover,.mi:focus{color:#fff;background:#5C4633}
+.mi.cur{border-bottom-color:var(--hdb-copper);background:#5C4633}
 .user{display:flex;align-items:center;gap:12px}
 .user .av{width:36px;height:36px;border-radius:50%;background:var(--hdb-copper);color:#fff;display:flex;align-items:center;justify-content:center}
 .user .nm{line-height:1.25}.user .nm small{display:block;font-size:12px;color:var(--hdb-footer-text)}
@@ -137,13 +137,13 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
 .lbl .a span{font-weight:bold}
 .lbl img{position:absolute;left:66.01mm;top:3.28mm;width:21.04mm;height:29.88mm;object-fit:contain}
 .lbl svg.bc{position:absolute;left:5.68mm;top:26.6mm;height:7mm;shape-rendering:crispEdges}
-@media (max-width:700px){.top .in,.sub nav,main{padding-left:16px;padding-right:16px}.dd .pan{min-width:280px}}
+@media (max-width:700px){.top .in,.sub nav,main{padding-left:16px;padding-right:16px}.brand .wm b{font-size:21px}.brand .mk{width:42px;height:42px}}
 </style>
 </head>
 <body>
 <header class="top" id="top" hidden>
   <div class="in">
-    <a class="brand" href="#/"><img src="https://res.cloudinary.com/dkujwmni2/image/upload/w_320,f_png/4349_wit_rnt5kk.png" alt="HomeDecoBali"><span>Gestión</span></a>
+    <a class="brand" href="#/" aria-label="HDB Gestión, naar start"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 39L7.00 39.00Q2.75 32.44 9.48 28.15Z" fill="#A4763F"/><path d="M32 39L9.48 28.15Q8.55 20.61 16.41 19.45Z" fill="#D8CBB4"/><path d="M32 39L16.41 19.45Q18.98 12.42 26.44 14.63Z" fill="#A4763F"/><path d="M32 39L26.44 14.63Q32.00 9.50 37.56 14.63Z" fill="#D8CBB4"/><path d="M32 39L37.56 14.63Q45.02 12.42 47.59 19.45Z" fill="#A4763F"/><path d="M32 39L47.59 19.45Q55.45 20.61 54.52 28.15Z" fill="#D8CBB4"/><path d="M32 39L54.52 28.15Q61.25 32.44 57.00 39.00Z" fill="#A4763F"/><path d="M26.5 39h11l-3.2 17h-4.6z" fill="#FAF6EF"/><circle cx="32" cy="39" r="3.8" fill="#FAF6EF"/></svg><span class="wm"><b>HDB<i>Gestión</i></b><small>HomeDecoBali · intern beheer</small></span></a>
     <nav class="main" id="nav" aria-label="Hoofdmenu"></nav>
     <div class="user">
       <span class="av" id="av" aria-hidden="true"></span>
@@ -833,24 +833,11 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       ['help','Facturen printen: uitleg','A4-printer, schaal 100%'] ] }
   ];
   function menusFor(){ return MENUS.filter(function(m){ return can(m.perm) }) }
-  var CHEV = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="#D8CBB4" stroke-width="1.6"/></svg>';
-  function closeMenus(except){
-    document.querySelectorAll('.dd').forEach(function(d){ if (d === except) return; d.querySelector('button').setAttribute('aria-expanded','false'); d.querySelector('.pan').classList.remove('open') });
-  }
+  function closeMenus(){}
   function buildNav(){
-    var nav = document.getElementById('nav'); nav.innerHTML = '';
-    menusFor().forEach(function(m){
-      var d = document.createElement('div'); d.className = 'dd'; d.setAttribute('data-m', m.id);
-      d.innerHTML = '<button type="button" aria-expanded="false" aria-haspopup="true">' + escH(m.label) + CHEV + '</button><div class="pan">'
-        + m.items.map(function(it){ return '<a href="#/' + m.id + '/' + it[0] + '"><b>' + escH(it[1]) + '</b><span>' + escH(it[2]) + '</span></a>' }).join('') + '</div>';
-      var b = d.querySelector('button'), p = d.querySelector('.pan');
-      b.onclick = function(e){ e.stopPropagation(); var open = b.getAttribute('aria-expanded') !== 'true'; closeMenus(d); b.setAttribute('aria-expanded', open ? 'true' : 'false'); p.classList.toggle('open', open); if (open) { var a = p.querySelector('a'); if (a) a.focus(); } };
-      p.querySelectorAll('a').forEach(function(a){ a.onclick = function(){ closeMenus() } });
-      nav.appendChild(d);
-    });
+    var nav = document.getElementById('nav');
+    nav.innerHTML = menusFor().map(function(m){ return '<a class="mi" data-m="' + m.id + '" href="#/' + m.id + '">' + escH(m.label) + '</a>' }).join('');
   }
-  document.addEventListener('click', function(){ closeMenus() });
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeMenus() });
 
   function hhmm(d){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleTimeString('nl-NL', { timeZone:'Europe/Madrid', hour:'2-digit', minute:'2-digit' }) }
   function chrome(on){ ['top','sub','bot'].forEach(function(id){ document.getElementById(id).hidden = !on }) }
@@ -900,7 +887,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     var parts = (location.hash || '#/').replace(/^#\/?/, '').split('/');
     var mod = parts[0] || '', sub = parts[1] || '';
     var menu = null; menusFor().forEach(function(m){ if (m.id === mod) menu = m });
-    document.querySelectorAll('.dd').forEach(function(d){ d.classList.toggle('cur', d.getAttribute('data-m') === mod) });
+    document.querySelectorAll('.mi').forEach(function(a){ var on = a.getAttribute('data-m') === mod; a.classList.toggle('cur', on); if (on) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current'); });
     var subnav = document.getElementById('subnav');
     if (!menu) { subnav.innerHTML = '<a href="#/" aria-current="page">Start</a>'; return viewHome(); }
     if (!menu.items.some(function(it){ return it[0] === sub })) sub = menu.items[0][0];
