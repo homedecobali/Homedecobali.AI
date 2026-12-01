@@ -93,6 +93,21 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
 .login .panel{padding:32px}
 .login .f{flex-direction:column;align-items:stretch}
 .err{color:#8a2a1a;margin-top:12px;min-height:22px}
+.lbrand{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:24px;color:var(--hdb-espresso)}
+.lbrand .mk{width:72px;height:72px;display:block;flex:none}
+.lbrand .wm{display:flex;flex-direction:column;line-height:1;padding-left:16px;border-left:1px solid var(--hdb-border)}
+.lbrand .wm b{font-weight:normal;font-size:32px;letter-spacing:4px;color:var(--hdb-espresso)}
+.lbrand .wm b i{font-style:italic;letter-spacing:.5px;color:var(--hdb-brand);margin-left:8px}
+.lbrand .wm small{margin-top:9px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--hdb-copper)}
+.pw{position:relative;display:flex}
+.pw input{flex:1;padding-right:56px}
+.pw .eye{position:absolute;right:1px;top:1px;bottom:1px;width:50px;border:0;border-left:1px solid var(--hdb-soft);background:#fff;color:var(--hdb-brand);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pw .eye:hover{color:var(--hdb-espresso);background:var(--hdb-soft)}
+.pw .eye svg{width:22px;height:22px}
+.linkbtn{background:none;border:0;padding:6px 0;color:var(--hdb-brand);text-decoration:underline;cursor:pointer;font:inherit;font-size:15px;align-self:flex-start;min-height:40px}
+.linkbtn:hover{color:var(--hdb-espresso)}
+.ok{color:#3f5f2a;margin-top:12px;min-height:22px}
+.login .ok:empty,.login .err:empty{display:none}
 /* kaarten (overgenomen uit Dewi, groter op volle breedte) */
 .job{background:var(--hdb-cream);border:1px solid var(--hdb-border);padding:24px;margin-bottom:24px;white-space:normal}
 .job h4{margin:0 0 6px;font-weight:normal;color:var(--hdb-espresso);font-size:22px}
@@ -860,23 +875,74 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
   };
   document.addEventListener('fullscreenchange', function(){ document.getElementById('fs').textContent = document.fullscreenElement ? 'Venster' : 'Volledig scherm' });
 
-  function showLogin(msg){
+  // nieuw HDB Gestión-logo (waaier + woordmerk) voor het inlogscherm; steel in espresso zodat hij op crème zichtbaar is
+  var MARK_LIGHT = '<svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 39L7.00 39.00Q2.75 32.44 9.48 28.15Z" fill="#A4763F"/><path d="M32 39L9.48 28.15Q8.55 20.61 16.41 19.45Z" fill="#D8CBB4"/><path d="M32 39L16.41 19.45Q18.98 12.42 26.44 14.63Z" fill="#A4763F"/><path d="M32 39L26.44 14.63Q32.00 9.50 37.56 14.63Z" fill="#D8CBB4"/><path d="M32 39L37.56 14.63Q45.02 12.42 47.59 19.45Z" fill="#A4763F"/><path d="M32 39L47.59 19.45Q55.45 20.61 54.52 28.15Z" fill="#D8CBB4"/><path d="M32 39L54.52 28.15Q61.25 32.44 57.00 39.00Z" fill="#A4763F"/><path d="M26.5 39h11l-3.2 17h-4.6z" fill="#3B2F24"/><circle cx="32" cy="39" r="3.8" fill="#3B2F24"/></svg>';
+  var EYE_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>';
+  var EYE_SHUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 4.5c6.5 0 10.5 7.5 10.5 7.5a17.8 17.8 0 0 1-3.2 4.1"/><path d="M6.6 6.6C3.4 8.6 1.5 12 1.5 12s4 7.5 10.5 7.5a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2"/></svg>';
+  function loginShell(inner){
+    return '<div class="login"><div class="lbrand">' + MARK_LIGHT + '<span class="wm"><b>HDB<i>Gestión</i></b><small>HomeDecoBali · intern beheer</small></span></div>'
+      + '<div class="panel">' + inner + '</div></div>';
+  }
+  function nameOptions(sel){
+    return NAMES.map(function(n){ var v = n.toLowerCase(); return '<option value="' + v + '"' + (v === sel ? ' selected' : '') + '>' + n + '</option>' }).join('');
+  }
+  var lastName = '';
+  function showLogin(msg, okMsg){
     chrome(false); res = null;
-    main.innerHTML = '<div class="login"><div style="text-align:center;margin-bottom:20px"><img src="https://res.cloudinary.com/dkujwmni2/image/upload/w_420,f_png/4349_mocca_ldd9gu.png" alt="HomeDecoBali" style="height:64px;width:auto"></div>'
-      + '<div class="panel"><h1>HDB Gestión</h1><p class="lead">Log in met je naam en je code. Dat kan ook in Dewi op de Soporte-pagina: typ daar je naam en code in één regel, dan opent dit venster vanzelf.</p>'
-      + '<form class="f" id="lf"><label>Naam<select id="ln">' + NAMES.map(function(n){ return '<option value="' + n.toLowerCase() + '">' + n + '</option>' }).join('') + '</select></label>'
-      + '<label>Code<input id="lc" type="password" inputmode="numeric" autocomplete="off" minlength="4" maxlength="8" required></label>'
-      + '<button class="btn" type="submit">Inloggen</button></form><div class="err" id="le" role="alert">' + escH(msg || '') + '</div></div></div>';
-    var f = document.getElementById('lf'), le = document.getElementById('le');
-    document.getElementById('lc').focus();
+    document.title = 'Inloggen · HDB Gestión';
+    main.innerHTML = loginShell('<h1>Inloggen</h1><p class="lead">Log in met je naam en je code. Dat kan ook in Dewi op de Soporte-pagina: typ daar je naam en code in één regel, dan opent dit venster vanzelf.</p>'
+      + '<form class="f" id="lf"><label>Naam<select id="ln">' + nameOptions(lastName) + '</select></label>'
+      + '<label for="lc">Code</label><div class="pw" style="margin-top:-8px"><input id="lc" type="password" inputmode="numeric" autocomplete="off" minlength="4" maxlength="8" required aria-label="Code">'
+      + '<button type="button" class="eye" id="eye" aria-label="Code tonen" aria-pressed="false" title="Code tonen">' + EYE_OPEN + '</button></div>'
+      + '<button class="btn" type="submit">Inloggen</button>'
+      + '<button type="button" class="linkbtn" id="forgot">Code vergeten?</button></form>'
+      + '<div class="ok" id="lok" role="status">' + escH(okMsg || '') + '</div><div class="err" id="le" role="alert">' + escH(msg || '') + '</div>');
+    var f = document.getElementById('lf'), le = document.getElementById('le'), lc = document.getElementById('lc'), ln = document.getElementById('ln'), eye = document.getElementById('eye');
+    ln.onchange = function(){ lastName = ln.value };
+    lastName = ln.value;
+    lc.focus();
+    eye.onclick = function(){
+      var show = lc.type === 'password';
+      lc.type = show ? 'text' : 'password';
+      eye.innerHTML = show ? EYE_SHUT : EYE_OPEN;
+      eye.setAttribute('aria-pressed', show ? 'true' : 'false');
+      eye.setAttribute('aria-label', show ? 'Code verbergen' : 'Code tonen'); eye.title = eye.getAttribute('aria-label');
+      lc.focus();
+    };
+    document.getElementById('forgot').onclick = function(){ lastName = ln.value; showForgot('') };
     f.onsubmit = function(e){
       e.preventDefault();
-      var b = f.querySelector('button'); b.disabled = true; le.textContent = '';
-      post(STAFF_EP, { action:'login', name: document.getElementById('ln').value, code: document.getElementById('lc').value.replace(/\D/g,'') })
+      var b = f.querySelector('button[type=submit]'); b.disabled = true; le.textContent = ''; document.getElementById('lok').textContent = '';
+      post(STAFF_EP, { action:'login', name: ln.value, code: lc.value.replace(/\D/g,'') })
         .then(function(j){
-          if (j.ok && j.staff && j.staff.token) { staff = j.staff; sset('hdbg_staff', JSON.stringify(staff)); if (location.hash !== '#/') history.replaceState(null, '', location.pathname + '#/'); startApp(); }
+          if (j.ok && j.staff && j.staff.token) {
+            staff = j.staff; sset('hdbg_staff', JSON.stringify(staff)); if (location.hash !== '#/') history.replaceState(null, '', location.pathname + '#/'); startApp();
+            if (j.via_reset) toast('Gelukt! Je nieuwe code is vanaf nu je vaste code.');
+          }
           else { le.textContent = j.reply || 'Inloggen lukte niet. Probeer het opnieuw.'; b.disabled = false; }
         }).catch(function(){ le.textContent = 'Geen verbinding. Probeer het opnieuw.'; b.disabled = false; });
+    };
+  }
+  function showForgot(msg){
+    chrome(false); res = null;
+    document.title = 'Code vergeten · HDB Gestión';
+    main.innerHTML = loginShell('<h1>Code vergeten?</h1><p class="lead">Kies je naam. We mailen je een nieuwe code naar het e-mailadres dat bij je naam hoort. De nieuwe code werkt 30 minuten; je oude code blijft werken tot je met de nieuwe inlogt.</p>'
+      + '<form class="f" id="ff"><label>Naam<select id="fn">' + nameOptions(lastName) + '</select></label>'
+      + '<button class="btn" type="submit">Stuur mij een nieuwe code</button>'
+      + '<button type="button" class="linkbtn" id="back">Terug naar inloggen</button></form>'
+      + '<div class="err" id="fe" role="alert">' + escH(msg || '') + '</div>');
+    var f = document.getElementById('ff'), fe = document.getElementById('fe'), fn = document.getElementById('fn');
+    fn.focus();
+    document.getElementById('back').onclick = function(){ lastName = fn.value; showLogin('') };
+    f.onsubmit = function(e){
+      e.preventDefault();
+      var b = f.querySelector('button[type=submit]'); b.disabled = true; fe.textContent = '';
+      lastName = fn.value;
+      post(STAFF_EP, { action:'reset', name: fn.value })
+        .then(function(j){
+          if (j.ok) showLogin('', j.reply || 'Er staat een nieuwe code in je mail.');
+          else { fe.textContent = j.reply || 'Dat lukte niet. Probeer het opnieuw.'; b.disabled = false; }
+        }).catch(function(){ fe.textContent = 'Geen verbinding. Probeer het opnieuw.'; b.disabled = false; });
     };
   }
 
