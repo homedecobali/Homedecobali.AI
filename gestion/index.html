@@ -861,8 +861,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       ['number','Op factuurnummer','Webshop of winkel (FS-… of FSE-…)'],
       ['order','Op ordernummer','Alle documenten van een order'],
       ['web','Laatste online facturen','Nieuwste facturen van de webshop'],
-      ['kassa','Laatste winkelfacturen','Kassa BellaFlow · contant en PIN'],
-      ['help','Facturen printen: uitleg','A4-printer, schaal 100%'] ] }
+      ['kassa','Laatste winkelfacturen','Kassa BellaFlow · contant en PIN'] ] }
   ];
   function menusFor(){ return MENUS.filter(function(m){ return can(m.perm) }) }
   function closeMenus(){}
@@ -973,7 +972,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     window.scrollTo(0, 0);
     if (mod === 'ship') return sub === 'help' ? viewHelp(NLS.help, menu.label) : viewShip(sub, title);
     if (mod === 'price') return sub === 'help' ? viewPriceHelp() : viewPrice(sub, title);
-    if (mod === 'inv') return sub === 'help' ? viewHelp(NLF.help, menu.label) : viewInv(sub, title);
+    if (mod === 'inv') return viewInv(sub, title);
   }
   window.addEventListener('hashchange', route);
 
