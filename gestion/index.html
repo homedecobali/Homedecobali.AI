@@ -34,6 +34,14 @@ nav.main{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto;justify-content:cente
 .mi{color:var(--hdb-cream);text-decoration:none;font-size:16px;padding:14px 20px 11px;border-bottom:3px solid transparent;min-height:48px;display:flex;align-items:center}
 .mi:hover,.mi:focus{color:#fff;background:#5C4633}
 .mi.cur{border-bottom-color:var(--hdb-copper);background:#5C4633}
+/* kleur per onderdeel (02-12): Orders verzenden = terracotta, Prijsetiketten = olijf, Facturen = leisteenblauw */
+[data-m=ship],.sub[data-m=ship],.card[data-m=ship]{--acc:#B4622F;--acc-t:#F8E9DE;--acc-l:#E39A6A}
+[data-m=price],.sub[data-m=price],.card[data-m=price]{--acc:#6B7A3A;--acc-t:#EEF1E2;--acc-l:#B5C77E}
+[data-m=inv],.sub[data-m=inv],.card[data-m=inv]{--acc:#4A6A80;--acc-t:#E5EDF3;--acc-l:#8FB3CC}
+.mi[data-m]{gap:9px;transition:background .15s,border-color .15s}
+.mi[data-m]::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc-l);flex:none}
+.mi[data-m]:hover,.mi[data-m]:focus-visible{background:#5C4633;border-bottom-color:var(--acc-l)}
+.mi[data-m].cur{border-bottom-color:var(--acc-l)}
 .user{display:flex;align-items:center;gap:12px}
 .user .av{width:36px;height:36px;border-radius:50%;background:var(--hdb-copper);color:#fff;display:flex;align-items:center;justify-content:center}
 .user .nm{line-height:1.25}.user .nm small{display:block;font-size:12px;color:var(--hdb-footer-text)}
@@ -44,6 +52,14 @@ nav.main{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto;justify-content:cente
 .sub nav{max-width:1400px;margin:0 auto;padding:0 28px;display:flex;flex-wrap:wrap;gap:2px}
 .sub a{padding:13px 16px 10px;text-decoration:none;border-bottom:3px solid transparent;font-size:15px}
 .sub a[aria-current=page]{color:var(--hdb-espresso);border-bottom-color:var(--hdb-brand)}
+.sub[data-m]{border-top:3px solid var(--acc)}
+.sub a{transition:background .15s,color .15s,border-color .15s;border-radius:6px 6px 0 0}
+.sub[data-m] a:hover,.sub[data-m] a:focus-visible{background:var(--acc-t);color:var(--acc);border-bottom-color:var(--acc-l)}
+.sub[data-m] a[aria-current=page]{color:var(--acc);border-bottom-color:var(--acc);background:var(--acc-t);font-weight:bold}
+.card[data-m]{border-top:4px solid var(--acc)}
+.card[data-m] h2{color:var(--acc)}
+.card[data-m] .links a{transition:background .15s,color .15s,padding .15s}
+.card[data-m] .links a:hover,.card[data-m] .links a:focus-visible{background:var(--acc-t);color:var(--acc);padding-left:8px;padding-right:8px}
 /* inhoud */
 main{flex:1 1 auto;width:100%;max-width:1400px;margin:0 auto;padding:32px 28px 48px}
 h1{margin:0;font-size:30px;font-weight:normal;color:var(--hdb-espresso)}
@@ -919,12 +935,12 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
 
   // ===================== HDB Gestión: menu, schermen, inloggen =====================
   var MENUS = [
-    { id:'ship', perm:'shipping', label:'Verzendingen', items:[
-      ['label','Verzendetiket printen','MRW-etiket op de DYMO 5XL, per order'],
+    { id:'ship', perm:'shipping', label:'Orders verzenden', tip:'Verzendetiket en pakbon printen, duplicaat of verzendbevestiging', items:[
+      ['label','Etiket + pakbon printen','MRW-etiket op de DYMO 5XL en pakbon op A4, per order'],
       ['dup','Duplicaat verzendetiket','Opnieuw printen, gaat nooit opnieuw naar MRW'],
-      ['confirm','Verzendbevestiging verzenden','Nu versturen, of opnieuw als de klant hem niet ontving'],
+      ['confirm','Verzendbevestiging versturen','Nu versturen, of opnieuw als de klant hem niet ontving'],
       ['help','Verzendprinter instellen','DYMO LabelWriter 5XL · 4 × 6 inch'] ] },
-    { id:'price', perm:'labels', label:'Prijsetiketten', items:[
+    { id:'price', perm:'labels', label:'Prijsetiketten', tip:'Prijsetiketten printen per SKU, reeks, collectie of zoekwoord (DYMO 450)', items:[
       ['sku','Per SKU','Eén artikelnummer'],
       ['multi','Meerdere SKU’s','Lijst plakken of typen'],
       ['prefix','Per categorie (SKU-reeks)','Alles dat begint met bv. BO2602 of DE2602'],
@@ -932,7 +948,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       ['collection','Per webshop-collectie','Vazen, lampen, schalen …'],
       ['search','Zoeken op naam','Bijv. Kanawa of portavelas'],
       ['help','Etiketprinter instellen','DYMO LabelWriter 450 Turbo · testetiket'] ] },
-    { id:'inv', perm:'invoices', label:'Facturen', items:[
+    { id:'inv', perm:'invoices', label:'Facturen', tip:'Facturen opzoeken en printen: webshop en winkel (A4)', items:[
       ['period','Per periode','Vandaag, deze week, deze maand, van – t/m'],
       ['number','Op factuurnummer','Webshop of winkel (FS-… of FSE-…)'],
       ['order','Op ordernummer','Alle documenten van een order'],
@@ -943,7 +959,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
   function closeMenus(){}
   function buildNav(){
     var nav = document.getElementById('nav');
-    nav.innerHTML = menusFor().map(function(m){ return '<a class="mi" data-m="' + m.id + '" href="#/' + m.id + '">' + escH(m.label) + '</a>' }).join('');
+    nav.innerHTML = menusFor().map(function(m){ return '<a class="mi" data-m="' + m.id + '" href="#/' + m.id + '" title="' + escH(m.tip || m.label) + '">' + escH(m.label) + '</a>' }).join('');
   }
 
   function hhmm(d){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleTimeString('nl-NL', { timeZone:'Europe/Madrid', hour:'2-digit', minute:'2-digit' }) }
@@ -1040,9 +1056,10 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     var menu = null; menusFor().forEach(function(m){ if (m.id === mod) menu = m });
     document.querySelectorAll('.mi').forEach(function(a){ var on = a.getAttribute('data-m') === mod; a.classList.toggle('cur', on); if (on) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current'); });
     var subnav = document.getElementById('subnav');
+    if (menu) document.getElementById('sub').setAttribute('data-m', menu.id); else document.getElementById('sub').removeAttribute('data-m');
     if (!menu) { subnav.innerHTML = '<a href="#/" aria-current="page">Start</a>'; return viewHome(); }
     if (!menu.items.some(function(it){ return it[0] === sub })) sub = menu.items[0][0];
-    subnav.innerHTML = menu.items.map(function(it){ return '<a href="#/' + menu.id + '/' + it[0] + '"' + (it[0] === sub ? ' aria-current="page"' : '') + '>' + escH(it[1]) + '</a>' }).join('');
+    subnav.innerHTML = menu.items.map(function(it){ return '<a href="#/' + menu.id + '/' + it[0] + '" title="' + escH(it[2] || it[1]) + '"' + (it[0] === sub ? ' aria-current="page"' : '') + '>' + escH(it[1]) + '</a>' }).join('');
     var title = ''; menu.items.forEach(function(it){ if (it[0] === sub) title = it[1] });
     document.title = title + ' · HDB Gestión';
     window.scrollTo(0, 0);
@@ -1074,8 +1091,8 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     var ms = menusFor();
     main.innerHTML = headHTML(day, greet() + ', ' + (staff.display_name || ''), 'Kies bovenaan een onderdeel, of begin direct met een van de snelle acties.')
       + (ms.length ? '<div class="grid3">' + ms.map(function(m){
-          return '<section class="panel card"><h2>' + escH(m.label) + '</h2><div class="live" id="live-' + m.id + '"></div><div class="links">'
-            + m.items.filter(function(it){ return it[0] !== 'help' }).slice(0, 4).map(function(it){ return '<a href="#/' + m.id + '/' + it[0] + '">' + escH(it[1]) + '<span aria-hidden="true">→</span></a>' }).join('') + '</div></section>';
+          return '<section class="panel card" data-m="' + m.id + '"><h2>' + escH(m.label) + '</h2><div class="live" id="live-' + m.id + '"></div><div class="links">'
+            + m.items.filter(function(it){ return it[0] !== 'help' }).slice(0, 4).map(function(it){ return '<a href="#/' + m.id + '/' + it[0] + '" title="' + escH(it[2] || it[1]) + '">' + escH(it[1]) + '<span aria-hidden="true">→</span></a>' }).join('') + '</div></section>';
         }).join('') + '</div>'
         : '<div class="panel">Er staan nog geen onderdelen voor je aan. Vraag Rick om je rechten.</div>');
     var lv = { ship:'MRW · DYMO LabelWriter 5XL', price:'DYMO LabelWriter 450 Turbo · 89 × 36 mm', inv:'A4 · webshop en winkel (BellaFlow)' };
@@ -1104,7 +1121,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
   function viewShip(sub, title){
     var kind = sub === 'dup' ? 'dup' : sub === 'confirm' ? 'confirm' : '';
     var leads = { label:'Zoek de order of kies hem uit de lijst. Daarna vul je colli en gewicht in en print je het etiket.', dup:'Print een bestaand etiket opnieuw. Er gaat niets opnieuw naar MRW.', confirm:'Stuur de verzendmail nu (in plaats van om 18:00 op de volgende werkdag), of opnieuw als de klant hem niet ontving.' };
-    main.innerHTML = headHTML('Verzendingen', title, leads[sub])
+    main.innerHTML = headHTML('Orders verzenden', title, leads[sub])
       + '<div class="cols ship"><div class="wide"><div class="panel" id="srch"><h2>Order zoeken</h2><form class="f" id="sf"><label>Ordernummer of klantnaam<input id="so" type="text" placeholder="1882, #HDB26-1882 of bijv. Olivera" autocomplete="off"></label><button class="btn" type="submit">Zoeken</button></form></div><div id="res"></div></div>'
       + '<div class="side"><div class="panel"><h2>Recente verzendorders</h2><div id="rl" class="msgl">Orders ophalen…</div></div></div></div>';
     res = document.getElementById('res');

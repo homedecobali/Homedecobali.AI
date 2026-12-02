@@ -138,6 +138,19 @@ body.staff .chips button.alt{background:var(--hdb-white)}
 .menu .it{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:10px 12px;margin:0 0 8px;background:var(--hdb-cream);border:1px solid var(--hdb-border);border-radius:10px;text-align:left;font:inherit;color:var(--hdb-espresso)}
 .menu button.it{cursor:pointer}
 .menu button.it:hover,.menu .it:focus-within{border-color:var(--hdb-copper)}
+/* kleur per onderdeel (02-12): 1 Orders verzenden = terracotta, 2 Prijsetiketten = olijf, 3 Facturen = leisteenblauw */
+.menu [data-s=ship]{--acc:#B4622F;--acc-t:#F8E9DE}
+.menu [data-s=price]{--acc:#6B7A3A;--acc-t:#EEF1E2}
+.menu [data-s=inv]{--acc:#4A6A80;--acc-t:#E5EDF3}
+.msg.menu[data-s]{border-top:4px solid var(--acc)}
+.msg.menu[data-s] .crumb b{color:var(--acc)}
+.menu .it[data-s]{border-left:5px solid var(--acc);transition:background .15s,border-color .15s,box-shadow .15s,transform .15s}
+.menu .it[data-s] .nr{background:var(--acc)}
+.menu .it[data-s] .tx b{color:var(--acc)}
+.menu .it[data-s]:hover,.menu .it[data-s]:focus-within{background:var(--acc-t);border-color:var(--acc);box-shadow:0 2px 8px rgba(59,47,36,.12)}
+.menu button.it[data-s]:hover{transform:translateX(2px)}
+.menu .it[data-s] .b{background:var(--acc)}
+.menu .it[data-s] .b:hover,.menu .it[data-s] .pill:hover{filter:brightness(1.12)}
 .menu .nr{min-width:34px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:13px;background:var(--hdb-espresso);color:var(--hdb-cream);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0}
 .menu .tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:58px}
 .menu .it .pill{padding:6px 9px}
@@ -510,14 +523,14 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   // Klikken of typen: "1", "2.3", "1.1 1882", "3.8 #1878"; "menu" / "0" = hoofdmenu.
   var MENU = {
     main: { title: 'Hoofdmenu', lead: 'Wat wil je doen? Klik een optie of typ het nummer.', items: [
-      { n:'1', l:'Verzendetiketten printen', s:'MRW-etiket, duplicaat of verzendbevestiging · DYMO 5XL', go:'ship', perm:'shipping', badge:true },
+      { n:'1', l:'Orders verzenden', s:'Verzendetiket, duplicaat of verzendbevestiging · DYMO 5XL', go:'ship', perm:'shipping', badge:true },
       { n:'2', l:'Prijsetiketten printen', s:'Per SKU, reeks, collectie of zoekwoord · DYMO 450', go:'price', perm:'labels' },
       { n:'3', l:'Facturen printen', s:'Per periode, factuur- of ordernummer · A4', go:'inv', perm:'invoices' }
     ] },
-    ship: { title: 'Verzendetiketten printen', lead: 'Wat wil je doen? Vul het ordernummer in.', items: [
+    ship: { title: 'Orders verzenden', lead: 'Wat wil je doen? Vul het ordernummer in.', items: [
       { n:'1.1', l:'Verzendetiket printen voor order', input:'#1234', btn:'Print', latest:'ship', run:function(v){ addMrwCard(v, '') } },
       { n:'1.2', l:'Duplicaat Verzendetiket voor order', input:'#1234', btn:'Print', latest:'ship', run:function(v){ addMrwCard(v, 'dup') }, s:'Print een bestaand etiket opnieuw, gaat nooit opnieuw naar MRW' },
-      { n:'1.3', l:'Verzendbevestiging verzenden voor order', input:'#1234', btn:'Open', latest:'ship', run:function(v){ addMrwCard(v, 'confirm') }, s:'Nu versturen in plaats van om 18:00, of opnieuw als de klant hem niet ontving' }
+      { n:'1.3', l:'Verzendbevestiging versturen voor order', input:'#1234', btn:'Open', latest:'ship', run:function(v){ addMrwCard(v, 'confirm') }, s:'Nu versturen in plaats van om 18:00, of opnieuw als de klant hem niet ontving' }
     ], info: 'Laatste 10 klapt de nieuwste verzendorders uit (met adres, zonder kassa- en afhaalorders), met per order de knop om direct verder te gaan. Bij 1.2 alleen orders met een verzendetiket, bij 1.3 alleen orders met een MRW-trackingnummer.', extra: [['Verzendprinter instellen', '#helps']] },
     price: { title: 'Prijsetiketten printen', lead: 'Hoe wil je de producten kiezen?', items: [
       { n:'2.1', l:'Per stuk (één SKU)', s:'bv. DE26020234', fill:'Print etiketten voor SKU ' },
@@ -695,8 +708,11 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     m.innerHTML = h;
     m.querySelectorAll('[data-back]').forEach(function(b){ b.onclick = function(){ showMenu('main') } });
     m.querySelectorAll('[data-x]').forEach(function(b){ b.onclick = function(){ runExtra(cfg.extra[+b.getAttribute('data-x')], b) } });
+    if (level !== 'main') m.setAttribute('data-s', level);
     m.querySelectorAll('.it').forEach(function(el){
       var it = items[+el.getAttribute('data-i')];
+      el.setAttribute('data-s', level === 'main' ? (it.go || '') : level);
+      el.title = it.s ? it.l + ' · ' + it.s : it.l;
       if (it.go){ el.onclick = function(){ showMenu(it.go) }; return; }
       if (it.input){
         var inp = el.querySelector('input'), b = el.querySelector('.b');
