@@ -98,6 +98,18 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
 .login .btn:active{transform:translateY(1px);box-shadow:0 1px 0 #5C3D22,0 3px 8px rgba(59,47,36,.2)}
 .login .f{flex-direction:column;align-items:stretch}
 .err{color:#8a2a1a;margin-top:12px;min-height:22px}
+.pgrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.pgrow .pills{align-items:center}
+.pglbl{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--hdb-brand);margin-right:4px}
+.pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pager:empty{display:none}
+.pginfo{font-size:14px;color:var(--hdb-text);margin-right:8px}
+.pgb{background:#fff;color:var(--hdb-espresso);border:1px solid var(--hdb-border);min-width:44px;min-height:42px;padding:8px 12px;cursor:pointer;font:inherit;font-size:15px}
+.pgb:hover:not(:disabled){border-color:var(--hdb-brand)}
+.pgb.cur{background:var(--hdb-brand);color:#fff;border-color:var(--hdb-brand)}
+.pgb:disabled{opacity:.4;cursor:default}
+.pgdots{padding:0 4px;color:var(--hdb-brand)}
+.pgbot{justify-content:flex-end;margin:-8px 0 24px}
 .lbrand{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:24px;color:var(--hdb-espresso)}
 .lbrand .mk{width:72px;height:72px;display:block;flex:none;filter:drop-shadow(0 3px 4px rgba(59,47,36,.28))}
 .lbrand .wm b{text-shadow:0 2px 3px rgba(59,47,36,.16)}
@@ -169,7 +181,6 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     <div class="user">
       <span class="av" id="av" aria-hidden="true"></span>
       <span class="nm"><span id="uname"></span><small id="usess"></small></span>
-      <button type="button" id="fs">Volledig scherm</button>
       <button type="button" id="logout">Uitloggen</button>
     </div>
   </div>
@@ -872,12 +883,6 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     route();
   }
   document.getElementById('logout').onclick = function(){ leaveStaff('Je bent uitgelogd.') };
-  document.getElementById('fs').onclick = function(){
-    var d = document.documentElement;
-    if (document.fullscreenElement) { document.exitFullscreen && document.exitFullscreen(); }
-    else if (d.requestFullscreen) { d.requestFullscreen().catch(function(){}); }
-  };
-  document.addEventListener('fullscreenchange', function(){ document.getElementById('fs').textContent = document.fullscreenElement ? 'Venster' : 'Volledig scherm' });
 
   // nieuw HDB Gestión-logo (waaier + woordmerk) voor het inlogscherm; steel in espresso zodat hij op crème zichtbaar is
   var MARK_LIGHT = '<svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 39L7.00 39.00Q2.75 32.44 9.48 28.15Z" fill="#A4763F"/><path d="M32 39L9.48 28.15Q8.55 20.61 16.41 19.45Z" fill="#D8CBB4"/><path d="M32 39L16.41 19.45Q18.98 12.42 26.44 14.63Z" fill="#A4763F"/><path d="M32 39L26.44 14.63Q32.00 9.50 37.56 14.63Z" fill="#D8CBB4"/><path d="M32 39L37.56 14.63Q45.02 12.42 47.59 19.45Z" fill="#A4763F"/><path d="M32 39L47.59 19.45Q55.45 20.61 54.52 28.15Z" fill="#D8CBB4"/><path d="M32 39L54.52 28.15Q61.25 32.44 57.00 39.00Z" fill="#A4763F"/><path d="M26.5 39h11l-3.2 17h-4.6z" fill="#3B2F24"/><circle cx="32" cy="39" r="3.8" fill="#3B2F24"/></svg>';
@@ -1158,15 +1163,18 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     if (sub === 'kassa') body = '<div class="pills" id="kf" role="group" aria-label="Soort factuur">'
       + [['all','Alle winkelfacturen'],['pin','PIN facturen (FS-HDB)'],['cash','Contante facturen (FSE-HDB)'],['credit','Credit facturen (CRE-FS-HDB)']].map(function(k, i){ return '<button type="button" class="pill" data-k="' + k[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + k[1] + '</button>' }).join('')
       + '</div>';
-    if (sub === 'web' || sub === 'kassa') body += '<div class="pills" id="ln10"' + (sub === 'kassa' ? ' style="margin-top:14px"' : '') + '><button type="button" class="pill" data-n="10" aria-pressed="true">Laatste 10</button><button type="button" class="pill" data-n="25" aria-pressed="false">Laatste 25</button><button type="button" class="pill" data-n="50" aria-pressed="false">Laatste 50</button></div>';
+    if (sub === 'web' || sub === 'kassa') body += '<div class="pgrow"' + (sub === 'kassa' ? ' style="margin-top:14px"' : '') + '><div class="pills" id="ln10" role="group" aria-label="Facturen per pagina"><span class="pglbl">Per pagina</span>'
+      + [10, 25, 50].map(function(k){ return '<button type="button" class="pill" data-n="' + k + '" aria-pressed="' + (k === 25 ? 'true' : 'false') + '">' + k + '</button>' }).join('')
+      + '</div><div class="pager" id="pgtop"></div></div>';
     var leads = { period:'Kies een periode of vul een datumbereik in.', number:'Zoek een of meer facturen op nummer.', order:'Alle facturen en creditnota’s van een order.', web:'De nieuwste facturen van de webshop.', kassa:'De nieuwste facturen uit de winkel (BellaFlow), contant en PIN.' };
     main.innerHTML = headHTML('Facturen', title, leads[sub]) + '<div class="panel">' + body + '<div id="iprog" class="hint"></div></div>';
     var prog = document.getElementById('iprog');
-    function run(inp){
+    function run(inp, done){
       prog.textContent = 'Facturen ophalen…';
       return staffDirect('find_invoices', inp, 'Facturen').then(function(j){
         prog.textContent = '';
-        if (j.print_job && j.print_job.invoices && j.print_job.invoices.length) { addInvoiceJob(j.print_job); return; }
+        if (j.print_job && j.print_job.invoices && j.print_job.invoices.length) { addInvoiceJob(j.print_job); if (done) done(j.print_job); return; }
+        if (done) done(null);
         var t = j.tool || {};
         toast(t.error ? String(t.error) : (t.not_found_numbers && t.not_found_numbers.length ? 'Niet gevonden: ' + t.not_found_numbers.join(', ') : t.not_found_orders && t.not_found_orders.length ? 'Geen facturen voor order ' + t.not_found_orders.join(', ') : 'Geen facturen gevonden.'));
       }).catch(function(e){ prog.textContent = ''; if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
@@ -1192,16 +1200,47 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       };
     }
     if (sub === 'web' || sub === 'kassa') {
-      // winkel: filter op soort (PIN = FS, contant = FSE, credit = CRE-FS) + aantal
+      // filter op soort (winkel: PIN = FS, contant = FSE, credit = CRE-FS) + paginering (10/25/50 per pagina, standaard 25)
       var KF = { all:{}, pin:{ pay:'pin', kind:'factura' }, cash:{ pay:'contant', kind:'factura' }, credit:{ kind:'rectificativa' } };
-      var kind = 'all', n = 10;
-      var go = function(){ var o = { latest: n, channel: sub }, f = KF[kind] || {}; for (var k in f) o[k] = f[k]; res && (res.innerHTML = ''); run(o); };
+      var kind = 'all', per = 25, page = 1, total = 0, busy = false;
+      var pagerHTML = function(){
+        var pages = Math.max(1, Math.ceil(total / per));
+        if (!total) return '';
+        var from = (page - 1) * per + 1, to = Math.min(total, page * per);
+        var nums = [], lo = Math.max(1, page - 2), hi = Math.min(pages, lo + 4); lo = Math.max(1, hi - 4);
+        if (lo > 1) nums.push(1); if (lo > 2) nums.push('…');
+        for (var i = lo; i <= hi; i++) nums.push(i);
+        if (hi < pages - 1) nums.push('…'); if (hi < pages) nums.push(pages);
+        return '<span class="pginfo">' + from + '–' + to + ' van ' + total + '</span>'
+          + '<button type="button" class="pgb" data-p="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + ' aria-label="Vorige pagina">‹ Vorige</button>'
+          + nums.map(function(x){ return x === '…' ? '<span class="pgdots">…</span>' : '<button type="button" class="pgb' + (x === page ? ' cur' : '') + '" data-p="' + x + '"' + (x === page ? ' aria-current="page"' : '') + '>' + x + '</button>' }).join('')
+          + '<button type="button" class="pgb" data-p="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + ' aria-label="Volgende pagina">Volgende ›</button>';
+      };
+      var drawPager = function(){
+        var html = pagerHTML();
+        var top = document.getElementById('pgtop'); if (top) top.innerHTML = html;
+        if (res) { var b = document.getElementById('pgbot'); if (!b) { b = document.createElement('div'); b.id = 'pgbot'; b.className = 'pager pgbot'; } b.innerHTML = html; res.appendChild(b); }
+        document.querySelectorAll('.pager .pgb').forEach(function(btn){ btn.onclick = function(){ var p = +btn.getAttribute('data-p'); if (p >= 1 && p !== page) { page = p; go(); var t = document.getElementById('pgtop'); if (btn.closest('.pgbot') && t) t.scrollIntoView({ block:'center' }); } } });
+      };
+      var go = function(){
+        if (busy) return; busy = true;
+        var o = { latest: per, channel: sub }, f = KF[kind] || {}; for (var k in f) o[k] = f[k];
+        if (page > 1) o.offset = (page - 1) * per;
+        if (res) res.innerHTML = '';
+        run(o, function(job){
+          busy = false;
+          total = job ? (+job.found || job.invoices.length) : 0;
+          if (!job && page > 1) { page = 1; return go(); }
+          drawPager();
+        }).then(function(){ busy = false });
+      };
       var pills = document.querySelectorAll('#ln10 .pill');
-      pills.forEach(function(b){ b.onclick = function(){ pills.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false') }); n = +b.getAttribute('data-n'); go(); } });
+      pills.forEach(function(b){ b.onclick = function(){ pills.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false') }); per = +b.getAttribute('data-n'); page = 1; go(); } });
       var kps = document.querySelectorAll('#kf .pill');
-      kps.forEach(function(b){ b.onclick = function(){ kps.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false') }); kind = b.getAttribute('data-k'); go(); } });
+      kps.forEach(function(b){ b.onclick = function(){ kps.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false') }); kind = b.getAttribute('data-k'); page = 1; go(); } });
       go();
     }
+
   }
 
   if (staff) startApp(); else { if (location.hash && location.hash !== '#/') history.replaceState(null, '', location.pathname + '#/'); showLogin(''); }
