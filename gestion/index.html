@@ -90,11 +90,17 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--hdb-espresso);color:var(--hdb-cream);padding:14px 20px;max-width:min(640px,92vw);box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:100;display:none}
 /* inloggen */
 .login{max-width:440px;margin:8vh auto 0}
-.login .panel{padding:32px}
+.login .panel{padding:32px;border-color:#E6DBC8;box-shadow:0 1px 2px rgba(59,47,36,.06),0 10px 24px rgba(59,47,36,.10),0 28px 60px rgba(59,47,36,.14)}
+.login .f input,.login .f select{box-shadow:inset 0 2px 3px rgba(59,47,36,.07)}
+.login .f input:focus{border-color:var(--hdb-copper);box-shadow:inset 0 2px 3px rgba(59,47,36,.07),0 0 0 3px rgba(164,118,63,.18);outline:none}
+.login .btn{box-shadow:0 2px 0 #5C3D22,0 6px 14px rgba(59,47,36,.22);transition:transform .12s ease,box-shadow .12s ease,background .15s}
+.login .btn:hover{transform:translateY(-1px);box-shadow:0 3px 0 #5C3D22,0 10px 20px rgba(59,47,36,.26)}
+.login .btn:active{transform:translateY(1px);box-shadow:0 1px 0 #5C3D22,0 3px 8px rgba(59,47,36,.2)}
 .login .f{flex-direction:column;align-items:stretch}
 .err{color:#8a2a1a;margin-top:12px;min-height:22px}
 .lbrand{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:24px;color:var(--hdb-espresso)}
-.lbrand .mk{width:72px;height:72px;display:block;flex:none}
+.lbrand .mk{width:72px;height:72px;display:block;flex:none;filter:drop-shadow(0 3px 4px rgba(59,47,36,.28))}
+.lbrand .wm b{text-shadow:0 2px 3px rgba(59,47,36,.16)}
 .lbrand .wm{display:flex;flex-direction:column;line-height:1;padding-left:16px;border-left:1px solid var(--hdb-border)}
 .lbrand .wm b{font-weight:normal;font-size:32px;letter-spacing:4px;color:var(--hdb-espresso)}
 .lbrand .wm b i{font-style:italic;letter-spacing:.5px;color:var(--hdb-brand);margin-left:8px}
@@ -883,24 +889,22 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     return '<div class="login"><div class="lbrand">' + MARK_LIGHT + '<span class="wm"><b>HDB<i>Gestión</i></b><small>HomeDecoBali · intern beheer</small></span></div>'
       + '<div class="panel">' + inner + '</div></div>';
   }
-  function nameOptions(sel){
-    return NAMES.map(function(n){ var v = n.toLowerCase(); return '<option value="' + v + '"' + (v === sel ? ' selected' : '') + '>' + n + '</option>' }).join('');
-  }
-  var lastName = '';
+  function getMail(){ try { return localStorage.getItem('hdbg_email') || '' } catch(e){ return '' } }
+  function keepMail(v){ try { if (v) localStorage.setItem('hdbg_email', v) } catch(e){} }
+  var lastName = getMail();
   function showLogin(msg, okMsg){
     chrome(false); res = null;
     document.title = 'Inloggen · HDB Gestión';
-    main.innerHTML = loginShell('<h1>Inloggen</h1><p class="lead">Log in met je naam en je code. Dat kan ook in Dewi op de Soporte-pagina: typ daar je naam en code in één regel, dan opent dit venster vanzelf.</p>'
-      + '<form class="f" id="lf"><label>Naam<select id="ln">' + nameOptions(lastName) + '</select></label>'
+    main.innerHTML = loginShell('<h1>Inloggen</h1><p class="lead">Log in met je e-mailadres en je code.</p>'
+      + '<form class="f" id="lf"><label>E-mailadres<input id="ln" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required placeholder="naam@voorbeeld.com" value="' + escH(lastName) + '"></label>'
       + '<label for="lc">Code</label><div class="pw" style="margin-top:-8px"><input id="lc" type="password" inputmode="numeric" autocomplete="off" minlength="4" maxlength="8" required aria-label="Code">'
       + '<button type="button" class="eye" id="eye" aria-label="Code tonen" aria-pressed="false" title="Code tonen">' + EYE_OPEN + '</button></div>'
       + '<button class="btn" type="submit">Inloggen</button>'
       + '<button type="button" class="linkbtn" id="forgot">Code vergeten?</button></form>'
       + '<div class="ok" id="lok" role="status">' + escH(okMsg || '') + '</div><div class="err" id="le" role="alert">' + escH(msg || '') + '</div>');
     var f = document.getElementById('lf'), le = document.getElementById('le'), lc = document.getElementById('lc'), ln = document.getElementById('ln'), eye = document.getElementById('eye');
-    ln.onchange = function(){ lastName = ln.value };
-    lastName = ln.value;
-    lc.focus();
+    ln.oninput = function(){ lastName = ln.value.trim() };
+    (ln.value ? lc : ln).focus();
     eye.onclick = function(){
       var show = lc.type === 'password';
       lc.type = show ? 'text' : 'password';
@@ -909,14 +913,15 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       eye.setAttribute('aria-label', show ? 'Code verbergen' : 'Code tonen'); eye.title = eye.getAttribute('aria-label');
       lc.focus();
     };
-    document.getElementById('forgot').onclick = function(){ lastName = ln.value; showForgot('') };
+    document.getElementById('forgot').onclick = function(){ lastName = ln.value.trim(); showForgot('') };
     f.onsubmit = function(e){
       e.preventDefault();
       var b = f.querySelector('button[type=submit]'); b.disabled = true; le.textContent = ''; document.getElementById('lok').textContent = '';
-      post(STAFF_EP, { action:'login', name: ln.value, code: lc.value.replace(/\D/g,'') })
+      lastName = ln.value.trim().toLowerCase();
+      post(STAFF_EP, { action:'login', email: lastName, code: lc.value.replace(/\D/g,'') })
         .then(function(j){
           if (j.ok && j.staff && j.staff.token) {
-            staff = j.staff; sset('hdbg_staff', JSON.stringify(staff)); if (location.hash !== '#/') history.replaceState(null, '', location.pathname + '#/'); startApp();
+            keepMail(lastName); staff = j.staff; sset('hdbg_staff', JSON.stringify(staff)); if (location.hash !== '#/') history.replaceState(null, '', location.pathname + '#/'); startApp();
             if (j.via_reset) toast('Gelukt! Je nieuwe code is vanaf nu je vaste code.');
           }
           else { le.textContent = j.reply || 'Inloggen lukte niet. Probeer het opnieuw.'; b.disabled = false; }
@@ -926,19 +931,19 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
   function showForgot(msg){
     chrome(false); res = null;
     document.title = 'Code vergeten · HDB Gestión';
-    main.innerHTML = loginShell('<h1>Code vergeten?</h1><p class="lead">Kies je naam. We mailen je een nieuwe code naar het e-mailadres dat bij je naam hoort. De nieuwe code werkt 30 minuten; je oude code blijft werken tot je met de nieuwe inlogt.</p>'
-      + '<form class="f" id="ff"><label>Naam<select id="fn">' + nameOptions(lastName) + '</select></label>'
+    main.innerHTML = loginShell('<h1>Code vergeten?</h1><p class="lead">Klopt je e-mailadres? Klik dan op de knop: we mailen je meteen een nieuwe code. Die werkt 30 minuten; je oude code blijft werken tot je met de nieuwe inlogt.</p>'
+      + '<form class="f" id="ff"><label>E-mailadres<input id="fn" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required placeholder="naam@voorbeeld.com" value="' + escH(lastName) + '"></label>'
       + '<button class="btn" type="submit">Stuur mij een nieuwe code</button>'
       + '<button type="button" class="linkbtn" id="back">Terug naar inloggen</button></form>'
       + '<div class="err" id="fe" role="alert">' + escH(msg || '') + '</div>');
     var f = document.getElementById('ff'), fe = document.getElementById('fe'), fn = document.getElementById('fn');
-    fn.focus();
-    document.getElementById('back').onclick = function(){ lastName = fn.value; showLogin('') };
+    if (fn.value) f.querySelector('button[type=submit]').focus(); else fn.focus();
+    document.getElementById('back').onclick = function(){ lastName = fn.value.trim(); showLogin('') };
     f.onsubmit = function(e){
       e.preventDefault();
       var b = f.querySelector('button[type=submit]'); b.disabled = true; fe.textContent = '';
-      lastName = fn.value;
-      post(STAFF_EP, { action:'reset', name: fn.value })
+      lastName = fn.value.trim().toLowerCase();
+      post(STAFF_EP, { action:'reset', email: lastName })
         .then(function(j){
           if (j.ok) showLogin('', j.reply || 'Er staat een nieuwe code in je mail.');
           else { fe.textContent = j.reply || 'Dat lukte niet. Probeer het opnieuw.'; b.disabled = false; }
