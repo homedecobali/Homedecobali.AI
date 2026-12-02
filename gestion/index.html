@@ -110,6 +110,8 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
 .pgb:disabled{opacity:.4;cursor:default}
 .pgdots{padding:0 4px;color:var(--hdb-brand)}
 .pgbot{justify-content:flex-end;margin:-8px 0 24px}
+#sf label{flex:1 1 420px}
+#sf input{width:100%}
 .lbrand{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:24px;color:var(--hdb-espresso)}
 .lbrand .mk{width:72px;height:72px;display:block;flex:none;filter:drop-shadow(0 3px 4px rgba(59,47,36,.28))}
 .lbrand .wm b{text-shadow:0 2px 3px rgba(59,47,36,.16)}
@@ -1028,13 +1030,28 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     var kind = sub === 'dup' ? 'dup' : sub === 'confirm' ? 'confirm' : '';
     var leads = { label:'Zoek de order of kies hem uit de lijst. Daarna vul je colli en gewicht in en print je het etiket.', dup:'Print een bestaand etiket opnieuw. Er gaat niets opnieuw naar MRW.', confirm:'Stuur de verzendmail nu (in plaats van om 18:00 op de volgende werkdag), of opnieuw als de klant hem niet ontving.' };
     main.innerHTML = headHTML('Verzendingen', title, leads[sub])
-      + '<div class="cols"><div class="wide"><div class="panel" id="srch"><h2>Order zoeken</h2><form class="f" id="sf"><label>Ordernummer<input id="so" type="text" placeholder="1882 of #HDB26-1882" autocomplete="off"></label><button class="btn" type="submit">Openen</button></form></div><div id="res"></div></div>'
+      + '<div class="cols"><div class="wide"><div class="panel" id="srch"><h2>Order zoeken</h2><form class="f" id="sf"><label>Ordernummer of klantnaam<input id="so" type="text" placeholder="1882, #HDB26-1882 of bijv. Olivera" autocomplete="off"></label><button class="btn" type="submit">Zoeken</button></form></div><div id="res"></div></div>'
       + '<div class="side"><div class="panel"><h2>Recente verzendorders</h2><div id="rl" class="msgl">Orders ophalen…</div></div></div></div>';
     res = document.getElementById('res');
     var so = document.getElementById('so');
-    document.getElementById('sf').onsubmit = function(e){ e.preventDefault(); var v = so.value.trim(); if (!v) { so.focus(); return; } res.innerHTML = ''; addMrwCard(v, kind); so.value = ''; };
-    so.focus();
     var rl = document.getElementById('rl');
+    document.getElementById('sf').onsubmit = function(e){ e.preventDefault(); var v = so.value.trim(); if (!v) { so.focus(); return; }
+      res.innerHTML = '';
+      if (/^#?(HDB\d{2}-?)?\d{1,6}$/i.test(v.replace(/\s+/g, ''))) { addMrwCard(v, kind); so.value = ''; return; }
+      if (v.length < 2) { toast('Typ minstens 2 letters van de klantnaam.'); return; }
+      // zoeken op klantnaam (02-12): zelfde lijst als Recente verzendorders, gefilterd per menu-item
+      var box = document.createElement('div'); box.className = 'panel'; box.style.marginTop = '20px';
+      box.innerHTML = '<h2>Zoekresultaten voor “' + escH(v) + '”</h2><div class="msgl">Zoeken…</div>';
+      res.appendChild(box);
+      var out = box.querySelector('.msgl');
+      mrwPost({ action:'recent', q: v }).then(function(j){
+        if (!j || j.ok !== true) { out.textContent = (j && j.reply) || 'Zoeken lukte niet.'; return; }
+        var list = (j.orders || []).filter(fits).slice(0, 25);
+        if (!list.length) { out.textContent = 'Geen ' + (kind === 'dup' ? 'orders met een verzendetiket' : kind === 'confirm' ? 'orders met een MRW-trackingnummer' : 'verzendorders') + ' gevonden voor “' + v + '”.'; return; }
+        showList(out, list);
+      }).catch(function(e){ if (String(e && e.message) !== 'session') out.textContent = 'Geen verbinding. Probeer het opnieuw.'; });
+    };
+    so.focus();
     function fits(o){
       if (kind === 'dup') return !!o.mrw;
       if (kind === 'confirm') return !!((o.mrw && o.mrw.mode === 'live') || (o.tracking && o.tracking.length));
@@ -1055,8 +1072,11 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       if (!j || j.ok !== true) { rl.textContent = (j && j.reply) || 'De orders konden niet worden opgehaald.'; return; }
       var list = (j.orders || []).filter(fits).slice(0, 15);
       if (!list.length) { rl.textContent = kind === 'dup' ? 'Geen recente orders met een verzendetiket.' : kind === 'confirm' ? 'Geen recente orders met een MRW-trackingnummer.' : 'Geen recente verzendorders.'; return; }
-      rl.className = 'tblw';
-      rl.innerHTML = '<table class="list" style="min-width:0"><thead><tr><th>Order</th><th>Klant</th><th>Status</th><th><span class="vh">Actie</span></th></tr></thead><tbody>' + list.map(function(o, i){
+      showList(rl, list);
+    }).catch(function(e){ if (String(e && e.message) !== 'session') rl.textContent = 'Geen verbinding. Probeer het opnieuw.'; });
+    function showList(el, list){
+      el.className = 'tblw';
+      el.innerHTML = '<table class="list" style="min-width:0"><thead><tr><th>Order</th><th>Klant</th><th>Status</th><th><span class="vh">Actie</span></th></tr></thead><tbody>' + list.map(function(o, i){
         var s = status(o);
         var pay = o.financial && o.financial !== 'PAID' ? ' · ' + ({ PENDING:'nog niet betaald', EXPIRED:'betaling verlopen', REFUNDED:'terugbetaald', PARTIALLY_REFUNDED:'deels terugbetaald', AUTHORIZED:'geautoriseerd' }[o.financial] || String(o.financial).toLowerCase()) : '';
         return '<tr><td><b style="color:#3B2F24">' + escH(o.name) + '</b><br><small>' + escH(when(o.date)) + escH(pay) + '</small></td>'
@@ -1064,8 +1084,8 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
           + '<td><span class="tag' + (s[1] ? ' done' : '') + '">' + escH(s[0]) + '</span></td>'
           + '<td class="r"><button type="button" data-k="' + i + '">' + BTN + '</button></td></tr>';
       }).join('') + '</tbody></table>';
-      rl.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ res.innerHTML = ''; addMrwCard(list[+b.getAttribute('data-k')].name, kind); window.scrollTo(0, 0); } });
-    }).catch(function(e){ if (String(e && e.message) !== 'session') rl.textContent = 'Geen verbinding. Probeer het opnieuw.'; });
+      el.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ res.innerHTML = ''; addMrwCard(list[+b.getAttribute('data-k')].name, kind); window.scrollTo(0, 0); } });
+    }
   }
 
   // ---- prijsetiketten
