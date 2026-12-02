@@ -686,9 +686,19 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
 
   // pakbon (02-12): eenvoudige A4 in zwart-wit, Spaans (ES) of Portugees (PT), artikelregels uit Shopify via dewi-mrw lookup
   var SLIP_TXT = {
-    es: { t:'ALBARÁN', o:'Pedido', d:'Fecha', to:'Enviar a', ref:'Ref.', art:'Artículo', qty:'Cant.', tot:'Total artículos', note:'Nota del cliente', ship:'Envío', thx:'¡Gracias por tu compra!', loc:'es-ES' },
-    pt: { t:'GUIA DE REMESSA', o:'Encomenda', d:'Data', to:'Enviar para', ref:'Ref.', art:'Artigo', qty:'Qtd.', tot:'Total de artigos', note:'Nota do cliente', ship:'Envio', thx:'Obrigado pela sua compra!', loc:'pt-PT' } };
-  function packingSlipHTML(o){
+    es: { t:'ALBARÁN', o:'Pedido', d:'Fecha', to:'Enviar a', ref:'Ref.', art:'Artículo', qty:'Cant.', tot:'Total artículos', note:'Nota del cliente', ship:'Envío', hi:'Hola', op:'¡', thx:'gracias por tu compra', thn:'gracias por tu {n} compra', ord:['', '', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'], loc:'es-ES' },
+    pt: { t:'GUIA DE REMESSA', o:'Encomenda', d:'Data', to:'Enviar para', ref:'Ref.', art:'Artigo', qty:'Qtd.', tot:'Total de artigos', note:'Nota do cliente', ship:'Envio', hi:'Olá', op:'', thx:'obrigado pela sua compra', thn:'obrigado pela sua {n} compra', ord:['', '', 'segunda', 'terceira', 'quarta', 'quinta', 'sexta'], loc:'pt-PT' } };
+  // bedankregel (02-12, Rick): vanaf de 2e bestelling het rangtelwoord in vet (segunda/tercera/…; 7+ = gewone tekst)
+  // + persoonlijke groet (Rick 02-12): "Hola Cristina, ¡gracias por tu segunda compra!" / "Olá Rute, obrigado pela sua segunda compra!"
+  function thanks(T, nth, o){
+    var w = T.ord[Number(nth) || 0];
+    var core = w ? escH(T.thn).replace('{n}', '<b>' + w + '</b>') : escH(T.thx);
+    var fn = String((o && o.first_name) || ((o && o.address && o.address.name) || '').split(' ')[0] || '').trim().toLowerCase()
+      .replace(/(^|[\s\-'])(\S)/g, function(m, a, b){ return a + b.toUpperCase() });
+    if (fn) return escH(T.hi + ' ' + fn) + ', ' + T.op + core + '!';
+    return T.op + core.charAt(0).toUpperCase() + core.slice(1) + '!';
+  }
+  function packingSlipHTML(o, nth){
     var T = SLIP_TXT[(o.address && o.address.country) === 'PT' ? 'pt' : 'es'];
     var a = o.address || {};
     var d = o.date ? new Date(o.date).toLocaleDateString(T.loc, { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit', year:'numeric' }) : '';
@@ -703,7 +713,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       + '<table><thead><tr><th class="sku">' + T.ref + '</th><th>' + T.art + '</th><th class="q">' + T.qty + '</th></tr></thead><tbody>' + rows + '</tbody>'
       + '<tfoot><tr><td></td><td class="tl">' + T.tot + '</td><td class="q">' + tot + '</td></tr></tfoot></table>'
       + (o.note ? '<div class="nt"><b>' + T.note + ':</b> ' + escH(o.note) + '</div>' : '')
-      + '<div class="ty">' + T.thx + '</div></div>';
+      + '<div class="ty">' + thanks(T, nth, o) + '</div></div>';
   }
   // officieel logo (brandsheet): lockup horizontaal 2 regels, tint mocca = op wit papier (Cloudinary hdb/logo-overlays)
   var SLIP_LOGO = 'https://res.cloudinary.com/dkujwmni2/image/upload/w_600,f_png/4349_mocca_ldd9gu.png';
@@ -715,8 +725,8 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     + '.ps table{width:100%;border-collapse:collapse}.ps th{text-align:left;font-weight:normal;font-size:9pt;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #000;padding:2mm}'
     + '.ps td{padding:2.5mm 2mm;border-bottom:1px solid #bbb;vertical-align:top}.ps td small{color:#444}.ps .sku{width:32mm;white-space:nowrap}.ps .q{width:18mm;text-align:right}'
     + '.ps tfoot td{border-bottom:0;border-top:1px solid #000;font-weight:bold}.ps .tl{text-align:right}'
-    + '.ps .nt{margin-top:8mm;padding:3mm;border:1px solid #000;font-size:10pt}.ps .ty{margin-top:12mm;text-align:center;font-style:italic}';
-  function printPackingSlip(orderName, btn){
+    + '.ps .nt{margin-top:8mm;padding:3mm;border:1px solid #000;font-size:10pt}.ps .ty{margin-top:12mm;text-align:center;font-style:italic;font-size:13pt}';
+  function printPackingSlip(orderName, btn, nth){
     if (printing) return;
     if (btn) { btn.disabled = true; btn.textContent = 'Ophalen…'; }
     var reset = function(){ if (btn) { btn.disabled = false; btn.textContent = 'Pakbon'; } };
@@ -735,7 +745,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
         setTimeout(function(){ w.focus(); w.print(); }, 150);
         setTimeout(function(){ if (printing) done() }, 60000);
       };
-      fr.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><title>' + escH(orderName) + '</title><style>' + SLIP_CSS + '</style></head><body>' + packingSlipHTML(j.order) + '</body></html>';
+      fr.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><title>' + escH(orderName) + '</title><style>' + SLIP_CSS + '</style></head><body>' + packingSlipHTML(j.order, nth) + '</body></html>';
     }).catch(function(e){ reset(); if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
   }
 
@@ -1210,7 +1220,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
           + '<td class="r"><button type="button" class="sec" data-p="' + i + '">Pakbon</button></td></tr>';
       }).join('') + '</tbody></table>';
       el.querySelectorAll('button[data-k]').forEach(function(b){ b.onclick = function(){ res.innerHTML = ''; addMrwCard(list[+b.getAttribute('data-k')].name, kind); window.scrollTo(0, 0); } });
-      el.querySelectorAll('button[data-p]').forEach(function(b){ b.onclick = function(){ printPackingSlip(list[+b.getAttribute('data-p')].name, b) } });
+      el.querySelectorAll('button[data-p]').forEach(function(b){ b.onclick = function(){ var o = list[+b.getAttribute('data-p')]; printPackingSlip(o.name, b, o.nth) } });
     }
   }
 
