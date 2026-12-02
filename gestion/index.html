@@ -685,10 +685,10 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
   }
 
   // pakbon (02-12): eenvoudige A4 in zwart-wit, Spaans (ES) of Portugees (PT), artikelregels uit Shopify via dewi-mrw lookup
-  // ms = missiezin op de pakbon (Rick 02-12): zin onder het echtheidszegel op Sobre nosotros / Sobre nós; hier wijzigen
+  // ms = missie op de pakbon (Rick 02-12): letterlijk de footertekst 'Nuestra misión' / 'A nossa missão' van homedecobali.es (sections/footer-group.json); hier wijzigen
   var SLIP_TXT = {
-    es: { t:'ALBARÁN', o:'Pedido', d:'Fecha', to:'Enviar a', ref:'Ref.', art:'Artículo', qty:'Cant.', tot:'Total artículos', note:'Nota del cliente', ship:'Envío', hi:'Hola', op:'¡', thx:'gracias por tu compra', thn:'gracias por tu {n} compra', ms:'Cada pieza hecha a mano en Bali — elegida en persona, del artesano.', ord:['', '', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'], loc:'es-ES' },
-    pt: { t:'GUIA DE REMESSA', o:'Encomenda', d:'Data', to:'Enviar para', ref:'Ref.', art:'Artigo', qty:'Qtd.', tot:'Total de artigos', note:'Nota do cliente', ship:'Envio', hi:'Olá', op:'', thx:'obrigado pela sua compra', thn:'obrigado pela sua {n} compra', ms:'Cada peça feita à mão em Bali — escolhida pessoalmente, do artesão.', ord:['', '', 'segunda', 'terceira', 'quarta', 'quinta', 'sexta'], loc:'pt-PT' } };
+    es: { t:'ALBARÁN', o:'Pedido', d:'Fecha', to:'Enviar a', ref:'Ref.', art:'Artículo', qty:'Cant.', tot:'Total artículos', note:'Nota del cliente', ship:'Envío', hi:'Hola', op:'¡', thx:'gracias por tu compra', thn:'gracias por tu {n} compra', ms:'Nos comprometemos a introducir productos auténticos balineses en España y Portugal. Nuestro equipo visita personalmente a familias locales en Bali y selecciona cada artículo según su autenticidad y la calidad de sus materiales.', ord:['', '', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'], loc:'es-ES' },
+    pt: { t:'GUIA DE REMESSA', o:'Encomenda', d:'Data', to:'Enviar para', ref:'Ref.', art:'Artigo', qty:'Qtd.', tot:'Total de artigos', note:'Nota do cliente', ship:'Envio', hi:'Olá', op:'', thx:'obrigado pela sua compra', thn:'obrigado pela sua {n} compra', ms:'Estamos empenhados em apresentar produtos balineses autênticos a Espanha e Portugal. A nossa equipa visita pessoalmente famílias locais em Bali e seleciona cada item com base na sua autenticidade e na qualidade dos materiais.', ord:['', '', 'segunda', 'terceira', 'quarta', 'quinta', 'sexta'], loc:'pt-PT' } };
   // bedankregel (02-12, Rick): vanaf de 2e bestelling het rangtelwoord in vet (segunda/tercera/…; 7+ = gewone tekst)
   // + persoonlijke groet (Rick 02-12): "Hola Cristina, ¡gracias por tu segunda compra!" / "Olá Rute, obrigado pela sua segunda compra!"
   function thanks(T, nth, o){
@@ -714,10 +714,12 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       + '<table><thead><tr><th class="sku">' + T.ref + '</th><th>' + T.art + '</th><th class="q">' + T.qty + '</th></tr></thead><tbody>' + rows + '</tbody>'
       + '<tfoot><tr><td></td><td class="tl">' + T.tot + '</td><td class="q">' + tot + '</td></tr></tfoot></table>'
       + (o.note ? '<div class="nt"><b>' + T.note + ':</b> ' + escH(o.note) + '</div>' : '')
-      + '<div class="ms">“' + escH(T.ms) + '”</div>'
+      + '<div class="ms"><img src="' + SLIP_SEAL + '" alt=""><div>“' + escH(T.ms) + '”</div></div>'
       + '<div class="ty">' + thanks(T, nth, o) + '</div></div>';
   }
   // officieel logo (brandsheet): lockup horizontaal 2 regels, tint mocca = op wit papier (Cloudinary hdb/logo-overlays)
+  // echtheidszegel (koper), zelfde bestand als in de footer van homedecobali.es
+  var SLIP_SEAL = 'https://cdn.shopify.com/s/files/1/0972/0568/2502/files/Zegel_licht.png?v=1787320909&width=240';
   var SLIP_LOGO = 'https://res.cloudinary.com/dkujwmni2/image/upload/w_600,f_png/4349_mocca_ldd9gu.png';
   var SLIP_CSS = '@page{size:A4;margin:15mm}html,body{margin:0;background:#fff;color:#000;font-family:Georgia,"Times New Roman",serif;font-size:11pt}'
     + '.ps .hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #000;padding-bottom:4mm}'
@@ -727,7 +729,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     + '.ps table{width:100%;border-collapse:collapse}.ps th{text-align:left;font-weight:normal;font-size:9pt;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #000;padding:2mm}'
     + '.ps td{padding:2.5mm 2mm;border-bottom:1px solid #bbb;vertical-align:top}.ps td small{color:#444}.ps .sku{width:32mm;white-space:nowrap}.ps .q{width:18mm;text-align:right}'
     + '.ps tfoot td{border-bottom:0;border-top:1px solid #000;font-weight:bold}.ps .tl{text-align:right}'
-    + '.ps .nt{margin-top:8mm;padding:3mm;border:1px solid #000;font-size:10pt}.ps .ms{margin:18mm auto 0;max-width:125mm;border:1px solid #000;padding:4mm 6mm;text-align:center;font-style:italic;font-size:11pt;line-height:1.4}'
+    + '.ps .nt{margin-top:8mm;padding:3mm;border:1px solid #000;font-size:10pt}.ps .ms{margin:18mm auto 0;max-width:150mm;border:1px solid #000;padding:4mm 6mm;display:flex;align-items:center;gap:5mm;font-style:italic;font-size:10.5pt;line-height:1.45}.ps .ms img{flex:none;width:18mm;height:18mm}.ps .ms div{flex:1;text-align:center}'
     + '.ps .ty{margin-top:7mm;text-align:center;font-style:italic;font-size:13pt}';
   function printPackingSlip(orderName, btn, nth){
     if (printing) return;
