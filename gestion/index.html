@@ -678,7 +678,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     var d = o.date ? new Date(o.date).toLocaleDateString(T.loc, { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit', year:'numeric' }) : '';
     var lines = o.lines || [], tot = 0;
     var rows = lines.map(function(l){ tot += l.qty; return '<tr><td class="sku">' + escH(l.sku) + '</td><td>' + escH(l.name) + (l.variant ? '<br><small>' + escH(l.variant) + '</small>' : '') + '</td><td class="q">' + l.qty + '</td></tr>' }).join('');
-    return '<div class="ps"><div class="hd"><div><div class="br">HOME DECO BALI</div><div class="sb">Handmade Bali Treasures</div></div>'
+    return '<div class="ps"><div class="hd"><div><img class="lg" src="' + SLIP_LOGO + '" alt="HomeDecoBali"></div>'
       + '<div class="fr">PG.A 2 La Regia Oeste, s/n<br>03189 Campoamor (Alicante)<br>info@homedecobali.com · homedecobali.es</div></div>'
       + '<h1>' + T.t + '</h1>'
       + '<div class="meta"><div><b>' + T.o + ':</b> ' + escH(o.name) + '<br><b>' + T.d + ':</b> ' + escH(d) + (o.shipping_method ? '<br><b>' + T.ship + ':</b> ' + escH(o.shipping_method) : '') + '</div>'
@@ -689,9 +689,11 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       + (o.note ? '<div class="nt"><b>' + T.note + ':</b> ' + escH(o.note) + '</div>' : '')
       + '<div class="ty">' + T.thx + '</div></div>';
   }
+  // officieel logo (brandsheet): lockup horizontaal 2 regels, tint mocca = op wit papier (Cloudinary hdb/logo-overlays)
+  var SLIP_LOGO = 'https://res.cloudinary.com/dkujwmni2/image/upload/w_600,f_png/4349_mocca_ldd9gu.png';
   var SLIP_CSS = '@page{size:A4;margin:15mm}html,body{margin:0;background:#fff;color:#000;font-family:Georgia,"Times New Roman",serif;font-size:11pt}'
     + '.ps .hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #000;padding-bottom:4mm}'
-    + '.ps .br{font-size:16pt;letter-spacing:2px}.ps .sb{font-style:italic;font-size:10pt}.ps .fr{text-align:right;font-size:9pt;line-height:1.4}'
+    + '.ps .lg{display:block;height:20mm;width:auto}.ps .fr{text-align:right;font-size:9pt;line-height:1.4}'
     + '.ps h1{font-weight:normal;font-size:18pt;letter-spacing:2px;margin:8mm 0 5mm}'
     + '.ps .meta{display:flex;justify-content:space-between;gap:10mm;line-height:1.5;margin-bottom:8mm}.ps .ad{min-width:70mm}'
     + '.ps table{width:100%;border-collapse:collapse}.ps th{text-align:left;font-weight:normal;font-size:9pt;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #000;padding:2mm}'
