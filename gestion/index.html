@@ -748,13 +748,13 @@ table.back tr.det>td{background:var(--hdb-soft)}
     ["Kritiek", "Crítico", "Critical"],
     ["Recent", "Reciente", "Recent"],
     ["Oud", "Antiguo", "Old"],
-    ["Dag 1: vandaag of gisteren besteld. Dag 7+: 7 dagen of langer geleden. We tellen kalenderdagen. Orders met een MRW-etiket staan in MRW orders onderhanden.", "Día 1: pedido hoy o ayer. Día 7+: hace 7 días o más. Contamos días naturales. Los pedidos con etiqueta MRW están en Pedidos MRW en curso.", "Day 1: ordered today or yesterday. Day 7+: 7 or more days ago. We count calendar days. Orders with an MRW label are under MRW orders in progress."],
+    ["Dag 1: tot en met 1 werkdag oud. Dag 7+: 7 werkdagen of ouder. Weekenden tellen niet mee. Orders met een MRW-etiket staan in MRW orders onderhanden.", "Día 1: hasta 1 día laborable. Día 7+: 7 días laborables o más. Los fines de semana no cuentan. Los pedidos con etiqueta MRW están en Pedidos MRW en curso.", "Day 1: up to 1 working day old. Day 7+: 7 working days or older. Weekends do not count. Orders with an MRW label are under MRW orders in progress."],
     ["{0} order", "{0} pedido", "{0} order"],
     ["{0} orders", "{0} pedidos", "{0} orders"],
     ["Geen orders op deze dag.", "No hay pedidos en este día.", "No orders on this day."],
     ["Leeftijd", "Antigüedad", "Age"],
-    ["{0} dag", "{0} día", "{0} day"],
-    ["{0} dagen", "{0} días", "{0} days"],
+    ["{0} werkdag", "{0} día laborable", "{0} working day"],
+    ["{0} werkdagen", "{0} días laborables", "{0} working days"],
     ["Artikelen tonen", "Mostrar artículos", "Show items"],
     ["Artikelen ophalen…", "Cargando artículos…", "Loading items…"],
     ["Geen artikelen gevonden.", "No se han encontrado artículos.", "No items found."],
@@ -763,9 +763,9 @@ table.back tr.det>td{background:var(--hdb-soft)}
     ["Nog te verzenden", "Por enviar", "To ship"],
     ["Notitie van de klant", "Nota del cliente", "Customer note"],
     ["Verzendmethode", "Método de envío", "Shipping method"],
-    ["{0} order wacht langer dan 4 dagen", "{0} pedido espera más de 4 días", "{0} order waiting more than 4 days"],
-    ["{0} orders wachten langer dan 4 dagen", "{0} pedidos esperan más de 4 días", "{0} orders waiting more than 4 days"],
-    ["Geen order wacht langer dan 4 dagen", "Ningún pedido espera más de 4 días", "No order waiting more than 4 days"],
+    ["{0} order wacht langer dan 4 werkdagen", "{0} pedido espera más de 4 días laborables", "{0} order waiting more than 4 working days"],
+    ["{0} orders wachten langer dan 4 werkdagen", "{0} pedidos esperan más de 4 días laborables", "{0} orders waiting more than 4 working days"],
+    ["Geen order wacht langer dan 4 werkdagen", "Ningún pedido espera más de 4 días laborables", "No order waiting more than 4 working days"],
     ["#help_ship", "**Imprimir etiquetas de envío con la DYMO LabelWriter 5XL**\n1. Pulsa **Crear e imprimir etiqueta**. ¿Necesitas la misma etiqueta otra vez? Pulsa **Duplicado de etiqueta de envío** en el envío: imprime una copia y no comunica nada de nuevo a MRW. Se abre la ventana de impresión del navegador.\n2. Elige la impresora **DYMO LabelWriter 5XL**.\n3. En *Más ajustes*: papel **4 x 6 pulgadas** (etiqueta de envío 104 × 159 mm), vertical, márgenes **Ninguno**, escala **100%** o “Tamaño real”, encabezados y pies de página **desactivados**.\n4. Pulsa Imprimir. Con varios bultos sale una etiqueta por bulto.\n\nSi no se abre la ventana de impresión, pulsa **Abrir como PDF** e imprime desde esa pestaña con Ctrl+P.\n\nEn **MODO DE PRUEBA** no se envía nada a MRW: imprimes una etiqueta de prueba con todos los datos, pero sin envío real.\n\nEn real, el número de envío MRW aparece al momento en el pedido de Shopify. El pedido no se marca como enviado hasta las 18:00 del siguiente día laborable (tras la recogida de MRW); entonces el cliente recibe el correo. Por eso, no marques tú el pedido como enviado en Shopify.", "**Printing shipping labels with the DYMO LabelWriter 5XL**\n1. Click **Make and print label**. Need the same label again? Click **Duplicate shipping label** next to the shipment: it prints a copy and reports nothing to MRW again. The browser print window opens.\n2. Choose the **DYMO LabelWriter 5XL** as printer.\n3. Under *More settings*: paper size **4 x 6 inch** (shipping label 104 × 159 mm), portrait, margins **None**, scale **100%** or “Actual size”, headers and footers **off**.\n4. Click Print. With several parcels you get one label per parcel.\n\nIf the print window does not open, click **Open as PDF** and print from that tab with Ctrl+P.\n\nIn **TEST MODE** nothing goes to MRW: you print a test label with all details, but without a real shipment.\n\nWhen live, the MRW tracking number is on the Shopify order right away. The order is only marked as shipped at 18:00 on the next working day (after MRW collects it); that is when the customer gets the email. So do not mark the order as shipped in Shopify yourself."],
     ["#help_price", "**Imprimir con la DYMO LabelWriter 450 Turbo**\n1. Pulsa **Imprimir** debajo de una lista de impresión. Se abre la ventana de impresión del navegador.\n2. Elige la impresora **DYMO LabelWriter 450 Turbo**.\n3. En *Más ajustes*: papel **30321 Large Address**, márgenes **Ninguno** (importante: si no, sale una etiqueta vacía), escala **100%**, encabezados y pies de página **desactivados**.\n4. Pulsa Imprimir. El navegador recuerda esta elección para la próxima vez.\n\nSolo hace falta el controlador normal de la DYMO, no el software de etiquetas DYMO. Imprime primero una **etiqueta de prueba** para comprobar que todo queda bien en la etiqueta.", "**Printing with the DYMO LabelWriter 450 Turbo**\n1. Click **Print** below a print list. The browser print window opens.\n2. Choose the **DYMO LabelWriter 450 Turbo** as printer.\n3. Under *More settings*: paper size **30321 Large Address**, margins **None** (important, otherwise an empty label comes out too), scale **100%**, headers and footers **off**.\n4. Click Print. The browser remembers this choice for next time.\n\nYou only need the normal DYMO printer driver, not the DYMO label software. Print one **test label** first to check that everything fits on the label."]
   ];
@@ -1939,13 +1939,18 @@ table.back tr.det>td{background:var(--hdb-soft)}
   }
 
   // ===================== Backorders (Rick 07-12): niet verzonden orders op leeftijd, dag 1 (groen) t/m 7+ (rood) =====================
-  // Zelfde bron als Nog niet verzonden orders (fetchUnsent). Leeftijd in kalenderdagen (Madrid); vandaag telt als dag 1. Artikelen + foto's per order via lookup (thumbs).
+  // Zelfde bron als Nog niet verzonden orders (fetchUnsent). Leeftijd in werkdagen (ma-vr, Madrid); 0 werkdagen telt als dag 1. Artikelen + foto's per order via lookup (thumbs).
   var BACK = [['#2E7D4F','#fff','Perfect'],['#6F9E3F','#1d1a16','Goed'],['#A3AC3A','#1d1a16','Goed'],['#D9B32F','#1d1a16','Goed'],['#E2902F','#1d1a16','Te laat'],['#CC4F24','#fff','Veel te laat'],['#A81C1C','#fff','Kritiek']];
-  function ageDays(d){ var f = function(x){ return Date.parse(new Date(x).toLocaleDateString('sv-SE', { timeZone:'Europe/Madrid' }) + 'T00:00:00Z') }; return Math.max(0, Math.round((f(Date.now()) - f(d)) / 86400000)) }
+  // werkdagen ma-vr (Rick 07-12): aantal werkdagen na de besteldag t/m vandaag; weekend telt niet mee, feestdagen wel
+  function ageDays(d){
+    var f = function(x){ return Date.parse(new Date(x).toLocaleDateString('sv-SE', { timeZone:'Europe/Madrid' }) + 'T00:00:00Z') }, t = f(Date.now()), n = 0;
+    for (var x = f(d) + 86400000; x <= t; x += 86400000){ var w = new Date(x).getUTCDay(); if (w > 0 && w < 6) n++ }
+    return n;
+  }
   function viewBack(){
     main.innerHTML = headHTML(T('Orders verzenden'), T('Backorders'), T('Betaalde webshoporders die nog niet verzonden zijn, op leeftijd. Klik op een dag om de orders te zien.'))
       + '<div class="panel"><div class="pgrow"><h2 id="bh">' + T('Nog niet verzonden orders') + '</h2><button type="button" class="btn sec" id="brf">' + T('Vernieuwen') + '</button></div><div id="bf" class="msgl">' + T('Orders ophalen…') + '</div>'
-      + '<div class="hint">' + T('Dag 1: vandaag of gisteren besteld. Dag 7+: 7 dagen of langer geleden. We tellen kalenderdagen. Orders met een MRW-etiket staan in MRW orders onderhanden.') + '</div></div>'
+      + '<div class="hint">' + T('Dag 1: tot en met 1 werkdag oud. Dag 7+: 7 werkdagen of ouder. Weekenden tellen niet mee. Orders met een MRW-etiket staan in MRW orders onderhanden.') + '</div></div>'
       + '<div id="res" style="margin-top:24px"></div><div class="panel" id="bp" style="margin-top:24px" tabindex="-1" hidden></div>';
     res = document.getElementById('res');
     var bf = document.getElementById('bf'), bp = document.getElementById('bp'), rf = document.getElementById('brf'), days = [], sel = 0, cache = {};
@@ -1974,7 +1979,7 @@ table.back tr.det>td{background:var(--hdb-soft)}
       bp.innerHTML = '<h2>' + dayName(sel) + ' · ' + T(BACK[sel][2]) + ' · ' + pl(d.length, '{0} order', '{0} orders') + '</h2>' + (d.length ? '<div class="tblw"><table class="list back"><thead><tr><th><span class="vh">' + T('Artikelen tonen') + '</span></th><th>' + T('Order') + '</th><th>' + T('Leeftijd') + '</th><th class="nthc"><span class="vh">' + T('Hoeveelste bestelling') + '</span></th><th>' + T('Klant') + '</th><th>' + T('Bestelling') + '</th><th>' + T('Status') + '</th><th><span class="vh">' + T('Etiket') + '</span></th><th><span class="vh">' + T('Pakbon') + '</span></th></tr></thead><tbody>' + d.map(function(o, i){
         return '<tr class="or" data-o="' + i + '"><td><button type="button" class="exp" aria-expanded="false" aria-label="' + T('Artikelen tonen') + ' ' + escH(o.name) + '">▸</button></td>'
           + '<td><b style="color:#3B2F24">' + escH(o.name) + '</b><br><small>' + escH(new Date(o.date).toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit', year:'numeric' }) + ' ' + hhmm(o.date)) + '</small></td>'
-          + '<td style="white-space:nowrap">' + pl(o.age, '{0} dag', '{0} dagen') + '</td><td class="nthc">' + nthDot(o.nth) + '</td>'
+          + '<td style="white-space:nowrap">' + pl(o.age, '{0} werkdag', '{0} werkdagen') + '</td><td class="nthc">' + nthDot(o.nth) + '</td>'
           + '<td>' + escH(o.customer || '') + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small></td>'
           + '<td style="white-space:nowrap"><b style="color:#3B2F24">' + escH(eur(o.total)) + '</b>' + (o.items == null ? '' : '<br><small>' + pl(o.items, '{0} artikel', '{0} artikelen') + '</small>') + '</td>'
           + '<td><span class="tag' + (o.fulfillment === 'PARTIALLY_FULFILLED' ? ' alert' : '') + '">' + T(o.fulfillment === 'PARTIALLY_FULFILLED' ? 'Deels verzonden' : 'Nog geen etiket') + '</span></td>'
@@ -2066,7 +2071,7 @@ table.back tr.det>td{background:var(--hdb-soft)}
     ms.forEach(function(m){ var el = document.getElementById('live-' + m.id); if (el) el.textContent = lv[m.id] });
     if (can('shipping')) fetchUnsent().then(function(l){
       var el = document.getElementById('live-ship'); if (el) el.textContent = pl(l.length, '{0} nog niet verzonden order', '{0} nog niet verzonden orders');
-      var lb = document.getElementById('live-back'), late = l.filter(function(o){ return ageDays(o.date) > 4 }).length; if (lb) lb.textContent = late ? pl(late, '{0} order wacht langer dan 4 dagen', '{0} orders wachten langer dan 4 dagen') : T('Geen order wacht langer dan 4 dagen');
+      var lb = document.getElementById('live-back'), late = l.filter(function(o){ return ageDays(o.date) > 4 }).length; if (lb) lb.textContent = late ? pl(late, '{0} order wacht langer dan 4 werkdagen', '{0} orders wachten langer dan 4 werkdagen') : T('Geen order wacht langer dan 4 werkdagen');
     }).catch(function(){});
   }
   // ---- Nog niet verzonden orders (Rick 07-12): alle betaalde webshoporders die in Shopify nog (deels) open staan, oudste eerst.
