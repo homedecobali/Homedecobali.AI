@@ -250,7 +250,6 @@ html{overflow-y:scroll}
 .top .in{flex-wrap:nowrap;gap:14px}.brand{flex:none}.brand .wm small{letter-spacing:.7px}
 nav.main{flex-wrap:nowrap;justify-content:flex-start;margin-left:6px}.top .in .mi{padding-left:13px;padding-right:13px}
 #hlang{flex:none}.user{flex:none;margin-left:0;gap:8px}.user .pbtn .nm>span,.user .pbtn .nm>small{white-space:nowrap}.user #uname{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis}
-.user #logout{padding:0;width:40px;display:flex;align-items:center;justify-content:center}.user #logout svg{width:20px;height:20px}
 .sub a{padding-left:13px;padding-right:13px}.sub[data-m] a[aria-current=page]{font-weight:normal;-webkit-text-stroke:.5px currentColor}
 table.list td:first-child b,table.back td b{white-space:nowrap}table.list td.r button{min-width:94px}table.list td.r button.sec{min-width:108px}
 @media (max-width:1439px){.brand .wm small{display:none}.top .in .mi{padding-left:9px;padding-right:9px;font-size:15px}nav.main{margin-left:0}}
@@ -269,7 +268,6 @@ table.list td:first-child b,table.back td b{white-space:nowrap}table.list td.r b
       <button type="button" class="pbtn" id="pbtn" aria-expanded="false" aria-controls="pmenu"><span class="av" id="av" aria-hidden="true"></span>
       <span class="nm"><span id="uname"></span><small id="usess"></small></span></button>
       <div class="pmenu" id="pmenu" hidden></div>
-      <button type="button" id="logout" title="Uitloggen" aria-label="Uitloggen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/></svg></button>
     </div>
   </div>
 </header>
@@ -1722,7 +1720,6 @@ table.list td:first-child b,table.back td b{white-space:nowrap}table.list td.r b
     document.getElementById('hlang').innerHTML = langHTML();
     document.getElementById('tagl').innerHTML = stab('HomeDecoBali · intern beheer');
     document.getElementById('ftxt').textContent = T('HomeDecoBali · Handmade Bali Treasures · intern beheersysteem');
-    var lo = document.getElementById('logout'); lo.title = T('Uitloggen'); lo.setAttribute('aria-label', lo.title);
     document.getElementById('nav').setAttribute('aria-label', T('Hoofdmenu')); document.getElementById('subnav').setAttribute('aria-label', T('Submenu'));
     document.querySelector('a.brand').setAttribute('aria-label', T('HDB Gestión, naar start'));
     if (shipMode) setMode(shipMode);
@@ -1735,7 +1732,6 @@ table.list td:first-child b,table.back td b{white-space:nowrap}table.list td.r b
     // ingelogd via Dewi: e-mail, taal en 2FA-stand ophalen
     if (!staff.email && !startApp.got) { startApp.got = true; profile('get').then(function(j){ takeProfile(j); if (j.ok && j.lang && j.lang !== lang && !langPicked) { useLang(j.lang); staff.lang = j.lang; keepStaff(); startApp() } }).catch(function(){}); }
   }
-  document.getElementById('logout').onclick = function(){ leaveStaff(T('Je bent uitgelogd.')) };
 
   // nieuw HDB Gestión-logo (waaier + woordmerk) voor het inlogscherm; steel in espresso zodat hij op crème zichtbaar is
   var MARK_LIGHT = '<svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 39L7.00 39.00Q2.75 32.44 9.48 28.15Z" fill="#A4763F"/><path d="M32 39L9.48 28.15Q8.55 20.61 16.41 19.45Z" fill="#D8CBB4"/><path d="M32 39L16.41 19.45Q18.98 12.42 26.44 14.63Z" fill="#A4763F"/><path d="M32 39L26.44 14.63Q32.00 9.50 37.56 14.63Z" fill="#D8CBB4"/><path d="M32 39L37.56 14.63Q45.02 12.42 47.59 19.45Z" fill="#A4763F"/><path d="M32 39L47.59 19.45Q55.45 20.61 54.52 28.15Z" fill="#D8CBB4"/><path d="M32 39L54.52 28.15Q61.25 32.44 57.00 39.00Z" fill="#A4763F"/><path d="M26.5 39h11l-3.2 17h-4.6z" fill="#3B2F24"/><circle cx="32" cy="39" r="3.8" fill="#3B2F24"/></svg>';
