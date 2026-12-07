@@ -762,10 +762,11 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
   }
 
   // kind (29-11): '' = 1.1 verzendetiket maken, 'dup' = 1.2 Duplicaat Verzendetiket (alleen bestaande zendingen, nooit naar MRW),
-  // 'confirm' = 1.3 Verzendbevestiging verzenden (live zending nu als verzonden in Shopify -> verzendmail; in test/PRE alleen melding)
+  // 'confirm' = Duplicaat verzendbevestiging (Rick 07-12): alleen opnieuw sturen. De eerste gaat vanzelf om 18:05 op de volgende werkdag;
+  // alleen als dat automatisch afhandelen mislukte (error/skipped) is er een knop om hem alsnog te versturen
   function addMrwCard(orderInput, kind){
     kind = kind || '';
-    var TITLE = kind === 'dup' ? 'Duplicaat Verzendetiket' : kind === 'confirm' ? 'Verzendbevestiging verzenden' : 'Verzendetiket MRW';
+    var TITLE = kind === 'dup' ? 'Duplicaat Verzendetiket' : kind === 'confirm' ? 'Duplicaat verzendbevestiging' : 'Verzendetiket MRW';
     var m = newCard();
     
     var st = { order: null, mode: null, busy: false, pdfUrl: null };
@@ -811,13 +812,14 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
         : '<div class="warn">Voor deze order is nog geen verzendetiket gemaakt, dus een duplicaat kan nog niet. <button type="button" class="sec to11">Etiket maken (1.1)</button></div>';
       if (kind === 'confirm'){
         var shipped = (o.fulfillment === 'FULFILLED' || o.fulfillment === 'PARTIALLY_FULFILLED') && o.tracking && o.tracking.length;
-        var liveSh = (j.shipments || []).some(function(x){ return x.mode === 'live' });
+        var liveL = (j.shipments || []).filter(function(x){ return x.mode === 'live' }), failSh = liveL[0] && (liveL[0].fulfill_status === 'error' || liveL[0].fulfill_status === 'skipped');
         if (o.cancelled) kindNote = '<div class="warn">Deze order is geannuleerd; er gaat geen verzendbevestiging uit.</div>';
         else if (shipped) kindNote = '<div class="note">Deze order is al verzonden met MRW <b>' + escH(o.tracking.join(', ')) + '</b>. Ontving de klant de verzendbevestiging niet? Dan stuur ik dezelfde mail nog een keer naar ' + escH(o.email || 'het e-mailadres op de order') + '.</div>'
-          + '<div class="acts"><button type="button" class="cf">Verzendbevestiging opnieuw versturen</button><span class="prog"></span></div>';
-        else if (liveSh) kindNote = '<div class="note">Hiermee wordt de order <b>nu</b> als verzonden gemarkeerd in Shopify met het MRW-nummer, en krijgt de klant direct de verzendmail (in plaats van om 18:00 op de volgende werkdag).</div>'
-          + '<div class="acts"><button type="button" class="cf">Verzendbevestiging nu versturen</button><span class="prog"></span></div>';
-        else kindNote = '<div class="warn">Voor deze order is nog geen MRW-trackingnummer gevonden' + (st.mode === 'test' ? ' (TEST MODE: proefetiketten hebben geen echt trackingnummer)' : '') + '. Maak eerst het verzendetiket (1.1); daarna kun je de verzendbevestiging versturen.</div>';
+          + '<div class="acts"><button type="button" class="cf">Duplicaat verzendbevestiging versturen</button><span class="prog"></span></div>';
+        else if (failSh) kindNote = '<div class="warn"><b>LET OP</b>: het automatisch afhandelen van deze order is mislukt, dus de klant heeft nog geen verzendbevestiging. Met deze knop wordt de order nu als verzonden gemarkeerd in Shopify met het MRW-nummer en krijgt de klant de mail.</div>'
+          + '<div class="acts"><button type="button" class="cf">Verzendbevestiging alsnog versturen</button><span class="prog"></span></div>';
+        else if (liveL.length) kindNote = '<div class="note">De klant heeft nog geen verzendbevestiging gekregen, dus een duplicaat kan nog niet. De verzendbevestiging gaat vanzelf om 18:05 op de werkdag na het maken van het verzendetiket. Je hoeft niets te doen.</div>';
+        else kindNote = '<div class="warn">Voor deze order is nog geen MRW-trackingnummer gevonden' + (st.mode === 'test' ? ' (TEST MODE: proefetiketten hebben geen echt trackingnummer)' : '') + '. Maak eerst het verzendetiket; de verzendbevestiging gaat daarna vanzelf om 18:05 op de volgende werkdag.</div>';
       }
       m.innerHTML = '<h4>' + TITLE + ' · ' + escH(o.name) + badge() + '</h4>'
         + '<div class="meta">' + escH(o.shipping_method || '') + ' · ' + o.items + ' artikel' + (o.items === 1 ? '' : 'en') + ' · gewicht volgens Shopify ' + o.weight_kg + ' kg'
@@ -1064,10 +1066,10 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
 
   // ===================== HDB Gestión: menu, schermen, inloggen =====================
   var MENUS = [
-    { id:'ship', perm:'shipping', label:'Orders verzenden', tip:'Verzendetiket en pakbon printen, duplicaat of verzendbevestiging', items:[
+    { id:'ship', perm:'shipping', label:'Orders verzenden', tip:'Verzendetiket en pakbon printen, duplicaat verzendetiket of verzendbevestiging', items:[
       ['label','Etiket + pakbon printen','MRW-etiket op de DYMO 5XL en pakbon op A4, per order'],
       ['dup','Duplicaat verzendetiket','Opnieuw printen, gaat nooit opnieuw naar MRW'],
-      ['confirm','Verzendbevestiging versturen','Nu versturen, of opnieuw als de klant hem niet ontving'],
+      ['confirm','Duplicaat verzendbevestiging','Opnieuw sturen als de klant de verzendbevestiging niet ontving'],
       ['open','MRW orders onderhanden','Etiket geprint en MRW-nummer bekend, nog geen verzendbevestiging naar de klant'],
       ['help','Verzendprinter instellen','DYMO LabelWriter 5XL · 4 × 6 inch'] ] },
     { id:'price', perm:'labels', label:'Prijsetiketten', tip:'Prijsetiketten printen per SKU, reeks, collectie of zoekwoord (DYMO 450)', items:[
@@ -1269,7 +1271,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
   }
 
   // ---- MRW orders onderhanden (Rick 07-12): live etiket + MRW-nummer, nog geen verzendbevestiging verstuurd.
-  // dewi-mrw action 'recent' + open:true -> RPC hdb_mrw_open + klantgegevens uit Shopify. Alleen lezen; Openen = kaart Verzendbevestiging versturen.
+  // dewi-mrw action 'recent' + open:true -> RPC hdb_mrw_open + klantgegevens uit Shopify. Alleen lezen; Openen = kaart Duplicaat verzendbevestiging.
   function viewShipOpen(title){
     main.innerHTML = headHTML('Orders verzenden', title, 'Het MRW-etiket is geprint en het trackingnummer is bekend, maar de klant heeft nog geen verzendbevestiging gekregen.')
       + '<div id="res"></div><div class="panel"><div class="pgrow" style="margin-bottom:14px"><h2 id="oh">Onderhanden</h2><button type="button" class="btn sec" id="orf">Vernieuwen</button></div><div id="ol" class="msgl"></div></div>';
@@ -1306,11 +1308,11 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
   // ---- verzendingen
   function viewShip(sub, title){
     var kind = sub === 'dup' ? 'dup' : sub === 'confirm' ? 'confirm' : '';
-    var leads = { label:'Zoek de order of kies hem uit de lijst. Daarna vul je het aantal colli en per collo gewicht en afmeting in en print je het etiket.', dup:'Print een bestaand etiket opnieuw. Er gaat niets opnieuw naar MRW.', confirm:'Stuur de verzendmail nu (in plaats van om 18:00 op de volgende werkdag), of opnieuw als de klant hem niet ontving.' };
+    var leads = { label:'Zoek de order of kies hem uit de lijst. Daarna vul je het aantal colli en per collo gewicht en afmeting in en print je het etiket.', dup:'Print een bestaand etiket opnieuw. Er gaat niets opnieuw naar MRW.', confirm:'Stuur de verzendbevestiging opnieuw als de klant hem niet ontving. De eerste gaat vanzelf om 18:05 op de werkdag na het maken van het verzendetiket.' };
     main.innerHTML = headHTML('Orders verzenden', title, leads[sub])
       + '<div class="cols ship"><div class="wide"><div class="panel" id="srch"><h2>Order zoeken</h2><form class="f" id="sf"><label>Ordernummer of klantnaam<input id="so" type="text" placeholder="1882, #HDB26-1882 of bijv. Olivera" autocomplete="off"></label><button class="btn" type="submit">Zoeken</button></form></div><div id="res"></div></div>'
       + '<div class="side">' + (kind ? '' : '<div class="panel" style="margin-bottom:24px"><h2 id="uh">Nog niet verzonden orders</h2><div id="ul" class="msgl">Orders ophalen…</div></div>')
-      + '<div class="panel"><h2>' + (kind ? 'Recente verzendorders' : 'Al verzonden orders') + '</h2><div id="rl" class="msgl">Orders ophalen…</div></div></div></div>';
+      + '<div class="panel"><h2>' + (kind === 'dup' ? 'Recente verzendorders' : 'Al verzonden orders') + '</h2><div id="rl" class="msgl">Orders ophalen…</div></div></div></div>';
     res = document.getElementById('res');
     var so = document.getElementById('so');
     var rl = document.getElementById('rl');
@@ -1323,12 +1325,12 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       box.innerHTML = '<h2>Zoekresultaten voor “' + escH(v) + '”</h2><div class="msgl">Zoeken…</div>';
       res.appendChild(box);
       var out = box.querySelector('.msgl');
-      pagedList(out, v, 'Geen ' + (kind === 'dup' ? 'orders met een verzendetiket' : kind === 'confirm' ? 'orders met een MRW-trackingnummer' : 'verzendorders') + ' gevonden voor “' + v + '”.');
+      pagedList(out, v, 'Geen ' + (kind === 'dup' ? 'orders met een verzendetiket' : kind === 'confirm' ? 'verzonden orders met een MRW-trackingnummer' : 'verzendorders') + ' gevonden voor “' + v + '”.');
     };
     so.focus();
     function fits(o){
       if (kind === 'dup') return !!o.mrw;
-      if (kind === 'confirm') return !!((o.mrw && o.mrw.mode === 'live') || (o.tracking && o.tracking.length));
+      if (kind === 'confirm') return (o.fulfillment === 'FULFILLED' || o.fulfillment === 'PARTIALLY_FULFILLED') && !!(o.tracking && o.tracking.length);
       return true;
     }
     function when(d){ var t = new Date(d); if (isNaN(t)) return ''; return t.toLocaleDateString('nl-NL', { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit' }) + ' ' + hhmm(d); }
@@ -1341,9 +1343,9 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       return ['Nog geen etiket', false];
     }
     var BTN = kind === 'dup' ? 'Duplicaat' : kind === 'confirm' ? 'Openen' : 'Etiket';
-    // Nog niet verzonden + Al verzonden alleen bij Etiket + pakbon. Verzendbevestiging (Rick 07-12): uitsluitend orders met een MRW-trackingnummer
+    // Nog niet verzonden + Al verzonden alleen bij Etiket + pakbon. Verzendbevestiging (Rick 07-12): uitsluitend verzonden orders met een MRW-trackingnummer
     function sent(o){ return o.fulfillment === 'FULFILLED' }
-    function loadSent(){ pagedList(rl, null, kind === 'dup' ? 'Geen recente orders met een verzendetiket.' : kind === 'confirm' ? 'Geen recente orders met een MRW-trackingnummer.' : 'Geen recente verzonden orders.', kind ? fits : sent) }
+    function loadSent(){ pagedList(rl, null, kind === 'dup' ? 'Geen recente orders met een verzendetiket.' : kind === 'confirm' ? 'Geen recente verzonden orders met een MRW-trackingnummer.' : 'Geen recente verzonden orders.', kind ? fits : sent) }
     loadSent();
     var ul = document.getElementById('ul'), uh = document.getElementById('uh'), up = 0;
     function unsentStatus(o){
