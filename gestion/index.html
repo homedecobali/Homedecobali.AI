@@ -244,9 +244,18 @@ table.back tr.det>td{background:var(--hdb-soft)}
 .its{border-collapse:collapse;width:100%;background:#fff}.its img,.its .noimg{display:block;width:64px;height:64px;object-fit:cover;background:var(--hdb-soft)}
 .odet{font-size:14px;margin-top:10px;line-height:1.6}
 @media (max-width:700px){.nodes::before{top:29px;height:6px}.node .dot{width:44px;height:44px;font-size:17px;border-width:3px}.node b{font-size:12px}.node small{font-size:10px;text-align:center}}
-.top .in{gap:14px}.top .in .mi{padding-left:13px;padding-right:13px}.user{margin-left:auto;gap:8px}
-@media (max-width:1439px){.brand .wm small{display:none}.top .in .mi{padding-left:10px;padding-right:10px}}
-@media (max-width:700px){.user{margin-left:0}.pmenu{right:auto;left:0}}
+/* uitlijning (07-12, Rick): in ES, NL en EN staat alles op dezelfde plek. stab() reserveert per tekst de breedte van de langste vertaling */
+html{overflow-y:scroll}
+.st{display:inline-grid;text-align:left}.st>span{grid-area:1/1;white-space:nowrap}.st>.g{visibility:hidden;user-select:none}
+.top .in{flex-wrap:nowrap;gap:14px}.brand{flex:none}.brand .wm small{letter-spacing:.7px}
+nav.main{flex-wrap:nowrap;justify-content:flex-start;margin-left:6px}.top .in .mi{padding-left:13px;padding-right:13px}
+#hlang{flex:none}.user{flex:none;margin-left:0;gap:8px}.user .pbtn .nm>span,.user .pbtn .nm>small{white-space:nowrap}.user #uname{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.user #logout{padding:0;width:40px;display:flex;align-items:center;justify-content:center}.user #logout svg{width:20px;height:20px}
+.sub a{padding-left:13px;padding-right:13px}.sub[data-m] a[aria-current=page]{font-weight:normal;-webkit-text-stroke:.5px currentColor}
+table.list td:first-child b,table.back td b{white-space:nowrap}table.list td.r button{min-width:94px}table.list td.r button.sec{min-width:108px}
+@media (max-width:1439px){.brand .wm small{display:none}.top .in .mi{padding-left:9px;padding-right:9px;font-size:15px}nav.main{margin-left:0}}
+@media (max-width:1259px){.top .in{flex-wrap:wrap;padding-top:10px}.brand{margin-right:auto}nav.main{order:9;flex:1 0 100%;flex-wrap:wrap}}
+@media (max-width:700px){.pmenu{right:auto;left:0}.st>.g{display:none}}
 .grid3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
 </style>
 </head>
@@ -260,7 +269,7 @@ table.back tr.det>td{background:var(--hdb-soft)}
       <button type="button" class="pbtn" id="pbtn" aria-expanded="false" aria-controls="pmenu"><span class="av" id="av" aria-hidden="true"></span>
       <span class="nm"><span id="uname"></span><small id="usess"></small></span></button>
       <div class="pmenu" id="pmenu" hidden></div>
-      <button type="button" id="logout">Uitloggen</button>
+      <button type="button" id="logout" title="Uitloggen" aria-label="Uitloggen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/></svg></button>
     </div>
   </div>
 </header>
@@ -328,7 +337,7 @@ table.back tr.det>td{background:var(--hdb-soft)}
     ["Opnieuw sturen als de klant de verzendbevestiging niet ontving", "Volver a enviar si el cliente no recibió la confirmación de envío", "Send again if the customer did not receive the shipping confirmation"],
     ["MRW orders onderhanden", "Pedidos MRW en curso", "MRW orders in progress"],
     ["Etiket geprint en MRW-nummer bekend, nog geen verzendbevestiging naar de klant", "Etiqueta impresa y número MRW conocido, aún sin confirmación al cliente", "Label printed and MRW number known, no confirmation sent to the customer yet"],
-    ["Verzendprinter instellen", "Configurar impresora de envíos", "Set up shipping printer"],
+    ["Verzendprinter instellen", "Configurar impresora", "Set up shipping printer"],
     ["DYMO LabelWriter 5XL · 4 × 6 inch", "DYMO LabelWriter 5XL · 4 × 6 pulgadas", "DYMO LabelWriter 5XL · 4 × 6 inch"],
     ["Prijsetiketten", "Etiquetas de precio", "Price labels"],
     ["Prijsetiketten printen per SKU, reeks, collectie of zoekwoord (DYMO 450)", "Imprimir etiquetas de precio por SKU, serie, colección o palabra (DYMO 450)", "Print price labels by SKU, series, collection or keyword (DYMO 450)"],
@@ -344,7 +353,7 @@ table.back tr.det>td{background:var(--hdb-soft)}
     ["Vazen, lampen, schalen …", "Jarrones, lámparas, cuencos…", "Vases, lamps, bowls…"],
     ["Zoeken op naam", "Buscar por nombre", "Search by name"],
     ["Bijv. Kanawa of portavelas", "P. ej., Kanawa o portavelas", "E.g. Kanawa or portavelas"],
-    ["Etiketprinter instellen", "Configurar impresora de etiquetas", "Set up label printer"],
+    ["Etiketprinter instellen", "Configurar impresora", "Set up label printer"],
     ["DYMO LabelWriter 450 Turbo · testetiket", "DYMO LabelWriter 450 Turbo · etiqueta de prueba", "DYMO LabelWriter 450 Turbo · test label"],
     ["Facturen", "Facturas", "Invoices"],
     ["Facturen opzoeken en printen: webshop en winkel (A4)", "Buscar e imprimir facturas: tienda online y tienda física (A4)", "Find and print invoices: webshop and store (A4)"],
@@ -846,6 +855,11 @@ table.back tr.det>td{background:var(--hdb-soft)}
     if ((depth || 0) > 2) return s;
     for (var i = 0; i < PATS.length; i++){ var m = s.match(PATS[i].re); if (m) return fill(DICT[PATS[i].k][lang], m.slice(1).map(function(x){ return tx(x, (depth || 0) + 1) })) }
     return s;
+  }
+  // tekst met de ruimte van de langste vertaling, zodat menu's niet verspringen bij een andere taal
+  function stab(k){
+    var a = Array.prototype.slice.call(arguments, 1), d = DICT[k] || { es:k, en:k };
+    return '<span class="st"><span>' + escH(T.apply(null, [k].concat(a))) + '</span>' + [k, d.es, d.en].map(function(x){ return '<span class="g" aria-hidden="true">' + escH(fill(x, a)) + '</span>' }).join('') + '</span>';
   }
   function LOC(){ return { es:'es-ES', nl:'nl-NL', en:'en-GB' }[lang] }
   function langHTML(){ return '<div class="lang" role="group" aria-label="' + T('Taal') + '">' + LANGS.map(function(l){ return '<button type="button" data-lang="' + l + '" lang="' + l + '" title="' + LNAME[l] + '" aria-label="' + LNAME[l] + '" aria-pressed="' + (l === lang) + '">' + l.toUpperCase() + '</button>' }).join('') + '</div>' }
@@ -1697,7 +1711,7 @@ table.back tr.det>td{background:var(--hdb-soft)}
   function closeMenus(){}
   function buildNav(){
     var nav = document.getElementById('nav');
-    nav.innerHTML = menusFor().map(function(m){ return '<a class="mi" data-m="' + m.id + '" href="#/' + m.id + '" title="' + escH(T(m.tip || m.label)) + '">' + escH(T(m.label)) + '</a>' }).join('');
+    nav.innerHTML = menusFor().map(function(m){ return '<a class="mi" data-m="' + m.id + '" href="#/' + m.id + '" title="' + escH(T(m.tip || m.label)) + '">' + stab(m.label) + '</a>' }).join('');
   }
 
   function hhmm(d){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleTimeString(LOC(), { timeZone:'Europe/Madrid', hour:'2-digit', minute:'2-digit' }) }
@@ -1706,9 +1720,9 @@ table.back tr.det>td{background:var(--hdb-soft)}
     chrome(true); redrawLogin = null;
     document.documentElement.lang = lang;
     document.getElementById('hlang').innerHTML = langHTML();
-    document.getElementById('tagl').textContent = T('HomeDecoBali · intern beheer');
+    document.getElementById('tagl').innerHTML = stab('HomeDecoBali · intern beheer');
     document.getElementById('ftxt').textContent = T('HomeDecoBali · Handmade Bali Treasures · intern beheersysteem');
-    document.getElementById('logout').textContent = T('Uitloggen');
+    var lo = document.getElementById('logout'); lo.title = T('Uitloggen'); lo.setAttribute('aria-label', lo.title);
     document.getElementById('nav').setAttribute('aria-label', T('Hoofdmenu')); document.getElementById('subnav').setAttribute('aria-label', T('Submenu'));
     document.querySelector('a.brand').setAttribute('aria-label', T('HDB Gestión, naar start'));
     if (shipMode) setMode(shipMode);
@@ -1843,7 +1857,7 @@ table.back tr.det>td{background:var(--hdb-soft)}
   function drawUser(){
     document.getElementById('av').textContent = (staff.display_name || '?').charAt(0).toUpperCase();
     document.getElementById('uname').textContent = staff.display_name || '';
-    document.getElementById('usess').textContent = T('sessie tot {0}', hhmm(staff.expires_at));
+    document.getElementById('usess').innerHTML = stab('sessie tot {0}', hhmm(staff.expires_at));
   }
   var pbtn = document.getElementById('pbtn'), pmenu = document.getElementById('pmenu'), dlg = document.getElementById('dlg');
   function closeMenu(){ pmenu.hidden = true; pbtn.setAttribute('aria-expanded', 'false') }
@@ -1851,8 +1865,8 @@ table.back tr.det>td{background:var(--hdb-soft)}
     function it(op, lab, val){ return '<button type="button" data-op="' + op + '"><span>' + lab + '</span><small>' + val + '</small></button>' }
     pmenu.innerHTML = '<div class="pfix"><span>' + T('E-mailadres') + '</span><b>' + escH(staff.email || '…') + '</b><small>' + T('Niet aan te passen') + '</small></div>'
       + it('name', T('Gebruikersnaam'), escH(staff.display_name)) + it('password', T('Wachtwoord'), T('Wijzigen'))
-      + it('2fa', T('2FA'), staff.twofa == null ? '…' : '<i class="sw' + (staff.twofa ? ' on' : '') + '"></i>' + T(staff.twofa ? 'Aan' : 'Uit'));
-    pmenu.querySelectorAll('[data-op]').forEach(function(b){ b.onclick = function(){ closeMenu(); openDlg(b.getAttribute('data-op')) } });
+      + it('2fa', T('2FA'), staff.twofa == null ? '…' : '<i class="sw' + (staff.twofa ? ' on' : '') + '"></i>' + T(staff.twofa ? 'Aan' : 'Uit')) + it('out', T('Uitloggen'), '');
+    pmenu.querySelectorAll('[data-op]').forEach(function(b){ b.onclick = function(){ var op = b.getAttribute('data-op'); closeMenu(); if (op === 'out') leaveStaff(T('Je bent uitgelogd.')); else openDlg(op) } });
   }
   pbtn.onclick = function(){
     if (!pmenu.hidden) return closeMenu();
@@ -2028,7 +2042,7 @@ table.back tr.det>td{background:var(--hdb-soft)}
     if (menu) document.getElementById('sub').setAttribute('data-m', menu.id); else document.getElementById('sub').removeAttribute('data-m');
     if (!menu) { subnav.innerHTML = '<a href="#/" aria-current="page">' + T('Start') + '</a>'; return viewHome(); }
     if (!menu.items.some(function(it){ return it[0] === sub })) sub = menu.items[0][0];
-    subnav.innerHTML = menu.items.map(function(it){ return '<a href="#/' + menu.id + '/' + it[0] + '" title="' + escH(T(it[2] || it[1])) + '"' + (it[0] === sub ? ' aria-current="page"' : '') + '>' + escH(T(it[1])) + '</a>' }).join('');
+    subnav.innerHTML = menu.items.map(function(it){ return '<a href="#/' + menu.id + '/' + it[0] + '" title="' + escH(T(it[2] || it[1])) + '"' + (it[0] === sub ? ' aria-current="page"' : '') + '>' + stab(it[1]) + '</a>' }).join('');
     var title = ''; menu.items.forEach(function(it){ if (it[0] === sub) title = T(it[1]) });
     document.title = title + ' · HDB Gestión';
     window.scrollTo(0, 0);
