@@ -364,7 +364,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Zoek op ordernummer, klant of plaats", "Busca por pedido, cliente o ciudad", "Search by order, customer or city"],
     ["en ouder", "y anteriores", "and older"],
     ["{0} te laat", "{0} con retraso", "{0} late"],
-    ["Alle orders", "Todos los pedidos", "All orders"],
+    ["Andere orders", "Otros pedidos", "Other orders"],
+    ["Geen andere orders gevonden voor “{0}”.", "No hay otros pedidos para “{0}”.", "No other orders found for “{0}”."],
     ["Niet gevonden bij de onverzonden orders. Klik op Zoeken om in alle orders te kijken.", "No está entre los pedidos sin enviar. Pulsa Buscar para mirar en todos los pedidos.", "Not found among unshipped orders. Click Search to look in all orders."],
     ["Bijgewerkt {0}", "Actualizado {0}", "Updated {0}"],
     ["Bijwerken…", "Actualizando…", "Updating…"],
@@ -2092,8 +2093,10 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       if (v.length < 2) return toast('Typ minstens 2 letters van de klantnaam.');
       q = v; page = 0; drawList();
       var a = $('allr'); if (!a) return;
-      a.innerHTML = '<h2 class="wall">' + T('Alle orders') + '</h2><div class="msgl">' + T('Zoeken…') + '</div>';
-      pagedList(a.lastChild, v, T('Geen verzendorders gevonden voor “{0}”.', v));
+      a.innerHTML = '<h2 class="wall">' + T('Andere orders') + '</h2><div class="msgl">' + T('Zoeken…') + '</div>';
+      // wat al in de lijst hierboven staat niet nog een keer tonen
+      var up = {}; (list || []).forEach(function(o){ up[o.name] = norm([o.name, o.customer, o.city].join(' ')).indexOf(norm(v)) !== -1 });
+      pagedList(a.lastChild, v, T('Geen andere orders gevonden voor “{0}”.', v), function(o){ return !up[o.name] });
     };
     function loadSent(){ ws.got = true; pagedList(rl, null, 'Geen recente verzonden orders.', sent) }
     ws.ontoggle = function(){ if (ws.open && !ws.got) loadSent() };
