@@ -97,6 +97,7 @@ table.list td{padding:10px;border-bottom:1px solid var(--hdb-soft);vertical-alig
 table.list td.r{text-align:right;white-space:nowrap}
 table.list .tag{font-size:13px;padding:3px 9px;background:var(--hdb-soft);color:var(--hdb-brand);display:inline-block}
 table.list .tag.done{background:var(--hdb-border);color:var(--hdb-espresso)}
+table.list .tag.alert{background:#fff4e0;color:#8a2a1a;border:1px solid #f0d3a2}
 table.list button{background:var(--hdb-brand);color:#fff;border:0;padding:8px 14px;min-height:38px;cursor:pointer;font-size:14px}
 table.list button.sec{background:#fff;color:var(--hdb-brand);border:1px solid var(--hdb-brand)}
 table.list button.sec:hover{background:var(--hdb-soft)}
@@ -954,6 +955,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       ['label','Etiket + pakbon printen','MRW-etiket op de DYMO 5XL en pakbon op A4, per order'],
       ['dup','Duplicaat verzendetiket','Opnieuw printen, gaat nooit opnieuw naar MRW'],
       ['confirm','Verzendbevestiging versturen','Nu versturen, of opnieuw als de klant hem niet ontving'],
+      ['open','MRW orders onderhanden','Etiket geprint en MRW-nummer bekend, nog geen verzendbevestiging naar de klant'],
       ['help','Verzendprinter instellen','DYMO LabelWriter 5XL · 4 × 6 inch'] ] },
     { id:'price', perm:'labels', label:'Prijsetiketten', tip:'Prijsetiketten printen per SKU, reeks, collectie of zoekwoord (DYMO 450)', items:[
       ['sku','Per SKU','Eén artikelnummer'],
@@ -1078,6 +1080,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     var title = ''; menu.items.forEach(function(it){ if (it[0] === sub) title = it[1] });
     document.title = title + ' · HDB Gestión';
     window.scrollTo(0, 0);
+    if (mod === 'ship' && sub === 'open') return viewShipOpen(title);
     if (mod === 'ship') return sub === 'help' ? viewHelp(NLS.help, menu.label) : viewShip(sub, title);
     if (mod === 'price') return sub === 'help' ? viewPriceHelp() : viewPrice(sub, title);
     if (mod === 'inv') return viewInv(sub, title);
@@ -1130,6 +1133,41 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       + '<p><b>Zonder afdrukvenster (optioneel)</b>: zet de DYMO als standaardprinter met 30321 als standaardpapier en open HDB Gestión via een snelkoppeling naar Chrome of Edge met <code>--kiosk-printing</code>. Dan gaat Printen meteen naar de DYMO.</p>'
       + '<div class="acts" style="margin-top:16px"><button type="button" class="btn" id="tst">Testetiket printen</button></div></div>';
     document.getElementById('tst').onclick = function(){ printLabels([{ sku:'TEST0001', name:'DEWI TESTETIKET', price_text:'EURO 0,00', copies:1 }], this) };
+  }
+
+  // ---- MRW orders onderhanden (Rick 07-12): live etiket + MRW-nummer, nog geen verzendbevestiging verstuurd.
+  // dewi-mrw action 'recent' + open:true -> RPC hdb_mrw_open + klantgegevens uit Shopify. Alleen lezen; Openen = kaart Verzendbevestiging versturen.
+  function viewShipOpen(title){
+    main.innerHTML = headHTML('Orders verzenden', title, 'Het MRW-etiket is geprint en het trackingnummer is bekend, maar de klant heeft nog geen verzendbevestiging gekregen.')
+      + '<div id="res"></div><div class="panel"><div class="pgrow" style="margin-bottom:14px"><h2 id="oh">Onderhanden</h2><button type="button" class="btn sec" id="orf">Vernieuwen</button></div><div id="ol" class="msgl"></div></div>';
+    res = document.getElementById('res');
+    var ol = document.getElementById('ol'), oh = document.getElementById('oh'), rf = document.getElementById('orf');
+    function day(d){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString('nl-NL', { timeZone:'Europe/Madrid', weekday:'short', day:'numeric', month:'numeric' }) + ' ' + hhmm(d) }
+    function say(t){ ol.className = 'msgl'; ol.textContent = t }
+    function load(){
+      rf.disabled = true; oh.textContent = 'Onderhanden'; say('Orders ophalen…');
+      mrwPost({ action:'recent', open:true }).then(function(j){
+        rf.disabled = false;
+        if (j && j.mode) setMode(j.mode);
+        if (!j || j.ok !== true || j.kind !== 'open') return say((j && j.reply) || 'Het overzicht kon niet worden opgehaald. Probeer het opnieuw.');
+        var list = j.orders || [];
+        oh.textContent = 'Onderhanden: ' + list.length + (list.length === 1 ? ' order' : ' orders');
+        if (!list.length) return say('Niets onderhanden. Voor elk geprint MRW-etiket is de verzendbevestiging verstuurd.');
+        ol.className = 'tblw';
+        ol.innerHTML = (j.note ? '<div class="msgl">' + escH(j.note) + '</div>' : '')
+          + '<table class="list"><thead><tr><th>Order</th><th>Klant</th><th>MRW-trackingnummer</th><th>Etiket geprint</th><th>Verzendbevestiging</th><th><span class="vh">Openen</span></th></tr></thead><tbody>' + list.map(function(o, i){
+            return '<tr><td><b style="color:#3B2F24">' + escH(o.name) + '</b></td>'
+              + '<td>' + escH(o.customer || '') + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small></td>'
+              + '<td>' + escH(o.numero_envio) + '<br><small>' + escH(o.colli) + ' colli</small></td>'
+              + '<td>' + escH(day(o.created_at)) + (o.created_by ? '<br><small>' + escH(o.created_by) + '</small>' : '') + '</td>'
+              + '<td><span class="tag' + (o.alert ? ' alert' : '') + '">' + escH(o.status) + '</span></td>'
+              + '<td class="r"><button type="button" data-k="' + i + '">Openen</button></td></tr>';
+          }).join('') + '</tbody></table>';
+        ol.querySelectorAll('button[data-k]').forEach(function(b){ b.onclick = function(){ res.innerHTML = ''; addMrwCard(list[+b.getAttribute('data-k')].name, 'confirm'); window.scrollTo(0, 0); } });
+      }).catch(function(e){ rf.disabled = false; if (String(e && e.message) !== 'session') say('Geen verbinding. Probeer het opnieuw.') });
+    }
+    rf.onclick = load;
+    load();
   }
 
   // ---- verzendingen
