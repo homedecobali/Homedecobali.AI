@@ -500,6 +500,10 @@ body.staff .chips button.alt{background:var(--hdb-white)}
           a.style.cssText = 'display:inline-block;margin-top:8px;background:#7A5230;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none';
           a.onclick = function(){ setTimeout(function(){ a.remove() }, 500) };
           mm.appendChild(document.createElement('br')); mm.appendChild(a);
+        } else if (j.reason === 'otp') {
+          // 07-12: 2FA staat aan -> verder inloggen op het inlogscherm van HDB Gestión (het wachtwoord gaat niet mee in de link)
+          if (win && !win.closed) { try { win.location.replace(GESTION + '?2fa=1') } catch (e) {} }
+          addDewi('Voor jouw account staat 2FA aan. Log in via het venster van HDB Gestión (homedecobali.ai/gestion) met je e-mailadres, je wachtwoord en de code uit je app.', true);
         } else {
           if (win && !win.closed) win.close();
           addDewi(j.reply || 'Inloggen lukte niet. Probeer het opnieuw.', true);
