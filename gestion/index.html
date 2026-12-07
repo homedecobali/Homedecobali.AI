@@ -1309,8 +1309,8 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     var leads = { label:'Zoek de order of kies hem uit de lijst. Daarna vul je het aantal colli en per collo gewicht en afmeting in en print je het etiket.', dup:'Print een bestaand etiket opnieuw. Er gaat niets opnieuw naar MRW.', confirm:'Stuur de verzendmail nu (in plaats van om 18:00 op de volgende werkdag), of opnieuw als de klant hem niet ontving.' };
     main.innerHTML = headHTML('Orders verzenden', title, leads[sub])
       + '<div class="cols ship"><div class="wide"><div class="panel" id="srch"><h2>Order zoeken</h2><form class="f" id="sf"><label>Ordernummer of klantnaam<input id="so" type="text" placeholder="1882, #HDB26-1882 of bijv. Olivera" autocomplete="off"></label><button class="btn" type="submit">Zoeken</button></form></div><div id="res"></div></div>'
-      + '<div class="side">' + (kind === 'dup' ? '' : '<div class="panel" style="margin-bottom:24px"><h2 id="uh">Nog niet verzonden orders</h2><div id="ul" class="msgl">Orders ophalen…</div></div>')
-      + '<div class="panel"><h2>' + (kind === 'dup' ? 'Recente verzendorders' : 'Al verzonden orders') + '</h2><div id="rl" class="msgl">Orders ophalen…</div></div></div></div>';
+      + '<div class="side">' + (kind ? '' : '<div class="panel" style="margin-bottom:24px"><h2 id="uh">Nog niet verzonden orders</h2><div id="ul" class="msgl">Orders ophalen…</div></div>')
+      + '<div class="panel"><h2>' + (kind ? 'Recente verzendorders' : 'Al verzonden orders') + '</h2><div id="rl" class="msgl">Orders ophalen…</div></div></div></div>';
     res = document.getElementById('res');
     var so = document.getElementById('so');
     var rl = document.getElementById('rl');
@@ -1341,9 +1341,9 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       return ['Nog geen etiket', false];
     }
     var BTN = kind === 'dup' ? 'Duplicaat' : kind === 'confirm' ? 'Openen' : 'Etiket';
-    // lijst Al verzonden orders; bij Verzendbevestiging ook deels verzonden (mail opnieuw sturen)
-    function sent(o){ return fits(o) && (o.fulfillment === 'FULFILLED' || (kind === 'confirm' && o.fulfillment === 'PARTIALLY_FULFILLED' && o.tracking && o.tracking.length)) }
-    function loadSent(){ pagedList(rl, null, kind === 'dup' ? 'Geen recente orders met een verzendetiket.' : 'Geen recente verzonden orders.', kind === 'dup' ? fits : sent) }
+    // Nog niet verzonden + Al verzonden alleen bij Etiket + pakbon. Verzendbevestiging (Rick 07-12): uitsluitend orders met een MRW-trackingnummer
+    function sent(o){ return o.fulfillment === 'FULFILLED' }
+    function loadSent(){ pagedList(rl, null, kind === 'dup' ? 'Geen recente orders met een verzendetiket.' : kind === 'confirm' ? 'Geen recente orders met een MRW-trackingnummer.' : 'Geen recente verzonden orders.', kind ? fits : sent) }
     loadSent();
     var ul = document.getElementById('ul'), uh = document.getElementById('uh'), up = 0;
     function unsentStatus(o){
