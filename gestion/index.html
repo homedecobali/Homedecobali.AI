@@ -129,6 +129,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
 .err{color:#8a2a1a;margin-top:12px;min-height:22px}
 .pgrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
 .pgrow .pills{align-items:center}
+.srt{font-size:14px;color:var(--hdb-text)}.srt select{margin-left:6px;padding:7px 10px;min-height:38px;border:1px solid var(--hdb-border);background:#fff;color:var(--hdb-espresso);font-size:14px}
 .pglbl{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--hdb-brand);margin-right:4px}
 .pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .pager:empty{display:none}
@@ -1256,6 +1257,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       });
     });
   }
+  var unsentSort = 'old'; // sorteerkeuze Nog niet verzonden orders (Rick 07-12); blijft staan tot de pagina opnieuw wordt geladen
   var shipChanged = null; // ververst de lijsten na een nieuw etiket of een verstuurde verzendbevestiging
   function setMode(mode){ shipMode = mode; document.getElementById('fmode').textContent = mode === 'test' ? 'Verzendetiketten: TESTMODUS (niets naar MRW)' : mode === 'pre' ? 'Verzendetiketten: MRW-testomgeving' : '' }
   var shipMode = null;
@@ -1311,7 +1313,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     var leads = { label:'Zoek de order of kies hem uit de lijst. Daarna vul je het aantal colli en per collo gewicht en afmeting in en print je het etiket.', dup:'Print een bestaand etiket opnieuw. Er gaat niets opnieuw naar MRW.', confirm:'Stuur de verzendbevestiging opnieuw als de klant hem niet ontving. De eerste gaat vanzelf om 18:05 op de werkdag na het maken van het verzendetiket.' };
     main.innerHTML = headHTML('Orders verzenden', title, leads[sub])
       + '<div class="cols ship"><div class="wide"><div class="panel" id="srch"><h2>Order zoeken</h2><form class="f" id="sf"><label>Ordernummer of klantnaam<input id="so" type="text" placeholder="1882, #HDB26-1882 of bijv. Olivera" autocomplete="off"></label><button class="btn" type="submit">Zoeken</button></form></div><div id="res"></div></div>'
-      + '<div class="side">' + (kind ? '' : '<div class="panel" style="margin-bottom:24px"><h2 id="uh">Nog niet verzonden orders</h2><div id="ul" class="msgl">Orders ophalen…</div></div>')
+      + '<div class="side">' + (kind ? '' : '<div class="panel" style="margin-bottom:24px"><div class="pgrow" style="margin-bottom:14px"><h2 id="uh" style="margin:0">Nog niet verzonden orders</h2><label class="srt">Sorteren <select id="us"><option value="old">Van oud naar nieuw</option><option value="new">Van nieuw naar oud</option></select></label></div><div id="ul" class="msgl">Orders ophalen…</div></div>')
       + '<div class="panel"><h2>' + (kind === 'dup' ? 'Recente verzendorders' : 'Al verzonden orders') + '</h2><div id="rl" class="msgl">Orders ophalen…</div></div></div></div>';
     res = document.getElementById('res');
     var so = document.getElementById('so');
@@ -1347,7 +1349,8 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     function sent(o){ return o.fulfillment === 'FULFILLED' }
     function loadSent(){ pagedList(rl, null, kind === 'dup' ? 'Geen recente orders met een verzendetiket.' : kind === 'confirm' ? 'Geen recente verzonden orders met een MRW-trackingnummer.' : 'Geen recente verzonden orders.', kind ? fits : sent) }
     loadSent();
-    var ul = document.getElementById('ul'), uh = document.getElementById('uh'), up = 0;
+    var ul = document.getElementById('ul'), uh = document.getElementById('uh'), us = document.getElementById('us'), up = 0, redraw = null;
+    if (us) { us.value = unsentSort; us.onchange = function(){ unsentSort = us.value; up = 0; if (redraw) redraw() } }
     function unsentStatus(o){
       if (o.fulfillment === 'PARTIALLY_FULFILLED') return ['Deels verzonden', 'alert'];
       if (o.mrw && o.mrw.mode === 'live') return ['LET OP: er is al een etiket, ' + (o.mrw.numero_envio || ''), 'alert'];
@@ -1357,18 +1360,21 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       fetchUnsent().then(function(list){
         var PER = 25;
         uh.textContent = 'Nog niet verzonden orders (' + list.length + ')';
+        redraw = null;
         if (!list.length) { ul.className = 'msgl'; ul.textContent = 'Alle betaalde webshoporders zijn verzonden of hebben een etiket.'; return; }
-        (function draw(){
-          var pages = Math.ceil(list.length / PER); up = Math.max(0, Math.min(up, pages - 1));
-          var from = up * PER, slice = list.slice(from, from + PER);
-          showList(ul, slice, { btn:'Etiket', kind:'', status:unsentStatus });
+        redraw = draw; draw();
+        function draw(){
+          var rows = list.slice().sort(function(a, b){ return (new Date(a.date) - new Date(b.date)) * (unsentSort === 'new' ? -1 : 1) });
+          var pages = Math.ceil(rows.length / PER); up = Math.max(0, Math.min(up, pages - 1));
+          var from = up * PER, slice = rows.slice(from, from + PER);
+          showList(ul, slice, { btn:'Etiket', kind:'', status:unsentStatus, sum:true });
           if (pages < 2) return;
           var nav = document.createElement('div'); nav.className = 'pgr';
-          nav.innerHTML = '<button type="button" data-n="-1"' + (up === 0 ? ' disabled' : '') + '>‹ Vorige</button><span>' + (from + 1) + '–' + (from + slice.length) + ' van ' + list.length + ' · oudste eerst</span>'
+          nav.innerHTML = '<button type="button" data-n="-1"' + (up === 0 ? ' disabled' : '') + '>‹ Vorige</button><span>' + (from + 1) + '–' + (from + slice.length) + ' van ' + list.length + (unsentSort === 'new' ? ' · nieuwste eerst' : ' · oudste eerst') + '</span>'
             + '<button type="button" data-n="1"' + (up >= pages - 1 ? ' disabled' : '') + '>Volgende ›</button>';
           ul.appendChild(nav);
           nav.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ up += +b.getAttribute('data-n'); draw(); uh.scrollIntoView({ block:'center' }) } });
-        })();
+        }
       }).catch(function(e){ if (String(e && e.message) === 'session') return; uh.textContent = 'Nog niet verzonden orders'; ul.className = 'msgl'; ul.textContent = /fetch|network/i.test(String(e && e.message)) ? 'Geen verbinding. Probeer het opnieuw.' : (e.message || 'De orders konden niet worden opgehaald.'); });
     }
     if (ul) loadUnsent();
@@ -1418,12 +1424,13 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     function showList(el, list, opt){
       opt = opt || { btn:BTN, kind:kind, status:function(o){ var s = status(o); return [s[0], s[1] ? 'done' : ''] } };
       el.className = 'tblw';
-      el.innerHTML = '<table class="list" style="min-width:0"><thead><tr><th>Order</th><th class="nthc"><span class="vh">Hoeveelste bestelling</span></th><th>Klant</th><th>Status</th><th><span class="vh">Etiket</span></th><th><span class="vh">Pakbon</span></th></tr></thead><tbody>' + list.map(function(o, i){
+      el.innerHTML = '<table class="list" style="min-width:0"><thead><tr><th>Order</th><th class="nthc"><span class="vh">Hoeveelste bestelling</span></th><th>Klant</th>' + (opt.sum ? '<th>Bestelling</th>' : '') + '<th>Status</th><th><span class="vh">Etiket</span></th><th><span class="vh">Pakbon</span></th></tr></thead><tbody>' + list.map(function(o, i){
         var s = opt.status(o);
         var pay = o.financial && o.financial !== 'PAID' ? ' · ' + ({ PENDING:'nog niet betaald', EXPIRED:'betaling verlopen', REFUNDED:'terugbetaald', PARTIALLY_REFUNDED:'deels terugbetaald', AUTHORIZED:'geautoriseerd' }[o.financial] || String(o.financial).toLowerCase()) : '';
         return '<tr><td><b style="color:#3B2F24">' + escH(o.name) + '</b><br><small>' + escH(when(o.date)) + escH(pay) + '</small></td>'
           + '<td class="nthc">' + nthDot(o.nth) + '</td>'
           + '<td>' + escH(o.customer || '') + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small></td>'
+          + (opt.sum ? '<td style="white-space:nowrap"><b style="color:#3B2F24">' + escH(eur(o.total)) + '</b>' + (o.items == null ? '' : '<br><small>' + escH(o.items) + (o.items === 1 ? ' artikel' : ' artikelen') + '</small>') + '</td>' : '')
           + '<td><span class="tag ' + s[1] + '">' + escH(s[0]) + '</span></td>'
           + '<td class="r"><button type="button" data-k="' + i + '">' + opt.btn + '</button></td>'
           + '<td class="r"><button type="button" class="sec" data-p="' + i + '">Pakbon</button></td></tr>';
