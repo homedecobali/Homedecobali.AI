@@ -246,7 +246,7 @@ table.back tr.det>td{background:var(--hdb-soft)}
 @media (max-width:700px){.nodes::before{top:29px;height:6px}.node .dot{width:44px;height:44px;font-size:17px;border-width:3px}.node b{font-size:12px}.node small{font-size:10px;text-align:center}}
 /* uitlijning (07-12, Rick): in ES, NL en EN staat alles op dezelfde plek. stab() reserveert per tekst de breedte van de langste vertaling */
 html{overflow-y:scroll}
-.st{display:inline-grid;text-align:left}.st>span{grid-area:1/1;white-space:nowrap}.st>.g{visibility:hidden;user-select:none}
+.tlw{display:inline-grid;text-align:left}.tlw>span{grid-area:1/1;white-space:nowrap}.tlw>.g{visibility:hidden;user-select:none}
 .top .in{flex-wrap:nowrap;gap:14px}.brand{flex:none}.brand .wm small{letter-spacing:.7px}
 nav.main{flex-wrap:nowrap;justify-content:flex-start;margin-left:6px}.top .in .mi{padding-left:13px;padding-right:13px}
 #hlang{flex:none}.user{flex:none;margin-left:0;gap:8px}.user .pbtn .nm>span,.user .pbtn .nm>small{white-space:nowrap}.user #uname{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis}
@@ -254,7 +254,7 @@ nav.main{flex-wrap:nowrap;justify-content:flex-start;margin-left:6px}.top .in .m
 table.list td:first-child b,table.back td b{white-space:nowrap}table.list td.r button{min-width:94px}table.list td.r button.sec{min-width:108px}
 @media (max-width:1439px){.brand .wm small{display:none}.top .in .mi{padding-left:9px;padding-right:9px;font-size:15px}nav.main{margin-left:0}}
 @media (max-width:1259px){.top .in{flex-wrap:wrap;padding-top:10px}.brand{margin-right:auto}nav.main{order:9;flex:1 0 100%;flex-wrap:wrap}}
-@media (max-width:700px){.pmenu{right:auto;left:0}.st>.g{display:none}}
+@media (max-width:700px){.pmenu{right:auto;left:0}.tlw>.g{display:none}}
 .grid3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
 </style>
 </head>
@@ -857,7 +857,7 @@ table.list td:first-child b,table.back td b{white-space:nowrap}table.list td.r b
   // tekst met de ruimte van de langste vertaling, zodat menu's niet verspringen bij een andere taal
   function stab(k){
     var a = Array.prototype.slice.call(arguments, 1), d = DICT[k] || { es:k, en:k };
-    return '<span class="st"><span>' + escH(T.apply(null, [k].concat(a))) + '</span>' + [k, d.es, d.en].map(function(x){ return '<span class="g" aria-hidden="true">' + escH(fill(x, a)) + '</span>' }).join('') + '</span>';
+    return '<span class="tlw"><span>' + escH(T.apply(null, [k].concat(a))) + '</span>' + [k, d.es, d.en].map(function(x){ return '<span class="g" aria-hidden="true">' + escH(fill(x, a)) + '</span>' }).join('') + '</span>';
   }
   function LOC(){ return { es:'es-ES', nl:'nl-NL', en:'en-GB' }[lang] }
   function langHTML(){ return '<div class="lang" role="group" aria-label="' + T('Taal') + '">' + LANGS.map(function(l){ return '<button type="button" data-lang="' + l + '" lang="' + l + '" title="' + LNAME[l] + '" aria-label="' + LNAME[l] + '" aria-pressed="' + (l === lang) + '">' + l.toUpperCase() + '</button>' }).join('') + '</div>' }
