@@ -188,6 +188,11 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
 .job .frm input{font-size:16px;padding:8px 10px;border:1px solid var(--hdb-border);width:100px;min-height:44px;background:#fff}
 .job .frm input.ord{width:200px}
 .job .frm .dims{display:flex;gap:6px;align-items:center}.job .frm .dims input{width:70px}
+.job .frm .bl{flex-basis:100%;display:flex;flex-direction:column;gap:12px}.job .frm .bu{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.job .frm .bu b{flex-basis:100%;margin-bottom:-8px;font-size:15px}.job .frm .bu .kg{width:90px}.job .frm .bt{font-size:14px;flex-basis:100%}
+.job .ex{margin-top:14px;padding:12px 14px;background:#fff;border:1px solid var(--hdb-border);font-size:14px}.job .ex .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--hdb-border)}.job .ex .row span{flex:1;min-width:180px}
+.job .ex .add{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.job .ex .exi{font-size:16px;padding:8px 10px;border:1px solid var(--hdb-border);width:150px;min-height:44px}.job .ex button{background:#fff;color:var(--hdb-brand);border:1px solid var(--hdb-brand);padding:6px 12px;font-size:14px;cursor:pointer}
+.job .ex .ok{display:flex;gap:8px;align-items:flex-start}.job .ex .exm:empty{display:none}
 .job .ships{font-size:14px;margin-top:12px}
 .job .ships div{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--hdb-border)}
 .job .ships button{background:#fff;color:var(--hdb-brand);border:1px solid var(--hdb-brand);padding:6px 12px;font-size:14px;cursor:pointer}
@@ -588,8 +593,9 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
   function shipLabelHTML(t, i, n){
     var d = t.destinatario || {}, r = t.remitente || {};
     var kg = String(t.kg).replace('.', ',');
-    var kgPer = String(Math.round((Number(t.kg) || 0) / n * 10) / 10).replace('.', ',');
-    var dims = t.dims ? t.dims.l + 'x' + t.dims.b + 'x' + t.dims.h : '';
+    var bu = Array.isArray(t.dims) ? (t.dims[i - 1] || {}) : null; // 07-12: gewicht + afmeting per collo
+    var kgPer = String(bu ? bu.kg : Math.round((Number(t.kg) || 0) / n * 10) / 10).replace('.', ',');
+    var dims = bu ? (bu.l ? bu.l + 'x' + bu.b + 'x' + bu.h : '') : t.dims ? t.dims.l + 'x' + t.dims.b + 'x' + t.dims.h : '';
     var seq = String(i).padStart(3, '0');
     var ab = String(t.abonado || '').split('/').map(function(x){ return x.trim() });
     return '<div class="sl">'
@@ -792,7 +798,9 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       var o = j.order, a = o.address || {}, d = j.defaults || { colli:1, kg:o.weight_kg };
       var ships = (j.shipments || []).map(function(x){
         return '<div><b>' + escH(x.numero_envio) + '</b><span>' + escH(MODE_TXT[x.mode] || x.mode) + ' · ' + x.colli + ' colli · ' + x.kg + ' kg · '
-          + escH(new Date(x.created_at).toLocaleString('nl-NL')) + (x.created_by ? ' · ' + escH(x.created_by) : '') + '</span>'
+          + escH(new Date(x.created_at).toLocaleString('nl-NL')) + (x.created_by ? ' · ' + escH(x.created_by) : '')
+          + (x.combined ? '<br>Samen in één zending: ' + escH(x.combined.join(', ')) : '')
+          + (Array.isArray(x.dims) ? '<br>' + x.dims.map(function(b, i){ return 'Collo ' + (i + 1) + ': ' + escH(b.kg) + ' kg' + (b.l ? ', ' + escH(b.l + '×' + b.b + '×' + b.h) + ' cm' : '') }).join(' · ') : '') + '</span>'
           + (x.duplicates ? ' · ' + x.duplicates + '× duplicaat' : '')
           + (x.fulfill_status === 'pending' && x.fulfill_at ? ' · verzonden + verzendmail: ' + escH(new Date(x.fulfill_at).toLocaleString('nl-NL', { weekday:'short', day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' })) : '')
           + (x.fulfill_status === 'done' ? ' · verzonden in Shopify' : '') + (x.fulfill_status === 'error' || x.fulfill_status === 'skipped' ? ' · LET OP: niet als verzonden gemarkeerd' : '') + '<button type="button" data-id="' + escH(x.id) + '">Duplicaat Verzendetiket</button></div>';
@@ -822,10 +830,9 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
         + (o.tracking && o.tracking.length ? '<div class="note">Al volgnummer in Shopify: ' + escH(o.tracking.join(', ')) + '</div>' : '')
         + kindNote
         + (ships ? '<div class="ships"><div class="sl-h" style="border:0">Eerder aangemaakt</div>' + ships + '</div>' : '')
-        + (blocked ? '' : '<div class="frm">'
+        + (blocked ? '' : '<div class="ex"></div><div class="frm">'
           + '<label>Colli<input class="colli" type="number" min="1" max="20" value="' + (d.colli || 1) + '"></label>'
-          + '<label>Gewicht (kg)<input class="kg" type="number" min="0.1" max="600" step="0.1" value="' + (d.kg || 1) + '"></label>'
-          + '<label>Afmeting per collo (cm, optioneel)<span class="dims"><input class="dl" type="number" min="1" max="300" placeholder="L">×<input class="db" type="number" min="1" max="300" placeholder="B">×<input class="dh" type="number" min="1" max="300" placeholder="H"></span></label>'
+          + '<div class="bl"></div><div class="bt"></div>'
           + '</div>'
           + '<div class="acts"><button type="button" class="go">Etiket maken en printen</button><button type="button" class="sec pdf" style="display:none">Openen als PDF</button><span class="prog"></span></div>')
         + '<div class="res"></div>';
@@ -834,11 +841,108 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       m.querySelectorAll('.ships button').forEach(function(b){ b.onclick = function(){ reprint(b.getAttribute('data-id'), b) } });
       var go = m.querySelector('.go'), pdfBtn = m.querySelector('.pdf');
       if (pdfBtn && st.pdfUrl){ pdfBtn.style.display = ''; pdfBtn.onclick = function(){ window.open(st.pdfUrl, '_blank') } }
-      if (go) go.onclick = function(){ create(go) };
+      if (go){ go.onclick = function(){ create(go) }; st.extra = []; st.addrOk = false; extraForm(bultoForm(d.kg || 1)) }
       var to11 = m.querySelector('.to11'); if (to11) to11.onclick = function(){ kind = ''; TITLE = 'Verzendetiket MRW'; blocked = false; show(j) };
       var cf = m.querySelector('.cf'); if (cf) cf.onclick = function(){ confirmNow(cf) };
       if (kind !== 'dup') m.querySelectorAll('.ships button').forEach(function(b){ if (kind === 'confirm') b.style.display = 'none' });
       
+    }
+    // 07-12 (Rick): per collo een regel met gewicht + afmeting. Bij 1 collo staat het Shopify-gewicht voorgevuld;
+    // bij meer colli begint het gewicht leeg (het totaal klopt dan niet per collo). Ingevulde waarden blijven staan.
+    function bultoForm(kgDef){
+      var c = m.querySelector('.colli'), bl = m.querySelector('.bl'), bt = m.querySelector('.bt'), vals = [];
+      function read(){ readBultos().forEach(function(v, i){ vals[i] = v }) }
+      function total(){
+        var r = readBultos(), t = r.reduce(function(s, x){ return s + (Math.round((+x.kg || 0) * 10) / 10) }, 0);
+        bt.textContent = r.length > 1 ? 'Totaal: ' + String(Math.round(t * 10) / 10).replace('.', ',') + ' kg. Zonder afmetingen krijgt MRW alleen het totaalgewicht.' : '';
+      }
+      function draw(){
+        var n = Math.floor(+c.value); if (!(n >= 1 && n <= 20)) return;
+        read();
+        if (n > 1 && vals[0] && !vals[0].own) vals[0].kg = '';
+        if (n === 1 && (!vals[0] || !vals[0].kg)) vals[0] = Object.assign({ l:'', b:'', h:'' }, vals[0], { kg:kgDef, own:false });
+        var html = '';
+        for (var i = 0; i < n; i++){
+          var v = vals[i] || { kg:'', l:'', b:'', h:'' }, nm = n > 1 ? ' collo ' + (i + 1) : '';
+          var f = function(k, ph, lab){ return '<input class="' + k + '" type="number" min="1" max="300" placeholder="' + ph + '" aria-label="' + lab + nm + '" value="' + escH(v[ph.toLowerCase()]) + '">' };
+          html += '<div class="bu">' + (n > 1 ? '<b>Collo ' + (i + 1) + '</b>' : '')
+            + '<label>Gewicht (kg)<input class="kg" type="number" min="0.1" max="600" step="0.1" aria-label="Gewicht' + nm + '"' + (v.own ? ' data-own="1"' : '') + ' value="' + escH(v.kg) + '"></label>'
+            + '<label>Afmeting (cm, optioneel)<span class="dims">' + f('dl', 'L', 'Lengte') + '×' + f('db', 'B', 'Breedte') + '×' + f('dh', 'H', 'Hoogte') + '</span></label></div>';
+        }
+        bl.innerHTML = html; total();
+      }
+      c.oninput = function(){ c.setAttribute('data-own', '1'); draw() };
+      bl.oninput = function(e){ if (e.target.classList.contains('kg')) e.target.setAttribute('data-own', '1'); total() };
+      draw();
+      return function(kg, n){ // orders in de zending gewijzigd
+        kgDef = Math.round(kg * 10) / 10; read();
+        if (vals[0] && !vals[0].own){ vals[0].kg = ''; var k0 = bl.querySelector('.kg'); if (k0) k0.value = '' }
+        if (!c.getAttribute('data-own')) c.value = n;
+        draw();
+      };
+    }
+    // 07-12 (Rick): meerdere orders onder één MRW-nummer. Alles gaat naar het adres van deze order.
+    function extraForm(changed){
+      var box = m.querySelector('.ex'), main = st.order;
+      function norm(a){ return [a.address1, a.zip, a.country].join('|').normalize('NFD').toLowerCase().replace(/[^a-z0-9|]/g, '') }
+      function other(){ return st.extra.some(function(o){ return norm(o.address) !== norm(main.address) }) }
+      function upd(){ st.addrOk = false; draw(''); changed(st.extra.reduce(function(s, o){ return s + (+o.weight_kg || 0) }, +main.weight_kg || 0), st.extra.length + 1) }
+      function draw(err, val){
+        box.innerHTML = '<b>Meer orders in deze verzending?</b><br>Alle orders krijgen hetzelfde MRW-nummer.'
+          + st.extra.map(function(o, i){
+              var a = o.address;
+              return '<div class="row"><span><b>' + escH(o.name) + '</b> · ' + escH(a.name) + '<br>' + escH(a.address1) + ', ' + escH(a.zip) + ' ' + escH(a.city) + ' · ' + escH(o.weight_kg) + ' kg'
+                + (norm(a) !== norm(main.address) ? '<br><b>LET OP: ander adres</b>' : '') + (o.fulfillment !== 'UNFULFILLED' ? '<br>Status in Shopify: ' + escH(({ PARTIALLY_FULFILLED:'deels verzonden', ON_HOLD:'in de wacht (pre-order?)' })[o.fulfillment] || String(o.fulfillment || '').toLowerCase()) : '')
+                + '</span><button type="button" class="rm" data-i="' + i + '">Verwijderen</button></div>';
+            }).join('')
+          + (other() ? '<div class="warn"><label class="ok"><input type="checkbox" class="aok"' + (st.addrOk ? ' checked' : '') + '><span>Klopt: alles gaat naar ' + escH(main.address.name + ', ' + main.address.address1 + ', ' + main.address.zip + ' ' + main.address.city) + '</span></label></div>' : '')
+          + (st.extra.length < 9 ? '<div class="add"><input class="exi" type="text" placeholder="Ordernummer" aria-label="Ordernummer dat meegaat" autocomplete="off"><button type="button" class="exa">Order toevoegen</button></div>' : '')
+          + '<div class="warn exm">' + escH(err || '') + '</div>';
+        var i = box.querySelector('.exi'), ab = box.querySelector('.exa'), ck = box.querySelector('.aok');
+        if (i){ i.value = val || ''; i.onkeydown = function(e){ if (e.key === 'Enter'){ e.preventDefault(); add(i.value, ab) } }; ab.onclick = function(){ add(i.value, ab) } }
+        if (ck) ck.onchange = function(){ st.addrOk = ck.checked };
+        box.querySelectorAll('.rm').forEach(function(b){ b.onclick = function(){ if (st.busy || st.adding) return; st.extra.splice(+b.getAttribute('data-i'), 1); upd() } });
+      }
+      function add(val, btn){
+        val = String(val || '').trim(); if (!val || st.busy || st.adding) return;
+        st.adding = true; btn.disabled = true; btn.textContent = 'Ophalen…';
+        mrwPost({ action:'lookup', order: val }).then(function(j){
+          st.adding = false; if (!box.isConnected) return;
+          var o = j.order, live = (j.shipments || []).filter(function(x){ return x.mode === 'live' })[0];
+          var err = !j.ok ? (j.reply || 'Order niet gevonden.')
+            : o.name === main.name || st.extra.some(function(x){ return x.name === o.name }) ? o.name + ' zit al in deze verzending.'
+            : o.cancelled ? o.name + ' is geannuleerd.' : !o.address ? o.name + ' heeft geen verzendadres.'
+            : o.fulfillment === 'FULFILLED' ? o.name + ' is al verzonden.'
+            : st.mode === 'live' && live ? 'Voor ' + o.name + ' bestaat al een MRW-zending (' + live.numero_envio + ').' : '';
+          if (err) return draw(err, val);
+          st.extra.push(o); upd();
+        }).catch(function(e){ st.adding = false; if (e && e.message === 'session') return; if (box.isConnected) draw('Geen verbinding. Probeer het opnieuw.', val) });
+      }
+      st.extraError = function(){
+        var i = box.querySelector('.exi');
+        if (st.adding) return 'Wacht tot de order is opgehaald.';
+        if (i && i.value.trim()) return 'Klik eerst op Order toevoegen, of maak dat veld leeg.';
+        return other() && !st.addrOk ? 'Een van de orders heeft een ander adres. Vink aan dat alles naar het adres van ' + main.name + ' gaat.' : '';
+      };
+      draw('');
+    }
+    function readBultos(){
+      return Array.prototype.map.call(m.querySelectorAll('.bu'), function(r){
+        var q = function(s){ return r.querySelector(s).value };
+        return { kg:q('.kg'), l:q('.dl'), b:q('.db'), h:q('.dh'), own:!!r.querySelector('.kg').getAttribute('data-own') };
+      });
+    }
+    function bultoError(colli, r){
+      if (!(colli >= 1 && colli <= 20) || colli !== r.length) return 'Aantal colli moet een heel getal tussen 1 en 20 zijn.';
+      var met = 0;
+      for (var i = 0; i < r.length; i++){
+        var x = r[i], at = r.length > 1 ? ' bij collo ' + (i + 1) : '';
+        if (!(+x.kg > 0)) return 'Vul' + at + ' een gewicht in (kg), groter dan 0.';
+        var ok = [x.l, x.b, x.h].filter(function(v){ return Math.round(+v) >= 1 && +v <= 300 }).length;
+        if (ok === 3) met++;
+        else if (x.l || x.b || x.h) return 'Vul' + at + ' lengte, breedte en hoogte in (1 tot 300 cm).';
+      }
+      return met && met < r.length ? 'Vul de afmetingen bij alle colli in, of bij geen enkele.' : '';
     }
     function confirmNow(btn){
       if (st.busy) return; st.busy = true; btn.disabled = true;
@@ -878,10 +982,17 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     }
     function create(btn){
       if (st.busy) return;
-      var colli = +m.querySelector('.colli').value, kg = m.querySelector('.kg').value;
-      var dims = { l: m.querySelector('.dl').value, b: m.querySelector('.db').value, h: m.querySelector('.dh').value };
+      var colli = +m.querySelector('.colli').value, bu = readBultos(), err = st.extraError() || bultoError(colli, bu);
+      if (err){ m.querySelector('.res').innerHTML = '<div class="warn">' + escH(err) + '</div>'; return }
+      m.querySelector('.res').innerHTML = '';
+      var req = { action:'create', order: st.order.name, colli: colli, kg: bu[0].kg, dims: { l: bu[0].l, b: bu[0].b, h: bu[0].h } };
+      if (colli > 1){
+        req.bultos = bu.map(function(x){ return { kg:x.kg, l:x.l, b:x.b, h:x.h } });
+        req.kg = Math.round(bu.reduce(function(s, x){ return s + +x.kg }, 0) * 10) / 10; req.dims = null;
+      }
+      if (st.extra.length){ req.extra = st.extra.map(function(o){ return o.name }); req.addr_ok = st.addrOk }
       st.busy = true; btn.disabled = true; m.querySelector('.prog').textContent = st.mode === 'test' ? 'Proefetiket maken…' : 'Zending aanmelden bij MRW…';
-      mrwPost({ action:'create', order: st.order.name, colli: colli, kg: kg, dims: dims }).then(function(j){
+      mrwPost(req).then(function(j){
         st.busy = false;
         var msg = done(j, btn);
         if (msg) mrwPost({ action:'lookup', order: st.order.name }).then(function(k){ if (k.ok){ st.mode = k.mode; show(k, '<div class="note">' + escH(msg) + '</div>') } }).catch(function(){});
@@ -1158,7 +1269,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
           + '<table class="list"><thead><tr><th>Order</th><th>Klant</th><th>MRW-trackingnummer</th><th>Etiket geprint</th><th>Verzendbevestiging</th><th><span class="vh">Openen</span></th></tr></thead><tbody>' + list.map(function(o, i){
             return '<tr><td><b style="color:#3B2F24">' + escH(o.name) + '</b></td>'
               + '<td>' + escH(o.customer || '') + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small></td>'
-              + '<td>' + escH(o.numero_envio) + '<br><small>' + escH(o.colli) + ' colli</small></td>'
+              + '<td>' + escH(o.numero_envio) + '<br><small>' + escH(o.colli) + ' colli' + (o.combined ? '<br>samen met ' + escH(o.combined.filter(function(n){ return n !== o.name }).join(', ')) : '') + '</small></td>'
               + '<td>' + escH(day(o.created_at)) + (o.created_by ? '<br><small>' + escH(o.created_by) + '</small>' : '') + '</td>'
               + '<td><span class="tag' + (o.alert ? ' alert' : '') + '">' + escH(o.status) + '</span></td>'
               + '<td class="r"><button type="button" data-k="' + i + '">Openen</button></td></tr>';
@@ -1173,7 +1284,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
   // ---- verzendingen
   function viewShip(sub, title){
     var kind = sub === 'dup' ? 'dup' : sub === 'confirm' ? 'confirm' : '';
-    var leads = { label:'Zoek de order of kies hem uit de lijst. Daarna vul je colli en gewicht in en print je het etiket.', dup:'Print een bestaand etiket opnieuw. Er gaat niets opnieuw naar MRW.', confirm:'Stuur de verzendmail nu (in plaats van om 18:00 op de volgende werkdag), of opnieuw als de klant hem niet ontving.' };
+    var leads = { label:'Zoek de order of kies hem uit de lijst. Daarna vul je het aantal colli en per collo gewicht en afmeting in en print je het etiket.', dup:'Print een bestaand etiket opnieuw. Er gaat niets opnieuw naar MRW.', confirm:'Stuur de verzendmail nu (in plaats van om 18:00 op de volgende werkdag), of opnieuw als de klant hem niet ontving.' };
     main.innerHTML = headHTML('Orders verzenden', title, leads[sub])
       + '<div class="cols ship"><div class="wide"><div class="panel" id="srch"><h2>Order zoeken</h2><form class="f" id="sf"><label>Ordernummer of klantnaam<input id="so" type="text" placeholder="1882, #HDB26-1882 of bijv. Olivera" autocomplete="off"></label><button class="btn" type="submit">Zoeken</button></form></div><div id="res"></div></div>'
       + '<div class="side"><div class="panel"><h2>Recente verzendorders</h2><div id="rl" class="msgl">Orders ophalen…</div></div></div></div>';
