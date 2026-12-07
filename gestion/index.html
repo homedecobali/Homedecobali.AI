@@ -950,6 +950,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       mrwPost({ action:'lookup', confirm:true, order: st.order.name }).then(function(j){
         st.busy = false; if (prog) prog.textContent = '';
         var txt = j.reply || (j.ok ? 'Verzendbevestiging verstuurd.' : 'Er ging iets mis.');
+        if (j.ok && shipChanged) shipChanged();
         mrwPost({ action:'lookup', order: st.order.name }).then(function(k){
           if (k.ok){ st.mode = k.mode; show(k, '<div class="' + (j.ok ? 'note' : 'warn') + '">' + escH(txt) + '</div>') }
           else m.querySelector('.res').innerHTML = '<div class="' + (j.ok ? 'note' : 'warn') + '">' + escH(txt) + '</div>';
@@ -995,6 +996,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       mrwPost(req).then(function(j){
         st.busy = false;
         var msg = done(j, btn);
+        if (msg && j.mode !== 'test' && shipChanged) shipChanged();
         if (msg) mrwPost({ action:'lookup', order: st.order.name }).then(function(k){ if (k.ok){ st.mode = k.mode; show(k, '<div class="note">' + escH(msg) + '</div>') } }).catch(function(){});
       }).catch(function(e){ st.busy = false; btn.disabled = false; if (e && e.message === 'session') return; m.querySelector('.res').innerHTML = '<div class="warn">Geen verbinding. Controleer in de lijst hieronder of de zending toch is aangemaakt voordat je het opnieuw probeert.</div>' });
     }
@@ -1226,13 +1228,33 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
         : '<div class="panel">Er staan nog geen onderdelen voor je aan. Vraag Rick om je rechten.</div>');
     var lv = { ship:'MRW · DYMO LabelWriter 5XL', price:'DYMO LabelWriter 450 Turbo · 89 × 36 mm', inv:'A4 · webshop en winkel (BellaFlow)' };
     ms.forEach(function(m){ var el = document.getElementById('live-' + m.id); if (el) el.textContent = lv[m.id] });
-    if (can('shipping')) mrwPost({ action:'recent' }).then(function(j){
-      var el = document.getElementById('live-ship'); if (!el || !j || j.ok !== true) return;
-      if (j.mode) setMode(j.mode);
-      var open = (j.orders || []).filter(function(o){ return !o.mrw && o.fulfillment !== 'FULFILLED' && (!o.financial || o.financial === 'PAID') }).length;
-      el.textContent = open + (open === 1 ? ' recente order heeft' : ' recente orders hebben') + ' nog geen verzendetiket';
+    if (can('shipping')) fetchUnsent().then(function(l){
+      var el = document.getElementById('live-ship'); if (el) el.textContent = l.length + (l.length === 1 ? ' nog niet verzonden order' : ' nog niet verzonden orders');
     }).catch(function(){});
   }
+  // ---- Nog niet verzonden orders (Rick 07-12): alle betaalde webshoporders die in Shopify nog (deels) open staan, oudste eerst.
+  // dewi-mrw action 'recent' + todo:true, alle pagina's. Ligt er al een live etiket te wachten, dan staat de order in MRW orders onderhanden.
+  function fetchUnsent(){
+    var all = [], seen = {};
+    function page(after, left){
+      var b = { action:'recent', todo:true }; if (after) b.after = after;
+      return mrwPost(b).then(function(j){
+        if (!j || j.ok !== true) throw new Error((j && j.reply) || 'De orders konden niet worden opgehaald.');
+        if (j.mode) setMode(j.mode);
+        (j.orders || []).forEach(function(o){ if (!seen[o.name]) { seen[o.name] = 1; all.push(o) } });
+        if (!j.next) return;
+        if (left < 2) throw new Error('Er zijn te veel open orders om in één keer op te halen. Laat Rick dit nakijken.');
+        return page(j.next, left - 1);
+      });
+    }
+    return page(null, 20).then(function(){
+      return all.filter(function(o){
+        return o.fulfillment !== 'FULFILLED' && (!o.financial || o.financial === 'PAID' || o.financial === 'PARTIALLY_REFUNDED')
+          && !(o.mrw && o.mrw.mode === 'live' && o.mrw.fulfill_status !== 'done');
+      });
+    });
+  }
+  var shipChanged = null; // ververst de lijsten na een nieuw etiket of een verstuurde verzendbevestiging
   function setMode(mode){ shipMode = mode; document.getElementById('fmode').textContent = mode === 'test' ? 'Verzendetiketten: TESTMODUS (niets naar MRW)' : mode === 'pre' ? 'Verzendetiketten: MRW-testomgeving' : '' }
   var shipMode = null;
 
@@ -1287,7 +1309,8 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
     var leads = { label:'Zoek de order of kies hem uit de lijst. Daarna vul je het aantal colli en per collo gewicht en afmeting in en print je het etiket.', dup:'Print een bestaand etiket opnieuw. Er gaat niets opnieuw naar MRW.', confirm:'Stuur de verzendmail nu (in plaats van om 18:00 op de volgende werkdag), of opnieuw als de klant hem niet ontving.' };
     main.innerHTML = headHTML('Orders verzenden', title, leads[sub])
       + '<div class="cols ship"><div class="wide"><div class="panel" id="srch"><h2>Order zoeken</h2><form class="f" id="sf"><label>Ordernummer of klantnaam<input id="so" type="text" placeholder="1882, #HDB26-1882 of bijv. Olivera" autocomplete="off"></label><button class="btn" type="submit">Zoeken</button></form></div><div id="res"></div></div>'
-      + '<div class="side"><div class="panel"><h2>Recente verzendorders</h2><div id="rl" class="msgl">Orders ophalen…</div></div></div></div>';
+      + '<div class="side">' + (kind === 'dup' ? '' : '<div class="panel" style="margin-bottom:24px"><h2 id="uh">Nog niet verzonden orders</h2><div id="ul" class="msgl">Orders ophalen…</div></div>')
+      + '<div class="panel"><h2>' + (kind === 'dup' ? 'Recente verzendorders' : 'Al verzonden orders') + '</h2><div id="rl" class="msgl">Orders ophalen…</div></div></div></div>';
     res = document.getElementById('res');
     var so = document.getElementById('so');
     var rl = document.getElementById('rl');
@@ -1295,7 +1318,7 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       res.innerHTML = '';
       if (/^#?(HDB\d{2}-?)?\d{1,6}$/i.test(v.replace(/\s+/g, ''))) { addMrwCard(v, kind); so.value = ''; return; }
       if (v.length < 2) { toast('Typ minstens 2 letters van de klantnaam.'); return; }
-      // zoeken op klantnaam (02-12): zelfde lijst als Recente verzendorders, gefilterd per menu-item
+      // zoeken op klantnaam (02-12): zelfde bron als de lijst rechts, gefilterd per menu-item
       var box = document.createElement('div'); box.className = 'panel'; box.style.marginTop = '20px';
       box.innerHTML = '<h2>Zoekresultaten voor “' + escH(v) + '”</h2><div class="msgl">Zoeken…</div>';
       res.appendChild(box);
@@ -1318,11 +1341,40 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       return ['Nog geen etiket', false];
     }
     var BTN = kind === 'dup' ? 'Duplicaat' : kind === 'confirm' ? 'Openen' : 'Etiket';
-    pagedList(rl, null, kind === 'dup' ? 'Geen recente orders met een verzendetiket.' : kind === 'confirm' ? 'Geen recente orders met een MRW-trackingnummer.' : 'Geen recente verzendorders.');
+    // lijst Al verzonden orders; bij Verzendbevestiging ook deels verzonden (mail opnieuw sturen)
+    function sent(o){ return fits(o) && (o.fulfillment === 'FULFILLED' || (kind === 'confirm' && o.fulfillment === 'PARTIALLY_FULFILLED' && o.tracking && o.tracking.length)) }
+    function loadSent(){ pagedList(rl, null, kind === 'dup' ? 'Geen recente orders met een verzendetiket.' : 'Geen recente verzonden orders.', kind === 'dup' ? fits : sent) }
+    loadSent();
+    var ul = document.getElementById('ul'), uh = document.getElementById('uh'), up = 0;
+    function unsentStatus(o){
+      if (o.fulfillment === 'PARTIALLY_FULFILLED') return ['Deels verzonden', 'alert'];
+      if (o.mrw && o.mrw.mode === 'live') return ['LET OP: er is al een etiket, ' + (o.mrw.numero_envio || ''), 'alert'];
+      return ['Nog geen etiket', ''];
+    }
+    function loadUnsent(){
+      fetchUnsent().then(function(list){
+        var PER = 25;
+        uh.textContent = 'Nog niet verzonden orders (' + list.length + ')';
+        if (!list.length) { ul.className = 'msgl'; ul.textContent = 'Alle betaalde webshoporders zijn verzonden of hebben een etiket.'; return; }
+        (function draw(){
+          var pages = Math.ceil(list.length / PER); up = Math.max(0, Math.min(up, pages - 1));
+          var from = up * PER, slice = list.slice(from, from + PER);
+          showList(ul, slice, { btn:'Etiket', kind:'', status:unsentStatus });
+          if (pages < 2) return;
+          var nav = document.createElement('div'); nav.className = 'pgr';
+          nav.innerHTML = '<button type="button" data-n="-1"' + (up === 0 ? ' disabled' : '') + '>‹ Vorige</button><span>' + (from + 1) + '–' + (from + slice.length) + ' van ' + list.length + ' · oudste eerst</span>'
+            + '<button type="button" data-n="1"' + (up >= pages - 1 ? ' disabled' : '') + '>Volgende ›</button>';
+          ul.appendChild(nav);
+          nav.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ up += +b.getAttribute('data-n'); draw(); uh.scrollIntoView({ block:'center' }) } });
+        })();
+      }).catch(function(e){ if (String(e && e.message) === 'session') return; uh.textContent = 'Nog niet verzonden orders'; ul.className = 'msgl'; ul.textContent = /fetch|network/i.test(String(e && e.message)) ? 'Geen verbinding. Probeer het opnieuw.' : (e.message || 'De orders konden niet worden opgehaald.'); });
+    }
+    if (ul) loadUnsent();
+    shipChanged = function(){ if (!rl.isConnected) return; if (ul) loadUnsent(); loadSent() };
     // paginering (02-12): 10 per pagina; oudere orders worden bijgeladen via de Shopify-cursor (next) van dewi-mrw
-    function pagedList(el, q, empty){
+    function pagedList(el, q, empty, test){
       var PER = 10, st = { all: [], next: null, done: false, page: 0, busy: false };
-      function rows(){ return st.all.filter(fits) }
+      function rows(){ return st.all.filter(test || fits) }
       function fetchMore(tries){
         var body = { action:'recent' }; if (q) body.q = q; if (st.next) body.after = st.next;
         return mrwPost(body).then(function(j){
@@ -1361,19 +1413,20 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
       }
       fetchMore(4).then(render).catch(function(e){ if (String(e && e.message) !== 'session') { el.className = 'msgl'; el.textContent = /fetch|network/i.test(String(e && e.message)) ? 'Geen verbinding. Probeer het opnieuw.' : (e.message || 'De orders konden niet worden opgehaald.'); } });
     }
-    function showList(el, list){
+    function showList(el, list, opt){
+      opt = opt || { btn:BTN, kind:kind, status:function(o){ var s = status(o); return [s[0], s[1] ? 'done' : ''] } };
       el.className = 'tblw';
       el.innerHTML = '<table class="list" style="min-width:0"><thead><tr><th>Order</th><th class="nthc"><span class="vh">Hoeveelste bestelling</span></th><th>Klant</th><th>Status</th><th><span class="vh">Etiket</span></th><th><span class="vh">Pakbon</span></th></tr></thead><tbody>' + list.map(function(o, i){
-        var s = status(o);
+        var s = opt.status(o);
         var pay = o.financial && o.financial !== 'PAID' ? ' · ' + ({ PENDING:'nog niet betaald', EXPIRED:'betaling verlopen', REFUNDED:'terugbetaald', PARTIALLY_REFUNDED:'deels terugbetaald', AUTHORIZED:'geautoriseerd' }[o.financial] || String(o.financial).toLowerCase()) : '';
         return '<tr><td><b style="color:#3B2F24">' + escH(o.name) + '</b><br><small>' + escH(when(o.date)) + escH(pay) + '</small></td>'
           + '<td class="nthc">' + nthDot(o.nth) + '</td>'
           + '<td>' + escH(o.customer || '') + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small></td>'
-          + '<td><span class="tag' + (s[1] ? ' done' : '') + '">' + escH(s[0]) + '</span></td>'
-          + '<td class="r"><button type="button" data-k="' + i + '">' + BTN + '</button></td>'
+          + '<td><span class="tag ' + s[1] + '">' + escH(s[0]) + '</span></td>'
+          + '<td class="r"><button type="button" data-k="' + i + '">' + opt.btn + '</button></td>'
           + '<td class="r"><button type="button" class="sec" data-p="' + i + '">Pakbon</button></td></tr>';
       }).join('') + '</tbody></table>';
-      el.querySelectorAll('button[data-k]').forEach(function(b){ b.onclick = function(){ res.innerHTML = ''; addMrwCard(list[+b.getAttribute('data-k')].name, kind); window.scrollTo(0, 0); } });
+      el.querySelectorAll('button[data-k]').forEach(function(b){ b.onclick = function(){ res.innerHTML = ''; addMrwCard(list[+b.getAttribute('data-k')].name, opt.kind); window.scrollTo(0, 0); } });
       el.querySelectorAll('button[data-p]').forEach(function(b){ b.onclick = function(){ var o = list[+b.getAttribute('data-p')]; printPackingSlip(o.name, b, o.nth) } });
     }
   }
