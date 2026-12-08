@@ -305,6 +305,14 @@ table.list .tag.same{background:#E6F1E4;color:#2F5D34;border:1px solid #A9C9A4;w
 @media(max-width:700px){.top .in .sup{margin-left:auto}}
 .sup{flex:none;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;color:var(--hdb-cream);border:1px solid transparent;border-radius:10px;cursor:pointer}.sup:hover{background:#5C4633;border-color:var(--hdb-copper)}.sup svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #dlg.supd{width:620px}#dlg.supd h2{padding-right:44px}#dlg.supd p{line-height:1.6;margin:0 0 16px}#dlg.supd a{color:var(--hdb-brand);overflow-wrap:anywhere}#dlg.supd .dact{justify-content:flex-end}#dlg .sx{position:absolute;right:16px;top:16px;width:44px;height:44px;background:transparent;border:0;border-radius:8px;color:var(--hdb-espresso);font-size:28px;line-height:1;cursor:pointer}#dlg .sx:hover{background:var(--hdb-soft)}
+/* 08-12 (Rick): productfoto vergroten vanuit de orderregels */
+.its .zm{display:block;width:64px;height:64px;padding:0;border:0;border-radius:6px;background:none;cursor:zoom-in}.its .zm img{transition:transform .15s}.its .zm:hover img{transform:scale(1.06)}
+#pic{border:0;padding:0;margin:auto;background:none;max-width:none;max-height:none;overflow:visible;cursor:zoom-out;color:#fff;text-align:center}#pic:focus{outline:0}
+#pic::backdrop{background:rgba(59,47,36,.72);transition:opacity .2s;cursor:zoom-out}#pic.out::backdrop{opacity:0}
+#pic img{display:block;margin:0 auto;object-fit:cover;border-radius:12px;background:var(--hdb-soft);box-shadow:0 24px 60px rgba(0,0,0,.45);transform-origin:0 0}
+#pic p{margin:14px auto 0;max-width:88vw;font-size:15px;line-height:1.4;transition:opacity .15s}#pic.out p{opacity:0}
+#pic .sx{position:fixed;right:16px;top:16px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(59,47,36,.8);color:#fff;font-size:28px;line-height:1;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.its .zm img,.its .zm:hover img,#pic::backdrop,#pic p{transition:none;transform:none}}
 /* ===== lettertype (08-12, Rick): Poppins op alle schermen, zelf gehost; size-adjust houdt de maten gelijk aan Georgia. Pakbon en etiketten ongewijzigd ===== */
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;size-adjust:92%;src:url(fonts/poppins-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;size-adjust:92%;src:url(fonts/poppins-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
@@ -342,6 +350,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
 <main id="main"></main>
 <footer class="bot" id="bot" hidden><div><span id="ftxt">HomeDecoBali · Handmade Bali Treasures · intern beheersysteem</span><span id="fmode"></span></div></footer>
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<dialog id="pic" aria-labelledby="pict" tabindex="-1"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
@@ -383,6 +392,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   try { var l0 = localStorage.getItem('hdbg_lang'); if (LANGS.indexOf(l0) !== -1) lang = l0 } catch (e) {}
   if (staff && LANGS.indexOf(staff.lang) !== -1) lang = staff.lang;
   var I18N = [
+    ["Foto vergroten", "Ampliar foto", "Enlarge photo"],
     ["Adres controleren", "Revisar dirección", "Check address"],
     ["Voorstel voor het adres", "Propuesta de dirección", "Suggested address"],
     ["Advies bij dit adres", "Consejo sobre esta dirección", "Advice on this address"],
@@ -2001,6 +2011,41 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   };
   document.addEventListener('click', function(e){ if (!pmenu.hidden && !e.target.closest('.user')) closeMenu() });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !pmenu.hidden) { closeMenu(); pbtn.focus() } });
+  // 08-12 (Rick): klik op de productfoto = groot in beeld; klik waar dan ook of Esc = schuift terug naar zijn plek
+  var pic = document.getElementById('pic'), picFrom = null;
+  function picMove(img, back){
+    var t = picFrom && picFrom.isConnected && picFrom.getBoundingClientRect(), r = img.getBoundingClientRect();
+    if (!t || !t.width || !r.width || !img.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+    var k = [{ transform:'translate(' + (t.left - r.left) + 'px,' + (t.top - r.top) + 'px) scale(' + t.width / r.width + ',' + t.height / r.height + ')' }, { transform:'none' }];
+    return img.animate(back ? k.reverse() : k, { duration: back ? 200 : 240, easing:'cubic-bezier(.2,.7,.2,1)', fill: back ? 'forwards' : 'none' });
+  }
+  function zoomPic(b){
+    if (pic.open) return;
+    var th = b.querySelector('img'), img = new Image(), big = new Image(), u = new URL(th.src);
+    picFrom = b;
+    // zelfde foto zonder verkleining in de bestandsnaam, door Shopify op maximaal 1200 px geleverd
+    u.pathname = u.pathname.replace(/_(\d+x\d*|x\d+)(_crop_[a-z]+)?(@\dx)?(?=\.[a-z]+(\.[a-z]+)?$)/i, '');
+    ['height', 'crop'].forEach(function(k){ u.searchParams.delete(k) }); u.searchParams.set('width', '1200');
+    function fit(i){
+      var w = i.naturalWidth || 1, h = i.naturalHeight || 1, f = Math.min(innerWidth * .92 / w, innerHeight * .8 / h, 820 / Math.max(w, h));
+      img.style.width = Math.round(w * f) + 'px'; img.style.height = Math.round(h * f) + 'px';
+    }
+    img.alt = ''; img.src = th.src; fit(th);
+    pic.className = ''; pic.innerHTML = '<button type="button" class="sx" aria-label="' + T('Sluiten') + '">×</button><p id="pict"></p>';
+    pic.querySelector('p').textContent = b.getAttribute('data-cap'); pic.insertBefore(img, pic.lastChild);
+    pic.showModal(); pic.focus(); picMove(img);
+    big.onload = function(){ if (img.isConnected && !pic.classList.contains('out')) { img.src = big.src; fit(big) } };
+    big.src = u.href;
+  }
+  function closePic(){
+    if (!pic.open || pic.classList.contains('out')) return;
+    pic.classList.add('out');
+    var a = picMove(pic.querySelector('img'), true);
+    if (a) a.onfinish = function(){ pic.close() }; else pic.close();
+  }
+  pic.addEventListener('click', closePic);
+  pic.addEventListener('cancel', function(e){ e.preventDefault(); closePic() });
+  pic.addEventListener('close', function(){ pic.innerHTML = ''; pic.className = ''; if (picFrom && picFrom.isConnected) picFrom.focus({ preventScroll:true }); picFrom = null });
   var dlgLock = false; // herstelcode: eerst bevestigen
   dlg.addEventListener('cancel', function(e){ if (dlgLock) e.preventDefault() });
   dlg.addEventListener('close', function(){ dlg.innerHTML = ''; dlg.className = '' });
@@ -2223,10 +2268,11 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     function lines(td, o, row){
       var a = o.address || {}, L = o.lines || [], part = L.some(function(l){ return l.open != null && l.open !== l.qty });
       td.innerHTML = (L.length ? '<table class="its"><thead><tr><th>' + T('Foto') + '</th><th>SKU</th><th>' + T('Omschrijving') + '</th><th>' + T('Aantal') + '</th>' + (part ? '<th>' + T('Nog te verzenden') + '</th>' : '') + '</tr></thead><tbody>' + L.map(function(l){
-          return '<tr><td>' + (/^https:\/\/cdn\.shopify\.com\//.test(l.img || '') ? '<img src="' + escH(l.img) + '" alt="" width="64" height="64" loading="lazy">' : '<span class="noimg"></span>') + '</td><td>' + escH(l.sku) + '</td><td>' + escH(l.name) + (l.variant ? '<br><small>' + escH(l.variant) + '</small>' : '') + '</td><td><b>' + escH(l.qty) + '</b></td>' + (part ? '<td><b>' + escH(l.open == null ? '' : l.open) + '</b></td>' : '') + '</tr>';
+          return '<tr><td>' + (/^https:\/\/cdn\.shopify\.com\//.test(l.img || '') ? '<button type="button" class="zm" title="' + T('Foto vergroten') + '" aria-label="' + T('Foto vergroten') + ': ' + escH(l.name) + '" data-cap="' + escH([l.name, l.variant, l.sku].filter(Boolean).join(' · ')) + '"><img src="' + escH(l.img) + '" alt="" width="64" height="64" loading="lazy"></button>' : '<span class="noimg"></span>') + '</td><td>' + escH(l.sku) + '</td><td>' + escH(l.name) + (l.variant ? '<br><small>' + escH(l.variant) + '</small>' : '') + '</td><td><b>' + escH(l.qty) + '</b></td>' + (part ? '<td><b>' + escH(l.open == null ? '' : l.open) + '</b></td>' : '') + '</tr>';
         }).join('') + '</tbody></table>' : T('Geen artikelen gevonden.'))
         + '<div class="odet">' + escH([a.name, a.company, a.address1, a.address2, [a.zip, a.city].filter(Boolean).join(' '), a.province, a.country].filter(Boolean).join(', ')) + '<br>' + escH([o.phone, o.email].filter(Boolean).join(' · '))
         + (o.shipping_method ? '<br>' + T('Verzendmethode') + ': ' + escH(o.shipping_method) : '') + (o.note ? '<br><b>' + T('Notitie van de klant') + ':</b> ' + escH(o.note) : '') + '</div>' + (only ? '' : '<div class="axh"></div>');
+      td.querySelectorAll('.zm').forEach(function(b){ b.onclick = function(){ zoomPic(b) } });
       var h = td.querySelector('.axh'); if (h) addrBox(h, row, addrDone);
     }
     cardOpen = function(name, kind){
