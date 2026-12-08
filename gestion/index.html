@@ -244,11 +244,11 @@ table.back tr.det>td{background:var(--hdb-soft)}
 .its{border-collapse:collapse;width:100%;background:#fff}.its img,.its .noimg{display:block;width:64px;height:64px;object-fit:cover;background:var(--hdb-soft)}
 .odet{font-size:14px;margin-top:10px;line-height:1.6}
 @media (max-width:700px){.nodes::before{top:29px;height:6px}.node .dot{width:44px;height:44px;font-size:17px;border-width:3px}.node b{font-size:12px}.node small{font-size:10px;text-align:center}}
-/* uitlijning (07-12, Rick): in ES, NL en EN staat alles op dezelfde plek. stab() reserveert per tekst de breedte van de langste vertaling */
+/* uitlijning (07-12, Rick): in ES, NL en EN staat alles op dezelfde plek. stab() reserveert per tekst de breedte van de langste vertaling. Uitzondering (08-12, Rick): de knoppen van het hoofdmenu zijn zo breed als hun eigen tekst */
 html{overflow-y:scroll}
 .tlw{display:inline-grid;text-align:left}.tlw>span{grid-area:1/1;white-space:nowrap}.tlw>.g{visibility:hidden;user-select:none}
 .top .in{flex-wrap:nowrap;gap:14px}.brand{flex:none}.brand .wm small{letter-spacing:.7px}
-nav.main{flex-wrap:nowrap;justify-content:flex-start;margin-left:6px}.top .in .mi{padding-left:13px;padding-right:13px}
+nav.main{flex-wrap:nowrap;justify-content:flex-start;margin-left:6px}.top .in .mi{padding-left:13px;padding-right:13px;white-space:nowrap}
 #hlang{flex:none}.user{flex:none;margin-left:0;gap:8px}.user .pbtn .nm>span,.user .pbtn .nm>small{white-space:nowrap}.user #uname{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis}
 .sub a{padding-left:13px;padding-right:13px}.sub[data-m] a[aria-current=page]{font-weight:normal;-webkit-text-stroke:.5px currentColor}
 table.list td:first-child b,table.back td b{white-space:nowrap}table.list td.r button{min-width:94px}table.list td.r button.sec{min-width:108px}
@@ -1838,7 +1838,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   function closeMenus(){}
   function buildNav(){
     var nav = document.getElementById('nav');
-    nav.innerHTML = menusFor().map(function(m){ return '<a class="mi" data-m="' + m.id + '" href="#/' + m.id + '" title="' + escH(T(m.tip || m.label)) + '">' + stab(m.label) + '</a>' }).join('');
+    nav.innerHTML = menusFor().map(function(m){ return '<a class="mi" data-m="' + m.id + '" href="#/' + m.id + '" title="' + escH(T(m.tip || m.label)) + '">' + escH(T(m.label)) + '</a>' }).join('');
   }
 
   function hhmm(d){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleTimeString(LOC(), { timeZone:'Europe/Madrid', hour:'2-digit', minute:'2-digit' }) }
