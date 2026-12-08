@@ -295,6 +295,11 @@ h1,h2,.job h4,.kick{text-shadow:var(--emb)}
 #dlg,#toast{border-radius:14px}#dlg .rec,#dlg .qr{border-radius:10px;box-shadow:var(--in)}#toast{box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 12px 32px rgba(59,47,36,.4)}
 footer.bot{background:linear-gradient(180deg,#43352A,#30251C);box-shadow:inset 0 2px 5px rgba(0,0,0,.35)}
 @media (prefers-reduced-motion:reduce){.card,.card:hover,.btn,.node .dot{transition:none;transform:none}}
+.axb{font-size:15px;line-height:1.45;background:#FFF6E6;border:1px solid #EBCB94;border-radius:10px;padding:12px 14px;margin:8px 0;box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(59,47,36,.08);white-space:normal}
+.axb dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:8px 0}.axb dt{color:#6B5A48}.axb dd{margin:0;overflow-wrap:anywhere}.axb dd.to{font-weight:700;color:#2F5D34}
+.axb .axa{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.axb .btn{min-height:44px}.axb .axm:empty{display:none}
+table.list tr.adx>td{padding-top:0;border-top:0}table.list tr.adx .btn{min-width:0}
+@media(max-width:700px){table.list .axb{position:sticky;left:8px;width:calc(100vw - 98px);box-sizing:border-box}table.list tr.adx>td:first-child{display:none}table.list tr.adx>td{padding-left:8px}.axb dl{grid-template-columns:1fr;gap:0}.axb dd{margin-bottom:6px}}
 .adr{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:linear-gradient(180deg,#F2B233,#DB8A0E);color:#2b1c05;font:bold 14px/1 Arial,sans-serif;text-shadow:none;vertical-align:2px;box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 1px 3px rgba(59,47,36,.4);cursor:help}#ba{margin-left:16px;margin-right:auto}#ba .adr{cursor:inherit;margin-right:4px}
 /* ===== lettertype (08-12, Rick): Poppins op alle schermen, zelf gehost; size-adjust houdt de maten gelijk aan Georgia. Pakbon en etiketten ongewijzigd ===== */
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;size-adjust:92%;src:url(fonts/poppins-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
@@ -374,6 +379,28 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   if (staff && LANGS.indexOf(staff.lang) !== -1) lang = staff.lang;
   var I18N = [
     ["Adres controleren", "Revisar dirección", "Check address"],
+    ["Voorstel voor het adres", "Propuesta de dirección", "Suggested address"],
+    ["Advies bij dit adres", "Consejo sobre esta dirección", "Advice on this address"],
+    ["Nu", "Ahora", "Now"],
+    ["Voorstel", "Propuesta", "Suggestion"],
+    ["Opmerking op het etiket", "Observación en la etiqueta", "Note on the label"],
+    ["Goedkeuren", "Aprobar", "Approve"],
+    ["Zo laten", "Dejar así", "Leave as is"],
+    ["Adres is goed", "La dirección es correcta", "Address is correct"],
+    ["Adres opzoeken", "Buscar dirección", "Look up address"],
+    ["Opzoeken duurt ongeveer een minuut…", "La búsqueda tarda cerca de un minuto…", "Looking up takes about a minute…"],
+    ["Bewaren…", "Guardando…", "Saving…"],
+    ["Bron", "Fuente", "Source"],
+    ["Adres aangepast in Shopify.", "Dirección cambiada en Shopify.", "Address changed in Shopify."],
+    ["Er is een voorstel of advies voor dit afleveradres.", "Hay una propuesta o un consejo para esta dirección de entrega.", "There is a suggestion or advice for this delivery address."],
+    ["Opmerking voor de koerier (komt op het etiket)", "Observación para el repartidor (sale en la etiqueta)", "Note for the courier (printed on the label)"],
+    ["Bijv. winkel open 10:00-13:30", "P. ej. tienda abierta 10:00-13:30", "E.g. shop open 10:00-13:30"],
+    ["Laatst gemaakte etiketten", "Últimas etiquetas creadas", "Latest labels"],
+    ["Laatste verzendingen", "Últimos envíos", "Latest shipments"],
+    ["Etiket {0}", "Etiqueta {0}", "Label {0}"],
+    ["besteld {0}", "pedido {0}", "ordered {0}"],
+    ["mail gepland {0}", "correo previsto {0}", "email planned {0}"],
+    ["nog geen verzendbevestiging", "aún sin confirmación de envío", "no shipping confirmation yet"],
     ["{0} adres controleren", "{0} dirección por revisar", "{0} address to check"],
     ["{0} adressen controleren", "{0} direcciones por revisar", "{0} addresses to check"],
     ["Shopify twijfelt aan dit afleveradres. Controleer het.", "Shopify duda de esta dirección de entrega. Revísala.", "Shopify is unsure about this delivery address. Please check it."],
@@ -836,6 +863,16 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["#help_price", "**Imprimir con la DYMO LabelWriter 450 Turbo**\n1. Pulsa **Imprimir** debajo de una lista de impresión. Se abre la ventana de impresión del navegador.\n2. Elige la impresora **DYMO LabelWriter 450 Turbo**.\n3. En *Más ajustes*: papel **30321 Large Address**, márgenes **Ninguno** (importante: si no, sale una etiqueta vacía), escala **100%**, encabezados y pies de página **desactivados**.\n4. Pulsa Imprimir. El navegador recuerda esta elección para la próxima vez.\n\nSolo hace falta el controlador normal de la DYMO, no el software de etiquetas DYMO. Imprime primero una **etiqueta de prueba** para comprobar que todo queda bien en la etiqueta.", "**Printing with the DYMO LabelWriter 450 Turbo**\n1. Click **Print** below a print list. The browser print window opens.\n2. Choose the **DYMO LabelWriter 450 Turbo** as printer.\n3. Under *More settings*: paper size **30321 Large Address**, margins **None** (important, otherwise an empty label comes out too), scale **100%**, headers and footers **off**.\n4. Click Print. The browser remembers this choice for next time.\n\nYou only need the normal DYMO printer driver, not the DYMO label software. Print one **test label** first to check that everything fits on the label."]
   ];
   var I18N_P = [
+    ["De adresvoorstellen konden niet worden opgehaald. Probeer het zo nog eens.", "No se han podido cargar las propuestas de dirección. Inténtalo de nuevo.", "The address suggestions could not be loaded. Please try again."],
+    ["Deze order heeft geen afleveradres om aan te passen.", "Este pedido no tiene dirección de entrega que cambiar.", "This order has no delivery address to change."],
+    ["Er is al een etiket voor deze order. Het adres is niet aangepast.", "Este pedido ya tiene etiqueta. La dirección no se ha cambiado.", "This order already has a label. The address was not changed."],
+    ["Het adres of het voorstel is intussen veranderd. Klik op Vernieuwen en kijk opnieuw.", "La dirección o la propuesta ha cambiado. Haz clic en Actualizar y vuelve a mirar.", "The address or the suggestion has changed. Click Refresh and check again."],
+    ["Voor dit adres is er geen voorstel om goed te keuren.", "No hay propuesta que aprobar para esta dirección.", "There is no suggestion to approve for this address."],
+    ["Shopify heeft het adres niet aangepast. Pas het adres aan in Shopify.", "Shopify no ha cambiado la dirección. Cámbiala en Shopify.", "Shopify did not change the address. Please change it in Shopify."],
+    ["Opzoeken lukte niet. Probeer het later opnieuw of vraag het adres aan de klant.", "La búsqueda ha fallado. Inténtalo más tarde o pide la dirección al cliente.", "The lookup failed. Try again later or ask the customer for the address."],
+    ["Het adres is aangepast in Shopify, maar het besluit kon niet worden bewaard.", "La dirección se ha cambiado en Shopify, pero no se ha podido guardar la decisión.", "The address was changed in Shopify, but the decision could not be saved."],
+    ["Het adres is aangepast in Shopify, maar het besluit kon niet worden bewaard. Typ zelf bij de opmerking: {0}", "La dirección se ha cambiado en Shopify, pero no se ha podido guardar la decisión. Escribe tú en la observación: {0}", "The address was changed in Shopify, but the decision could not be saved. Type this in the note yourself: {0}"],
+    ["Bewaren lukte niet. Probeer het opnieuw.", "No se ha podido guardar. Inténtalo de nuevo.", "Saving failed. Please try again."],
     ["Geef een geldig ordernummer, bijvoorbeeld 1882 of #HDB26-1882.", "Escribe un número de pedido válido, por ejemplo 1882 o #HDB26-1882.", "Enter a valid order number, for example 1882 or #HDB26-1882."],
     ["Aantal colli moet tussen 1 en 20 liggen.", "El número de bultos debe estar entre 1 y 20.", "The number of parcels must be between 1 and 20."],
     ["Het aantal ingevulde colli klopt niet. Zoek de order opnieuw op.", "El número de bultos no es correcto. Vuelve a buscar el pedido.", "The number of parcels is not correct. Look up the order again."],
@@ -945,7 +982,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   function saveStaff(){}
   function leaveStaff(msg){
     var tok = staff && staff.token;
-    staff = null; sdel('hdbg_staff'); sdel('hdbg_unsent'); unsentP = null; workLines = {}; workSel = -1;
+    staff = null; sdel('hdbg_staff'); sdel('hdbg_unsent'); unsentP = null; workLines = {}; workSel = -1; fixes = {}; fixT = 0; fixP = null;
     if (tok) post(STAFF_EP,{action:'logout', token:tok}).catch(function(){});
     closeMenu(); closeDlg();
     showLogin(msg || '');
@@ -1502,7 +1539,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         + ' · ' + escH(({UNFULFILLED:T('nog niet verzonden'),FULFILLED:T('verzonden'),PARTIALLY_FULFILLED:T('deels verzonden')})[o.fulfillment] || String(o.fulfillment || '').toLowerCase()) + '</div>'
         + modeNote()
         + (o.cancelled ? '<div class="warn">' + T('Deze order is geannuleerd.') + '</div>' : '')
-        + (o.addr ? '<div class="warn"><span class="adr" aria-hidden="true">!</span> <b>' + T('Adres controleren') + '</b><br>' + T('Shopify twijfelt aan dit afleveradres. Kijk of straat, huisnummer, postcode en plaats kloppen voordat je het etiket maakt. Pas een fout adres aan in Shopify.') + '</div>' : '')
+        + (kind ? '' : '<div class="axh"></div>')
         + (o.address ? '<div class="addr"><b>' + escH(a.name) + '</b>' + (a.company ? '<br>' + escH(a.company) : '') + '<br>' + escH(a.address1) + (a.address2 ? ', ' + escH(a.address2) : '')
           + '<br>' + escH(a.zip) + ' ' + escH(a.city) + (a.province ? ' (' + escH(a.province) + ')' : '') + ' · ' + escH(a.country)
           + (o.phone ? '<br>' + T('Tel.') + ' ' + escH(o.phone) : '') + (o.email ? ' · ' + escH(o.email) : '') + '</div>' : '<div class="warn">' + T('Geen verzendadres (winkel- of afhaalorder?).') + '</div>')
@@ -1512,11 +1549,23 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         + (blocked ? '' : '<div class="ex"></div><div class="frm">'
           + '<label>' + T('Colli') + '<input class="colli" type="number" min="1" max="20" value="' + (d.colli || 1) + '"></label>'
           + '<div class="bl"></div><div class="bt"></div>'
-          + '</div>'
+          + '</div><div class="frm"><label style="flex:1 1 100%">' + T('Opmerking voor de koerier (komt op het etiket)') + '<input class="cnote" type="text" maxlength="60" style="width:100%" placeholder="' + T('Bijv. winkel open 10:00-13:30') + '" autocomplete="off"></label></div>'
           + '<div class="acts"><button type="button" class="go">' + T('Etiket maken en printen') + '</button><button type="button" class="sec pdf" style="display:none">' + T('Openen als PDF') + '</button><span class="prog"></span></div>')
         + '<div class="res"></div>';
       var res = m.querySelector('.res');
       if (result) res.innerHTML = result;
+      // adresvoorstel + opmerking voor de koerier (08-12); een order met een live etiket heeft geen voorstel meer nodig
+      var axh = m.querySelector('.axh'), cn = m.querySelector('.cnote'), made = (j.shipments || []).some(function(x){ return x.mode === 'live' });
+      if (cn) cn.oninput = function(){ cn.typed = 1 };
+      function drawFix(){
+        if (!axh || !axh.isConnected) return;
+        var f = fixes[o.name]; if (cn && !cn.typed && f && f.status === 'approved') cn.value = f.note || '';
+        if (!made && !o.cancelled && o.address && o.fulfillment !== 'FULFILLED') addrBox(axh, o, function(op){
+          if (op !== 'approve') drawFix(); else lookup(o.name);
+          if (shipChanged) shipChanged();
+        });
+      }
+      if (axh) { drawFix(); if (Date.now() - fixT > 60000) getFixes().then(drawFix) }
       m.querySelectorAll('.ships button').forEach(function(b){ b.onclick = function(){ reprint(b.getAttribute('data-id'), b) } });
       var go = m.querySelector('.go'), pdfBtn = m.querySelector('.pdf');
       if (pdfBtn && st.pdfUrl){ pdfBtn.style.display = ''; pdfBtn.onclick = function(){ window.open(st.pdfUrl, '_blank') } }
@@ -1671,6 +1720,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         req.kg = Math.round(bu.reduce(function(s, x){ return s + +x.kg }, 0) * 10) / 10; req.dims = null;
       }
       if (st.extra.length){ req.extra = st.extra.map(function(o){ return o.name }); req.addr_ok = st.addrOk }
+      var cn = m.querySelector('.cnote'); if (cn && cn.value.trim()) req.note = cn.value.trim();
       st.busy = true; btn.disabled = true; m.querySelector('.prog').textContent = T(st.mode === 'test' ? 'Proefetiket maken…' : 'Zending aanmelden bij MRW…');
       mrwPost(req).then(function(j){
         st.busy = false;
@@ -2025,7 +2075,46 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     return out.map(function(d){ return d.length > 1 ? f.formatRange(d[0], d[d.length - 1]) : f.format(d[0]) });
   }
   // uitroepteken van Shopify bij een twijfelachtig afleveradres (validationResultSummary WARNING/ERROR), Rick 08-12
-  function addrMark(o){ return o.addr && o.fulfillment !== 'FULFILLED' ? ' <span class="adr" role="img" title="' + T('Shopify twijfelt aan dit afleveradres. Controleer het.') + '" aria-label="' + T('Adres controleren') + '">!</span>' : '' }
+  // 08-12 (Rick): voorstellen voor het afleveradres. De server bepaalt het voorstel; pas na Goedkeuren verandert het adres in Shopify.
+  var fixes = {}, fixT = 0, fixP = null;
+  function getFixes(force){
+    if (!force && fixT && Date.now() - fixT < 60000) return Promise.resolve();
+    if (fixP && !force) return fixP;
+    var tok = staff && staff.token;
+    var p = fixP = mrwPost({ action:'recent', addr:{ op:'list' } }).then(function(j){
+      if (fixP === p) fixP = null;
+      if (!staff || staff.token !== tok || !j || j.kind !== 'addr' || !j.ok) return;
+      fixes = {}; j.fixes.forEach(function(f){ fixes[f.name] = f }); fixT = Date.now();
+    }).catch(function(){ if (fixP === p) fixP = null });
+    return p;
+  }
+  // aandacht nodig: voorstel of advies, of het uitroepteken van Shopify zolang niemand over dit adres besloten heeft
+  function needAddr(o){ var f = fixes[o.name]; return f && f.status !== 'none' ? f.status === 'open' : !!o.addr }
+  function addrLine(a){ return [a.address1, a.address2, [a.zip, a.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') }
+  // vult el met voorstel/advies + knoppen; done(tekst) na een besluit of na opzoeken
+  function addrBox(el, o, done){
+    var f = fixes[o.name], open = f && f.status === 'open', fix = open && f.kind === 'fix';
+    if (!needAddr(o)) { el.innerHTML = ''; return }
+    var src = open && /^https:\/\//.test(f.source || '') ? ' <a href="' + escH(f.source) + '" target="_blank" rel="noopener noreferrer">' + T('Bron') + '</a>' : '';
+    el.innerHTML = '<div class="axb"><span class="adr" aria-hidden="true">!</span> <b>' + T(fix ? 'Voorstel voor het adres' : open ? 'Advies bij dit adres' : 'Adres controleren') + '</b><br>'
+      + (open ? escH((f.reason || {})[lang] || (f.reason || {}).nl || '') + src : T('Shopify twijfelt aan dit afleveradres. Kijk of straat, huisnummer, postcode en plaats kloppen voordat je het etiket maakt. Pas een fout adres aan in Shopify.'))
+      + (f ? '<dl><dt>' + T('Nu') + '</dt><dd>' + escH(addrLine(f.from)) + '</dd>' + (fix ? '<dt>' + T('Voorstel') + '</dt><dd class="to">' + escH(addrLine(f.to)) + '</dd>' + (f.note ? '<dt>' + T('Opmerking op het etiket') + '</dt><dd class="to">' + escH(f.note) + '</dd>' : '') : '') + '</dl>'
+        + '<div class="axa">' + (fix ? '<button type="button" class="btn" data-op="approve">' + T('Goedkeuren') + '</button>' : '<button type="button" class="btn" data-op="find">' + T('Adres opzoeken') + '</button>')
+        + '<button type="button" class="btn sec" data-op="reject">' + T(fix ? 'Zo laten' : 'Adres is goed') + '</button></div>' : '')
+      + '<div class="axm" role="status"></div></div>';
+    var bs = el.querySelectorAll('button[data-op]'), msg = el.querySelector('.axm');
+    bs.forEach(function(b){ b.onclick = function(e){
+      e.stopPropagation(); var op = b.getAttribute('data-op');
+      bs.forEach(function(x){ x.disabled = true }); msg.textContent = T(op === 'find' ? 'Opzoeken duurt ongeveer een minuut…' : 'Bewaren…');
+      var stop = function(t){ bs.forEach(function(x){ x.disabled = false }); msg.textContent = t };
+      mrwPost({ action:'recent', addr:{ op:op, order:o.name, key:f.key } }).then(function(j){
+        if (!j || !j.ok) { if (j && j.error === 'changed') getFixes(true); return stop(tx(j && j.reply) || T('Geen verbinding. Probeer het opnieuw.')) }
+        if (op === 'approve') { delete workLines[o.name]; toast('Adres aangepast in Shopify.') }
+        return getFixes(true).then(function(){ done(op) });
+      }).catch(function(e){ if (String(e && e.message) !== 'session') stop(T('Geen verbinding. Probeer het opnieuw.')) });
+    } });
+  }
+  function addrMark(o){ return needAddr(o) && o.fulfillment !== 'FULFILLED' ? ' <span class="adr" role="img" title="' + T(fixes[o.name] && fixes[o.name].status === 'open' ? 'Er is een voorstel of advies voor dit afleveradres.' : 'Shopify twijfelt aan dit afleveradres. Controleer het.') + '" aria-label="' + T('Adres controleren') + '">!</span>' : '' }
   var cardOpen = null; // werkscherm: etiketkaart rechts naast de lijst openen
   var workSel = -1, workLines = {};
   function viewWork(title, pagedList, sent){
@@ -2042,7 +2131,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     function drawNodes(){
       days = BACK.map(function(){ return [] }); (list || []).forEach(function(o){ days[dayOf(o)].push(o) });
       if (list && (workSel < 0 || !days[workSel].length)) { workSel = 6; while (workSel > 0 && !days[workSel].length) workSel-- }
-      var na = (list || []).filter(function(o){ return o.addr }).length, ba = $('ba'); if (!na) only = false; ba.hidden = !na; ba.innerHTML = '<span class="adr" aria-hidden="true">!</span> ' + pl(na, '{0} adres controleren', '{0} adressen controleren');
+      var na = (list || []).filter(needAddr).length, ba = $('ba'); if (!na) only = false; ba.hidden = !na; ba.innerHTML = '<span class="adr" aria-hidden="true">!</span> ' + pl(na, '{0} adres controleren', '{0} adressen controleren');
       $('bh').textContent = T('Nog niet verzonden orders') + (list ? ' (' + list.length + ')' : '');
       bf.className = 'fun' + (list ? '' : ' wait');
       bf.innerHTML = '<div class="nodes">' + days.map(function(d, i){
@@ -2056,7 +2145,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       if (!list) return;
       bf.querySelectorAll('.node').forEach(function(b, i){ b.setAttribute('aria-pressed', !q && !only && i === workSel ? 'true' : 'false') });
       $('ba').setAttribute('aria-pressed', only ? 'true' : 'false');
-      var rows = (only ? list.filter(function(o){ return o.addr }) : q ? list.filter(function(o){ return norm([o.name, o.customer, o.city].join(' ')).indexOf(norm(q)) !== -1 }) : days[workSel]).slice()
+      var rows = (only ? list.filter(needAddr) : q ? list.filter(function(o){ return norm([o.name, o.customer, o.city].join(' ')).indexOf(norm(q)) !== -1 }) : days[workSel]).slice()
         .sort(function(a, b){ return (new Date(a.date) - new Date(b.date)) * (unsentSort === 'new' ? -1 : 1) });
       var pages = Math.max(1, Math.ceil(rows.length / PER)); page = Math.max(0, Math.min(page, pages - 1));
       var from = page * PER, d = rows.slice(from, from + PER);
@@ -2080,28 +2169,32 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         tr.onclick = function(e){ if (!e.target.closest('.lb,.pk')) toggle(tr, ex, o) };
         tr.querySelector('.lb').onclick = function(){ cardOpen(o.name) };
         tr.querySelector('.pk').onclick = function(){ printPackingSlip(o.name, this, o.nth) };
+        if (only) { var ax = document.createElement('tr'); ax.className = 'adx'; ax.innerHTML = '<td></td><td colspan="' + (innerWidth > 700 ? 6 : 7) + '"></td>'; tr.after(ax); addrBox(ax.lastChild, o, addrDone) }
         if (open[o.name]) toggle(tr, ex, o);
       });
     }
+    // na een besluit: lijst en teller bijwerken; bij een aangepast adres ook de orders opnieuw ophalen (plaats kan anders zijn)
+    function addrDone(op){ if (!bf.isConnected) return; drawNodes(); drawList(); if (op === 'approve') load() }
     function toggle(tr, ex, o){
       var nx = tr.nextElementSibling;
       if (nx && nx.classList.contains('det')) { nx.remove(); delete open[o.name]; ex.textContent = '▸'; ex.setAttribute('aria-expanded', 'false'); return }
       nx = document.createElement('tr'); nx.className = 'det'; nx.innerHTML = '<td></td><td colspan="6">' + T('Artikelen ophalen…') + '</td>'; tr.after(nx); open[o.name] = 1;
       ex.textContent = '▾'; ex.setAttribute('aria-expanded', 'true');
       var td = nx.lastChild;
-      if (workLines[o.name]) return lines(td, workLines[o.name]);
+      if (workLines[o.name]) return lines(td, workLines[o.name], o);
       mrwPost({ action:'lookup', order:o.name, thumbs:true }).then(function(j){ return j.ok ? j : mrwPost({ action:'lookup', order:o.name }) }).then(function(j){
         if (!j.ok) { td.textContent = tx(j.reply) || T('De order kon niet worden opgehaald.'); return }
-        workLines[o.name] = j.order; lines(td, j.order);
+        workLines[o.name] = j.order; lines(td, j.order, o);
       }).catch(function(e){ if (String(e && e.message) !== 'session') td.textContent = T('Geen verbinding. Probeer het opnieuw.') });
     }
-    function lines(td, o){
+    function lines(td, o, row){
       var a = o.address || {}, L = o.lines || [], part = L.some(function(l){ return l.open != null && l.open !== l.qty });
       td.innerHTML = (L.length ? '<table class="its"><thead><tr><th>' + T('Foto') + '</th><th>SKU</th><th>' + T('Omschrijving') + '</th><th>' + T('Aantal') + '</th>' + (part ? '<th>' + T('Nog te verzenden') + '</th>' : '') + '</tr></thead><tbody>' + L.map(function(l){
           return '<tr><td>' + (/^https:\/\/cdn\.shopify\.com\//.test(l.img || '') ? '<img src="' + escH(l.img) + '" alt="" width="64" height="64" loading="lazy">' : '<span class="noimg"></span>') + '</td><td>' + escH(l.sku) + '</td><td>' + escH(l.name) + (l.variant ? '<br><small>' + escH(l.variant) + '</small>' : '') + '</td><td><b>' + escH(l.qty) + '</b></td>' + (part ? '<td><b>' + escH(l.open == null ? '' : l.open) + '</b></td>' : '') + '</tr>';
         }).join('') + '</tbody></table>' : T('Geen artikelen gevonden.'))
         + '<div class="odet">' + escH([a.name, a.company, a.address1, a.address2, [a.zip, a.city].filter(Boolean).join(' '), a.province, a.country].filter(Boolean).join(', ')) + '<br>' + escH([o.phone, o.email].filter(Boolean).join(' · '))
-        + (o.shipping_method ? '<br>' + T('Verzendmethode') + ': ' + escH(o.shipping_method) : '') + (o.note ? '<br><b>' + T('Notitie van de klant') + ':</b> ' + escH(o.note) : '') + '</div>';
+        + (o.shipping_method ? '<br>' + T('Verzendmethode') + ': ' + escH(o.shipping_method) : '') + (o.note ? '<br><b>' + T('Notitie van de klant') + ':</b> ' + escH(o.note) : '') + '</div>' + (only ? '' : '<div class="axh"></div>');
+      var h = td.querySelector('.axh'); if (h) addrBox(h, row, addrDone);
     }
     cardOpen = function(name, kind){
       wc.hidden = false; $('work').classList.add('two'); res.innerHTML = ''; cur = name; addMrwCard(name, kind || '');
@@ -2125,8 +2218,9 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     function loadSent(){ ws.got = true; pagedList(rl, null, 'Geen recente verzonden orders.', sent) }
     ws.ontoggle = function(){ if (ws.open && !ws.got) loadSent() };
     function fresh(l, t){ var same = list && JSON.stringify(list) === JSON.stringify(l); list = l; $('bu').textContent = T('Bijgewerkt {0}', hhmm(t)); if (!same) { dates = nodeDates(); drawNodes(); if (!$('allr') || !$('allr').innerHTML) drawList() } }
+    function loadFixes(force){ var t = fixT; getFixes(force).then(function(){ if (bf.isConnected && fixT !== t && list) { drawNodes(); if (!$('allr') || !$('allr').innerHTML) drawList() } }) }
     function load(join){
-      rf.disabled = true; if (join !== true) workLines = {}; $('bu').textContent = T('Bijwerken…');
+      rf.disabled = true; if (join !== true) workLines = {}; $('bu').textContent = T('Bijwerken…'); loadFixes(join !== true);
       getUnsent(join !== true).then(function(l){ if (!bf.isConnected) return; rf.disabled = false; fresh(l, Date.now()) })
         .catch(function(e){ if (!bf.isConnected || String(e && e.message) === 'session') return; rf.disabled = false; var t = /fetch|network/i.test(String(e && e.message)) ? T('Geen verbinding. Probeer het opnieuw.') : tx(e.message); $('bu').textContent = t; if (!list) bp.innerHTML = '<div class="msgl">' + escH(t) + '</div>' });
     }
@@ -2135,7 +2229,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     shipChanged = function(){ if (!bf.isConnected) return; load(); if (ws.got) loadSent() };
     drawNodes(); // datums staan er direct, de aantallen volgen
     var c = unsentCache(); if (c) fresh(c.list, c.t);
-    if (!c || Date.now() - c.t > 15000) load(true);
+    if (!c || Date.now() - c.t > 15000) load(true); else loadFixes();
     if (innerWidth > 900) so.focus({ preventScroll:true });
   }
 
@@ -2292,7 +2386,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     main.innerHTML = headHTML('Orders verzenden', title, leads[sub])
       + '<div class="cols ship"><div class="wide"><div class="panel" id="srch"><h2>' + T('Order zoeken') + '</h2><form class="f" id="sf"><label>' + T('Ordernummer of klantnaam') + '<input id="so" type="text" placeholder="' + T('1882, #HDB26-1882 of bijv. Olivera') + '" autocomplete="off"></label><button class="btn" type="submit">' + T('Zoeken') + '</button></form></div><div id="res"></div></div>'
       + '<div class="side">' + ''
-      + '<div class="panel"><h2>' + T(kind === 'dup' ? 'Recente verzendorders' : 'Al verzonden orders') + '</h2><div id="rl" class="msgl">' + T('Orders ophalen…') + '</div></div></div></div>';
+      + '<div class="panel"><h2>' + T(kind === 'dup' ? 'Laatst gemaakte etiketten' : 'Laatste verzendingen') + '</h2><div id="rl" class="msgl">' + T('Orders ophalen…') + '</div></div></div></div>';
     res = document.getElementById('res');
     var so = document.getElementById('so');
     var rl = document.getElementById('rl');
@@ -2310,12 +2404,14 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     so.focus();
     function fits(o){
       if (kind === 'dup') return !!o.mrw;
-      if (kind === 'confirm') return (o.fulfillment === 'FULFILLED' || o.fulfillment === 'PARTIALLY_FULFILLED') && !!(o.tracking && o.tracking.length);
+      if (kind === 'confirm') return !!(o.mrw && o.mrw.mode === 'live') || (o.fulfillment === 'FULFILLED' || o.fulfillment === 'PARTIALLY_FULFILLED') && !!(o.tracking && o.tracking.length);
       return true;
     }
     function when(d){ var t = new Date(d); if (isNaN(t)) return ''; return t.toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit' }) + ' ' + hhmm(d); }
     function status(o){
       var m = o.mrw;
+      // 08-12 (Rick): etiket is er, eerste verzendbevestiging gaat nog
+      if (kind === 'confirm' && m && m.mode === 'live' && m.fulfill_status !== 'done' && o.fulfillment !== 'FULFILLED') return ['MRW ' + (m.numero_envio || '') + ' · ' + (m.fulfill_status === 'pending' && m.fulfill_at && new Date(m.fulfill_at) > Date.now() ? T('mail gepland {0}', new Date(m.fulfill_at).toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', weekday:'short', day:'numeric', month:'numeric' }) + ' 18:05') : T('nog geen verzendbevestiging')), false];
       if (m && m.mode === 'live') return ['MRW ' + (m.numero_envio || '') + (m.fulfill_status === 'done' || o.fulfillment === 'FULFILLED' ? ' · ' + T('verzonden') + '' : ' · ' + T('etiket gemaakt') + ''), true];
       if (o.fulfillment === 'FULFILLED') return [T('Verzonden') + (o.tracking && o.tracking.length ? ' · ' + o.tracking[0] : ''), true];
       if (o.fulfillment === 'PARTIALLY_FULFILLED') return [T('Deels verzonden'), true];
@@ -2328,16 +2424,17 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     shipChanged = function(){ if (rl.isConnected) loadSent() };
     // paginering (02-12): 10 per pagina; oudere orders worden bijgeladen via de Shopify-cursor (next) van dewi-mrw
     function pagedList(el, q, empty, test){
-      var PER = 10, st = { all: [], next: null, done: false, page: 0, busy: false };
+      // 08-12 (Rick): zonder zoektekst eerst de etiketten, laatst gemaakte bovenaan; bij de verzendbevestiging daarna de oudere verzonden orders
+      var PER = 10, st = { all: [], next: null, done: false, page: 0, busy: false, labels: !!kind && !q };
       function rows(){ return st.all.filter(test || fits) }
       function fetchMore(tries){
-        var body = { action:'recent' }; if (q) body.q = q; if (st.next) body.after = st.next;
+        var body = { action:'recent' }; if (q) body.q = q; if (st.labels) { body.labels = true; body.skip = st.next || 0 } else if (st.next) body.after = st.next;
         return mrwPost(body).then(function(j){
           if (j && j.mode) setMode(j.mode);
           if (!j || j.ok !== true) throw new Error((j && j.reply) || 'De orders konden niet worden opgehaald.');
           var seen = {}; st.all.forEach(function(o){ seen[o.name] = 1 });
           (j.orders || []).forEach(function(o){ if (!seen[o.name]) st.all.push(o) });
-          st.next = j.next || null; if (!st.next) st.done = true;
+          st.next = j.next || null; if (!st.next) { if (st.labels && kind === 'confirm') st.labels = false; else st.done = true }
           // tot er genoeg regels zijn voor de gevraagde pagina (max 4 rondes per klik)
           if (!st.done && rows().length < (st.page + 1) * PER + 1 && tries > 1) return fetchMore(tries - 1);
         });
@@ -2374,7 +2471,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       el.innerHTML = '<table class="list" style="min-width:0"><thead><tr><th>' + T('Order') + '</th><th class="nthc"><span class="vh">' + T('Hoeveelste bestelling') + '</span></th><th>' + T('Klant') + '</th>' + (opt.sum ? '<th>' + T('Bestelling') + '</th>' : '') + '<th>' + T('Status') + '</th><th><span class="vh">' + T('Etiket') + '</span></th><th><span class="vh">' + T('Pakbon') + '</span></th></tr></thead><tbody>' + list.map(function(o, i){
         var s = opt.status(o);
         var pay = o.financial && o.financial !== 'PAID' ? ' · ' + ({ PENDING:T('nog niet betaald'), EXPIRED:T('betaling verlopen'), REFUNDED:T('terugbetaald'), PARTIALLY_REFUNDED:T('deels terugbetaald'), AUTHORIZED:T('geautoriseerd') }[o.financial] || String(o.financial).toLowerCase()) : '';
-        return '<tr><td><b style="color:#3B2F24">' + escH(o.name) + '</b><br><small>' + escH(when(o.date)) + escH(pay) + '</small></td>'
+        return '<tr><td><b style="color:#3B2F24">' + escH(o.name) + '</b><br><small>' + (o.label_at ? escH(T('Etiket {0}', when(o.label_at))) + '<br>' + escH(o.date ? T('besteld {0}', when(o.date).slice(0, 5)) : '') : escH(when(o.date))) + escH(pay) + '</small></td>'
           + '<td class="nthc">' + nthDot(o.nth) + '</td>'
           + '<td>' + escH(o.customer || '') + addrMark(o) + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small></td>'
           + (opt.sum ? '<td style="white-space:nowrap"><b style="color:#3B2F24">' + escH(eur(o.total)) + '</b>' + (o.items == null ? '' : '<br><small>' + escH(pl(o.items, '{0} artikel', '{0} artikelen')) + '</small>') + '</td>' : '')
