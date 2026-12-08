@@ -301,6 +301,7 @@ footer.bot{background:linear-gradient(180deg,#43352A,#30251C);box-shadow:inset 0
 table.list tr.adx>td{padding-top:0;border-top:0}table.list tr.adx .btn{min-width:0}
 @media(max-width:700px){table.list .axb{position:sticky;left:8px;width:calc(100vw - 98px);box-sizing:border-box}table.list tr.adx>td:first-child{display:none}table.list tr.adx>td{padding-left:8px}.axb dl{grid-template-columns:1fr;gap:0}.axb dd{margin-bottom:6px}}
 .adr{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:linear-gradient(180deg,#F2B233,#DB8A0E);color:#2b1c05;font:bold 14px/1 Arial,sans-serif;text-shadow:none;vertical-align:2px;box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 1px 3px rgba(59,47,36,.4);cursor:help}#ba{margin-left:16px;margin-right:auto}#ba .adr{cursor:inherit;margin-right:4px}
+table.list .tag.same{background:#E6F1E4;color:#2F5D34;border:1px solid #A9C9A4;white-space:normal}.job .sug:empty{display:none}.job .sug{margin:8px 0}.job .sug .row{align-items:center}
 /* ===== lettertype (08-12, Rick): Poppins op alle schermen, zelf gehost; size-adjust houdt de maten gelijk aan Georgia. Pakbon en etiketten ongewijzigd ===== */
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;size-adjust:92%;src:url(fonts/poppins-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;size-adjust:92%;src:url(fonts/poppins-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
@@ -688,6 +689,9 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Verzendbevestiging", "Confirmación de envío", "Shipping confirmation"],
     ["Openen", "Abrir", "Open"],
     ["samen met {0}", "junto con {0}", "together with {0}"],
+    ["Kan samen met {0}", "Puede ir junto con {0}", "Can ship with {0}"],
+    ["Deze orders kunnen mee:", "Estos pedidos pueden ir juntos:", "These orders can go along:"],
+    ["{0} toevoegen", "Añadir {0}", "Add {0}"],
     ["Print een bestaand etiket opnieuw. Er gaat niets opnieuw naar MRW.", "Vuelve a imprimir una etiqueta existente. No se envía nada de nuevo a MRW.", "Print an existing label again. Nothing is sent to MRW again."],
     ["Stuur de verzendbevestiging opnieuw als de klant hem niet ontving. De eerste gaat vanzelf om 18:05 op de werkdag na het maken van het verzendetiket.", "Vuelve a enviar la confirmación si el cliente no la recibió. La primera sale sola a las 18:05 del día laborable siguiente a crear la etiqueta.", "Send the confirmation again if the customer did not receive it. The first one goes out by itself at 18:05 on the working day after the label is made."],
     ["Order zoeken", "Buscar pedido", "Find order"],
@@ -1559,6 +1563,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       if (cn) cn.oninput = function(){ cn.typed = 1 };
       function drawFix(){
         if (!axh || !axh.isConnected) return;
+        if (st.sugg && m.querySelector('.ex')) st.sugg();
         var f = fixes[o.name]; if (cn && !cn.typed && f && f.status === 'approved') cn.value = f.note || '';
         if (!made && !o.cancelled && o.address && o.fulfillment !== 'FULFILLED') addrBox(axh, o, function(op){
           if (op !== 'approve') drawFix(); else lookup(o.name);
@@ -1616,7 +1621,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       function other(){ return st.extra.some(function(o){ return norm(o.address) !== norm(main.address) }) }
       function upd(){ st.addrOk = false; draw(''); changed(st.extra.reduce(function(s, o){ return s + (+o.weight_kg || 0) }, +main.weight_kg || 0), st.extra.length + 1) }
       function draw(err, val){
-        box.innerHTML = '<b>' + T('Meer orders in deze verzending?') + '</b><br>' + T('Alle orders krijgen hetzelfde MRW-nummer.') + ''
+        box.innerHTML = '<b>' + T('Meer orders in deze verzending?') + '</b><br>' + T('Alle orders krijgen hetzelfde MRW-nummer.') + '<div class="sug"></div>'
           + st.extra.map(function(o, i){
               var a = o.address;
               return '<div class="row"><span><b>' + escH(o.name) + '</b> · ' + escH(a.name) + '<br>' + escH(a.address1) + ', ' + escH(a.zip) + ' ' + escH(a.city) + ' · ' + escH(o.weight_kg) + ' kg'
@@ -1629,8 +1634,16 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         var i = box.querySelector('.exi'), ab = box.querySelector('.exa'), ck = box.querySelector('.aok');
         if (i){ i.value = val || ''; i.onkeydown = function(e){ if (e.key === 'Enter'){ e.preventDefault(); add(i.value, ab) } }; ab.onclick = function(){ add(i.value, ab) } }
         if (ck) ck.onchange = function(){ st.addrOk = ck.checked };
+        st.sugg();
         box.querySelectorAll('.rm').forEach(function(b){ b.onclick = function(){ if (st.busy || st.adding) return; st.extra.splice(+b.getAttribute('data-i'), 1); upd() } });
       }
+      // orders die mee kunnen, met een klik toe te voegen
+      st.sugg = function(){
+        var el = box.querySelector('.sug'); if (!el || st.adding) return;
+        var l = st.extra.length < 9 ? sameAs(main.name).filter(function(x){ return !st.extra.some(function(y){ return y.name === x.name }) }) : [];
+        el.innerHTML = l.length ? '<b>' + T('Deze orders kunnen mee:') + '</b>' + l.map(function(x, i){ return '<div class="row"><span><b>' + escH(x.name) + '</b> · ' + escH(x.who) + '</span><button type="button" class="sg" data-i="' + i + '">' + T('{0} toevoegen', escH(x.name)) + '</button></div>' }).join('') : '';
+        el.querySelectorAll('.sg').forEach(function(b){ b.onclick = function(){ add(l[+b.getAttribute('data-i')].name, b) } });
+      };
       function add(val, btn){
         val = String(val || '').trim(); if (!val || st.busy || st.adding) return;
         st.adding = true; btn.disabled = true; btn.textContent = T('Ophalen…');
@@ -2090,6 +2103,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   }
   // aandacht nodig: voorstel of advies, of het uitroepteken van Shopify zolang niemand over dit adres besloten heeft
   function needAddr(o){ var f = fixes[o.name]; return f && f.status !== 'none' ? f.status === 'open' : !!o.addr }
+  // 08-12 (Rick): andere orders zonder etiket die in dezelfde zending mee kunnen (zelfde postcode + telefoon, naam of adres; de server bepaalt dit)
+  function sameAs(name){ return (fixes[name] && fixes[name].same) || [] }
   function addrLine(a){ return [a.address1, a.address2, [a.zip, a.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') }
   // vult el met voorstel/advies + knoppen; done(tekst) na een besluit of na opzoeken
   function addrBox(el, o, done){
@@ -2156,7 +2171,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
             var dy = dayOf(o), flag = o.fulfillment === 'PARTIALLY_FULFILLED' ? T('Deels verzonden') : o.mrw && o.mrw.mode === 'live' ? T('LET OP: er is al een etiket, {0}', o.mrw.numero_envio || '') : '';
             return '<tr class="or' + (o.name === cur ? ' on' : '') + '" data-o="' + i + '"><td><button type="button" class="exp" aria-expanded="false" aria-label="' + T('Artikelen tonen') + ' ' + escH(o.name) + '">▸</button></td>'
               + '<td><b style="color:#3B2F24">' + escH(o.name) + '</b><br><small>' + (q || only ? '<i class="wdot" style="--day:' + BACK[dy][0] + '"></i>' + dayName(dy) + ' · ' : '') + escH(new Date(o.date).toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit' }) + ' ' + hhmm(o.date)) + (dy === 6 ? ' · ' + pl(ageDays(o.date), '{0} werkdag', '{0} werkdagen') : '') + '</small></td>'
-              + '<td class="nthc">' + nthDot(o.nth) + '</td><td>' + escH(o.customer || '') + addrMark(o) + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small>' + (flag ? '<br><span class="tag alert">' + escH(flag) + '</span>' : '') + '</td>'
+              + '<td class="nthc">' + nthDot(o.nth) + '</td><td>' + escH(o.customer || '') + addrMark(o) + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small>' + (flag ? '<br><span class="tag alert">' + escH(flag) + '</span>' : '') + (sameAs(o.name).length ? '<br><span class="tag same">' + T('Kan samen met {0}', escH(sameAs(o.name).map(function(x){ return x.name }).join(', '))) + '</span>' : '') + '</td>'
               + '<td style="white-space:nowrap"><b style="color:#3B2F24">' + escH(eur(o.total)) + '</b>' + (o.items == null ? '' : '<br><small>' + pl(o.items, '{0} artikel', '{0} artikelen') + '</small>') + (o.financial === 'PARTIALLY_REFUNDED' ? '<br><small>' + T('deels terugbetaald') + '</small>' : '') + '</td>'
               + '<td class="r"><button type="button" class="lb">' + T('Etiket') + '</button></td><td class="r"><button type="button" class="sec pk">' + T('Pakbon') + '</button></td></tr>';
           }).join('') + '</tbody></table></div>' : '<div class="msgl">' + T(q ? 'Niet gevonden bij de onverzonden orders. Klik op Zoeken om in alle orders te kijken.' : list.length ? 'Geen orders op deze dag.' : 'Alle betaalde webshoporders zijn verzonden of hebben een etiket.') + '</div>')
