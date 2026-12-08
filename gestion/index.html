@@ -302,6 +302,9 @@ table.list tr.adx>td{padding-top:0;border-top:0}table.list tr.adx .btn{min-width
 @media(max-width:700px){table.list .axb{position:sticky;left:8px;width:calc(100vw - 98px);box-sizing:border-box}table.list tr.adx>td:first-child{display:none}table.list tr.adx>td{padding-left:8px}.axb dl{grid-template-columns:1fr;gap:0}.axb dd{margin-bottom:6px}}
 .adr{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:linear-gradient(180deg,#F2B233,#DB8A0E);color:#2b1c05;font:bold 14px/1 Arial,sans-serif;text-shadow:none;vertical-align:2px;box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 1px 3px rgba(59,47,36,.4);cursor:help}#ba{margin-left:16px;margin-right:auto}#ba .adr{cursor:inherit;margin-right:4px}
 table.list .tag.same{background:#E6F1E4;color:#2F5D34;border:1px solid #A9C9A4;white-space:normal}.job .sug:empty{display:none}.job .sug{margin:8px 0}.job .sug .row{align-items:center}
+@media(max-width:700px){.top .in .sup{margin-left:auto}}
+.sup{flex:none;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;color:var(--hdb-cream);border:1px solid transparent;border-radius:10px;cursor:pointer}.sup:hover{background:#5C4633;border-color:var(--hdb-copper)}.sup svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#dlg.supd{width:620px}#dlg.supd h2{padding-right:44px}#dlg.supd p{line-height:1.6;margin:0 0 16px}#dlg.supd a{color:var(--hdb-brand);overflow-wrap:anywhere}#dlg.supd .dact{justify-content:flex-end}#dlg .sx{position:absolute;right:16px;top:16px;width:44px;height:44px;background:transparent;border:0;border-radius:8px;color:var(--hdb-espresso);font-size:28px;line-height:1;cursor:pointer}#dlg .sx:hover{background:var(--hdb-soft)}
 /* ===== lettertype (08-12, Rick): Poppins op alle schermen, zelf gehost; size-adjust houdt de maten gelijk aan Georgia. Pakbon en etiketten ongewijzigd ===== */
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;size-adjust:92%;src:url(fonts/poppins-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;size-adjust:92%;src:url(fonts/poppins-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
@@ -332,6 +335,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       <span class="nm"><span id="uname"></span><small id="usess"></small></span></button>
       <div class="pmenu" id="pmenu" hidden></div>
     </div>
+    <button type="button" class="sup" id="sup" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4.5" height="6.5" rx="2"/><rect x="16.5" y="13" width="4.5" height="6.5" rx="2"/><path d="M19 19.5c0 1.400-1.600 2.500-4 2.500h-2"/></svg></button>
   </div>
 </header>
 <div class="sub" id="sub" hidden><nav id="subnav" aria-label="Submenu"></nav></div>
@@ -513,6 +517,9 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Niet aan te passen", "No se puede cambiar", "Cannot be changed"],
     ["Wijzigen", "Cambiar", "Change"],
     ["Sluiten", "Cerrar", "Close"],
+    ["Contact en support", "Contacto y soporte", "Contact and support"],
+    ["HDB Gestión © 2026 is gemaakt en uitgegeven door Rick van Hoeven. Alle rechten voorbehouden. Niets uit deze software mag zonder voorafgaande schriftelijke toestemming worden verveelvoudigd, verspreid of openbaar gemaakt.", "HDB Gestión © 2026 ha sido creado y publicado por Rick van Hoeven. Todos los derechos reservados. Queda prohibida la reproducción, distribución o comunicación pública de cualquier parte de este software sin autorización previa por escrito.", "HDB Gestión © 2026 is created and published by Rick van Hoeven. All rights reserved. No part of this software may be reproduced, distributed or made public without prior written permission."],
+    ["Voor verdere informatie neem contact op via {0}", "Para más información, escribe a {0}", "For more information, contact {0}"],
     ["Opslaan", "Guardar", "Save"],
     ["Bezig…", "Un momento…", "Working…"],
     ["Zo zien jij en je collega’s je naam in HDB Gestión. Inloggen blijft met je e-mailadres.", "Así verán tu nombre tú y tus compañeros en HDB Gestión. Sigues entrando con tu correo electrónico.", "This is how you and your colleagues see your name in HDB Gestión. You still log in with your email address."],
@@ -1840,6 +1847,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     chrome(true); redrawLogin = null;
     document.documentElement.lang = lang;
     document.getElementById('hlang').innerHTML = langHTML();
+    var sb = document.getElementById('sup'); sb.title = T('Contact en support'); sb.setAttribute('aria-label', T('Contact en support'));
     document.getElementById('tagl').innerHTML = stab('HomeDecoBali · intern beheer');
     document.getElementById('ftxt').textContent = T('HomeDecoBali · Handmade Bali Treasures · intern beheersysteem');
     document.getElementById('nav').setAttribute('aria-label', T('Hoofdmenu')); document.getElementById('subnav').setAttribute('aria-label', T('Submenu'));
@@ -1995,7 +2003,17 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !pmenu.hidden) { closeMenu(); pbtn.focus() } });
   var dlgLock = false; // herstelcode: eerst bevestigen
   dlg.addEventListener('cancel', function(e){ if (dlgLock) e.preventDefault() });
-  dlg.addEventListener('close', function(){ dlg.innerHTML = '' });
+  dlg.addEventListener('close', function(){ dlg.innerHTML = ''; dlg.className = '' });
+  // 08-12 (Rick): support-icoon rechtsboven, zelfde venster als in Bella Flow
+  document.getElementById('sup').onclick = function(){
+    closeMenu(); dlg.className = 'supd';
+    dlg.innerHTML = '<button type="button" class="sx" aria-label="' + T('Sluiten') + '">×</button><h2 id="dlgt">' + T('Contact en support') + '</h2>'
+      + '<p>' + T('HDB Gestión © 2026 is gemaakt en uitgegeven door Rick van Hoeven. Alle rechten voorbehouden. Niets uit deze software mag zonder voorafgaande schriftelijke toestemming worden verveelvoudigd, verspreid of openbaar gemaakt.') + '</p>'
+      + '<p>' + T('Voor verdere informatie neem contact op via {0}', '<a href="mailto:info@homedecobali.com">info@homedecobali.com</a>') + '</p>'
+      + '<div class="dact"><button type="button" class="btn sc" autofocus>' + T('Sluiten') + '</button></div>';
+    dlg.querySelector('.sx').onclick = dlg.querySelector('.sc').onclick = closeDlg;
+    dlg.showModal();
+  };
   function closeDlg(){ dlgLock = false; if (dlg.open) dlg.close() }
   function pwField(id, lab, ac){ return '<label>' + lab + '<input id="' + id + '" type="password" autocomplete="' + ac + '" maxlength="72" required></label>' }
   function dlgForm(title, inner, btn, onOk){
