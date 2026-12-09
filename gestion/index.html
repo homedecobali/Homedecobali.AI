@@ -34,7 +34,7 @@ nav.main{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto;justify-content:cente
 .mi{color:var(--hdb-cream);text-decoration:none;font-size:16px;padding:14px 20px 11px;border-bottom:3px solid transparent;min-height:48px;display:flex;align-items:center}
 .mi:hover,.mi:focus{color:#fff;background:#5C4633}
 .mi.cur{border-bottom-color:var(--hdb-copper);background:#5C4633}
-/* kleur per onderdeel (02-12): Orders verzenden = terracotta, Prijsetiketten = olijf, Facturen = leisteenblauw */
+/* kleur per onderdeel (02-12): Logistiek = terracotta, Prijsetiketten = olijf, Facturen = leisteenblauw */
 [data-m=ship],.sub[data-m=ship],.card[data-m=ship]{--acc:#B4622F;--acc-t:#F8E9DE;--acc-l:#E39A6A}
 [data-m=price],.sub[data-m=price],.card[data-m=price]{--acc:#6B7A3A;--acc-t:#EEF1E2;--acc-l:#B5C77E}
 [data-m=inv],.sub[data-m=inv],.card[data-m=inv]{--acc:#4A6A80;--acc-t:#E5EDF3;--acc-l:#8FB3CC}
@@ -442,7 +442,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Uitloggen", "Cerrar sesión", "Log out"],
     ["sessie tot {0}", "sesión hasta las {0}", "session until {0}"],
     ["Start", "Inicio", "Start"],
-    ["Orders verzenden", "Enviar pedidos", "Ship orders"],
+    ["Logistiek", "Logística", "Logistics"],
     ["Verzendetiket en pakbon printen, duplicaat verzendetiket of verzendbevestiging", "Imprimir etiqueta de envío y albarán, duplicado de la etiqueta o de la confirmación de envío", "Print shipping label and packing slip, duplicate label or shipping confirmation"],
     ["Duplicaat verzendetiket", "Duplicado de etiqueta", "Duplicate shipping label"],
     ["Opnieuw printen, gaat nooit opnieuw naar MRW", "Volver a imprimir; nunca se envía de nuevo a MRW", "Print again; never sent to MRW again"],
@@ -1858,7 +1858,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
 
   // ===================== HDB Gestión: menu, schermen, inloggen =====================
   var MENUS = [
-    { id:'ship', perm:'shipping', label:'Orders verzenden', tip:'Verzendetiket en pakbon printen, duplicaat verzendetiket of verzendbevestiging', items:[
+    { id:'ship', perm:'shipping', label:'Logistiek', tip:'Verzendetiket en pakbon printen, duplicaat verzendetiket of verzendbevestiging', items:[
       ['label','Backorders + etiketten','Alle onverzonden orders per dag, zoeken, etiket en pakbon printen'],
       ['dup','Duplicaat verzendetiket','Opnieuw printen, gaat nooit opnieuw naar MRW'],
       ['confirm','Duplicaat verzendbevestiging','Opnieuw sturen als de klant de verzendbevestiging niet ontving'],
@@ -2231,7 +2231,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   var cardOpen = null; // werkscherm: etiketkaart rechts naast de lijst openen
   var workSel = -1, workLines = {};
   function viewWork(title, pagedList, sent){
-    main.innerHTML = '<div class="whead"><div><div class="kick">' + T('Orders verzenden') + '</div><h1>' + escH(title) + '</h1></div>'
+    main.innerHTML = '<div class="whead"><div><div class="kick">' + T('Logistiek') + '</div><h1>' + escH(title) + '</h1></div>'
       + '<form class="wsearch" id="sf" role="search"><input id="so" type="search" aria-label="' + T('Ordernummer of klantnaam') + '" placeholder="' + T('Zoek op ordernummer, klant of plaats') + '" autocomplete="off"><button class="btn" type="submit">' + T('Zoeken') + '</button></form></div>'
       + '<section class="panel wfun"><div class="pgrow"><h2 id="bh">' + T('Nog niet verzonden orders') + '</h2> <button type="button" class="pill" id="ba" aria-pressed="false" hidden></button><span class="wupd"><span id="bu" role="status"></span><button type="button" class="btn sec" id="brf">' + T('Vernieuwen') + '</button></span></div><div id="bf"></div></section>'
       + '<div class="work" id="work"><section class="panel" id="bp" tabindex="-1"><div class="msgl">' + T('Orders ophalen…') + '</div></section><aside id="wc" hidden><div class="wcx"><button type="button" class="btn sec" id="wx">' + T('Sluiten') + ' ×</button></div><div id="res"></div></aside></div>'
@@ -2459,7 +2459,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   // ---- MRW orders onderhanden (Rick 07-12): live etiket + MRW-nummer, nog geen verzendbevestiging verstuurd.
   // dewi-mrw action 'recent' + open:true -> RPC hdb_mrw_open + klantgegevens uit Shopify. Alleen lezen; Openen = kaart Duplicaat verzendbevestiging.
   function viewShipOpen(title){
-    main.innerHTML = headHTML('Orders verzenden', title, 'Het MRW-etiket is geprint en het trackingnummer is bekend, maar de klant heeft nog geen verzendbevestiging gekregen.')
+    main.innerHTML = headHTML('Logistiek', title, 'Het MRW-etiket is geprint en het trackingnummer is bekend, maar de klant heeft nog geen verzendbevestiging gekregen.')
       + '<div id="res"></div><div class="panel"><div class="pgrow" style="margin-bottom:14px"><h2 id="oh">' + T('Onderhanden') + '</h2><button type="button" class="btn sec" id="orf">' + T('Vernieuwen') + '</button></div><div id="ol" class="msgl"></div></div>';
     res = document.getElementById('res');
     var ol = document.getElementById('ol'), oh = document.getElementById('oh'), rf = document.getElementById('orf');
@@ -2514,7 +2514,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     var BTN = T(kind === 'dup' ? 'Duplicaat' : kind === 'confirm' ? 'Openen' : 'Etiket');
     if (!kind) return viewWork(title, pagedList, sent);
     var leads = { dup:'Print een bestaand etiket opnieuw. Er gaat niets opnieuw naar MRW.', confirm:'Stuur de verzendbevestiging opnieuw als de klant hem niet ontving. De eerste gaat vanzelf om 18:05 op de werkdag na het maken van het verzendetiket.' };
-    main.innerHTML = headHTML('Orders verzenden', title, leads[sub])
+    main.innerHTML = headHTML('Logistiek', title, leads[sub])
       + '<div class="cols ship"><div class="wide"><div class="panel" id="srch"><h2>' + T('Order zoeken') + '</h2><form class="f" id="sf"><label>' + T('Ordernummer of klantnaam') + '<input id="so" type="text" placeholder="' + T('1882, #HDB26-1882 of bijv. Olivera') + '" autocomplete="off"></label><button class="btn" type="submit">' + T('Zoeken') + '</button></form></div><div id="res"></div></div>'
       + '<div class="side">' + ''
       + '<div class="panel"><h2>' + T(kind === 'dup' ? 'Laatst gemaakte etiketten' : 'Laatste verzendingen') + '</h2><div id="rl" class="msgl">' + T('Orders ophalen…') + '</div></div></div></div>';
