@@ -34,7 +34,7 @@ nav.main{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto;justify-content:cente
 .mi{color:var(--hdb-cream);text-decoration:none;font-size:16px;padding:14px 20px 11px;border-bottom:3px solid transparent;min-height:48px;display:flex;align-items:center}
 .mi:hover,.mi:focus{color:#fff;background:#5C4633}
 .mi.cur{border-bottom-color:var(--hdb-copper);background:#5C4633}
-/* kleur per onderdeel (02-12): Logistiek = terracotta, Prijsetiketten = olijf, Facturen = leisteenblauw */
+/* kleur per onderdeel (02-12): Logistiek = terracotta, Prijsetiketten = olijf, Admin (facturen) = leisteenblauw */
 [data-m=ship],.sub[data-m=ship],.card[data-m=ship]{--acc:#B4622F;--acc-t:#F8E9DE;--acc-l:#E39A6A}
 [data-m=price],.sub[data-m=price],.card[data-m=price]{--acc:#6B7A3A;--acc-t:#EEF1E2;--acc-l:#B5C77E}
 [data-m=inv],.sub[data-m=inv],.card[data-m=inv]{--acc:#4A6A80;--acc-t:#E5EDF3;--acc-l:#8FB3CC}
@@ -469,16 +469,17 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Etiketprinter instellen", "Configurar impresora", "Set up label printer"],
     ["DYMO LabelWriter 450 Turbo · testetiket", "DYMO LabelWriter 450 Turbo · etiqueta de prueba", "DYMO LabelWriter 450 Turbo · test label"],
     ["Facturen", "Facturas", "Invoices"],
+    ["Admin", "Admin", "Admin"],
     ["Facturen opzoeken en printen: webshop en winkel (A4)", "Buscar e imprimir facturas: tienda online y tienda física (A4)", "Find and print invoices: webshop and store (A4)"],
-    ["Per periode", "Por periodo", "By period"],
+    ["Facturen printen per periode", "Imprimir facturas por periodo", "Print invoices by period"],
     ["Vandaag, deze week, deze maand, van – t/m", "Hoy, esta semana, este mes, desde – hasta", "Today, this week, this month, from – to"],
-    ["Op factuurnummer", "Por n.º de factura", "By invoice number"],
+    ["Factuur printen op factuurnummer", "Imprimir factura por n.º de factura", "Print invoice by invoice number"],
     ["Webshop of winkel (FS-… of FSE-…)", "Tienda online o física (FS-… o FSE-…)", "Webshop or store (FS-… or FSE-…)"],
-    ["Op ordernummer", "Por n.º de pedido", "By order number"],
+    ["Facturen printen op ordernummer", "Imprimir facturas por n.º de pedido", "Print invoices by order number"],
     ["Alle documenten van een order", "Todos los documentos de un pedido", "All documents for an order"],
-    ["Laatste online facturen", "Últimas facturas online", "Latest online invoices"],
+    ["Laatste online facturen printen", "Imprimir últimas facturas online", "Print latest online invoices"],
     ["Nieuwste facturen van de webshop", "Facturas más recientes de la tienda online", "Newest webshop invoices"],
-    ["Laatste winkelfacturen", "Últimas facturas de tienda", "Latest store invoices"],
+    ["Laatste winkelfacturen printen", "Imprimir últimas facturas de tienda", "Print latest store invoices"],
     ["Kassa BellaFlow · contant en PIN", "Caja BellaFlow · efectivo y tarjeta", "BellaFlow till · cash and card"],
     ["Inloggen", "Iniciar sesión", "Log in"],
     ["Log in met je e-mailadres en je wachtwoord.", "Entra con tu correo electrónico y tu contraseña.", "Log in with your email address and password."],
@@ -1872,12 +1873,12 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       ['collection','Per webshop-collectie','Vazen, lampen, schalen …'],
       ['search','Zoeken op naam','Bijv. Kanawa of portavelas'],
       ['help','Etiketprinter instellen','DYMO LabelWriter 450 Turbo · testetiket'] ] },
-    { id:'inv', perm:'invoices', label:'Facturen', tip:'Facturen opzoeken en printen: webshop en winkel (A4)', items:[
-      ['period','Per periode','Vandaag, deze week, deze maand, van – t/m'],
-      ['number','Op factuurnummer','Webshop of winkel (FS-… of FSE-…)'],
-      ['order','Op ordernummer','Alle documenten van een order'],
-      ['web','Laatste online facturen','Nieuwste facturen van de webshop'],
-      ['kassa','Laatste winkelfacturen','Kassa BellaFlow · contant en PIN'] ] }
+    { id:'inv', perm:'invoices', label:'Admin', tip:'Facturen opzoeken en printen: webshop en winkel (A4)', items:[
+      ['period','Facturen printen per periode','Vandaag, deze week, deze maand, van – t/m'],
+      ['number','Factuur printen op factuurnummer','Webshop of winkel (FS-… of FSE-…)'],
+      ['order','Facturen printen op ordernummer','Alle documenten van een order'],
+      ['web','Laatste online facturen printen','Nieuwste facturen van de webshop'],
+      ['kassa','Laatste winkelfacturen printen','Kassa BellaFlow · contant en PIN'] ] }
   ];
   function menusFor(){ return MENUS.filter(function(m){ return can(m.perm) }) }
   function closeMenus(){}
@@ -2723,7 +2724,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       + [10, 25, 50].map(function(k){ return '<button type="button" class="pill" data-n="' + k + '" aria-pressed="' + (k === 25 ? 'true' : 'false') + '">' + k + '</button>' }).join('')
       + '</div><div class="pager" id="pgtop"></div></div>';
     var leads = { period:'Kies een periode of vul een datumbereik in.', number:'Zoek een of meer facturen op nummer.', order:'Alle facturen en creditnota’s van een order.', web:'De nieuwste facturen van de webshop.', kassa:'De nieuwste facturen uit de winkel (BellaFlow), contant en PIN.' };
-    main.innerHTML = headHTML('Facturen', title, leads[sub]) + '<div class="panel">' + body + '<div id="iprog" class="hint"></div></div>';
+    main.innerHTML = headHTML('Admin', title, leads[sub]) + '<div class="panel">' + body + '<div id="iprog" class="hint"></div></div>';
     var prog = document.getElementById('iprog');
     function run(inp, done){
       prog.textContent = T('Facturen ophalen…');
