@@ -412,6 +412,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Bijv. winkel open 10:00-13:30", "P. ej. tienda abierta 10:00-13:30", "E.g. shop open 10:00-13:30"],
     ["Laatst gemaakte etiketten", "Últimas etiquetas creadas", "Latest labels"],
     ["Laatste verzendingen", "Últimos envíos", "Latest shipments"],
+    ["afgeleverd {0}", "entregado {0}", "delivered {0}"],
+    ["LET OP: 7+ dagen onderweg", "ATENCIÓN: 7+ días en camino", "WARNING: 7+ days in transit"],
     ["Geen oudere orders gevonden.", "No se encontraron pedidos más antiguos.", "No older orders found."],
     ["Etiket {0}", "Etiqueta {0}", "Label {0}"],
     ["besteld {0}", "pedido {0}", "ordered {0}"],
@@ -2541,6 +2543,9 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       var m = o.mrw;
       // 08-12 (Rick): etiket is er, eerste verzendbevestiging gaat nog
       if (kind === 'confirm' && m && m.mode === 'live' && m.fulfill_status !== 'done' && o.fulfillment !== 'FULFILLED') return ['MRW ' + (m.numero_envio || '') + ' · ' + (m.fulfill_status === 'pending' && m.fulfill_at && new Date(m.fulfill_at) > Date.now() ? T('mail gepland {0}', new Date(m.fulfill_at).toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', weekday:'short', day:'numeric', month:'numeric' }) + ' 18:05') : T('nog geen verzendbevestiging')), false];
+      // 09-12 (Rick): afleverstatus van MRW (agent MRW Afleverstatus); 7+ dagen onderweg zonder aflevering = let op
+      if (m && m.mode === 'live' && m.delivered_at) return ['MRW ' + (m.numero_envio || '') + ' · ' + T('afgeleverd {0}', new Date(m.delivered_at).toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', day:'numeric', month:'numeric' })), true];
+      if (m && m.mode === 'live' && m.fulfill_status === 'done' && m.fulfilled_at && Date.now() - new Date(m.fulfilled_at) > 7 * 864e5) return ['MRW ' + (m.numero_envio || '') + ' · ' + T('LET OP: 7+ dagen onderweg') + (m.track_desc ? ' (' + String(m.track_desc).toLowerCase() + ')' : ''), false];
       if (m && m.mode === 'live') return ['MRW ' + (m.numero_envio || '') + (m.fulfill_status === 'done' || o.fulfillment === 'FULFILLED' ? ' · ' + T('verzonden') + '' : ' · ' + T('etiket gemaakt') + ''), true];
       if (o.fulfillment === 'FULFILLED') return [T('Verzonden') + (o.tracking && o.tracking.length ? ' · ' + o.tracking[0] : ''), true];
       if (o.fulfillment === 'PARTIALLY_FULFILLED') return [T('Deels verzonden'), true];
