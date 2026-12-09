@@ -266,6 +266,13 @@ table.list td:first-child b,table.back td b{white-space:nowrap}table.list td.r b
 .whd{margin-bottom:14px}.wdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--day);margin-right:8px}small .wdot{width:9px;height:9px;margin-right:5px}
 .wsent{margin-top:24px}.wsent summary{cursor:pointer;font-size:20px;color:var(--hdb-espresso)}.wall{margin-top:26px}
 table.back{min-width:0;margin-top:0}.work.two table.back td,.work.two table.back th{padding-left:6px;padding-right:6px}.work.two table.list td.r button{min-width:0;padding-left:11px;padding-right:11px}table.back tr.or.on>td{background:#F8E9DE}
+/* 09-12 Rick: Verzendingen volgen */
+.tdots{display:inline-flex;gap:5px;vertical-align:middle}.tdots i{width:12px;height:12px;border-radius:50%;border:2px solid #B3A692;box-sizing:border-box;background:#fff}.tdots i.ok{background:#4F7A4A;border-color:#4F7A4A}.tdots i.now{border:3px solid var(--hdb-copper)}.tdots i.bad{background:#B0412C;border-color:#B0412C}
+.tfil{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}table.trk tr.or{cursor:pointer}table.trk tr.or.on>td{background:#F8E9DE}table.trk td{vertical-align:middle}
+.tline{list-style:none;margin:16px 0 0;padding:0}.tline li{display:flex;gap:14px;position:relative;padding-bottom:16px}.tline li:last-child{padding-bottom:0}.tline li:not(:last-child)::before{content:'';position:absolute;left:8px;top:22px;bottom:2px;width:2px;background:#D8CBB5}.tline li.ok:not(:last-child)::before{background:#4F7A4A}
+.tline .b{flex:0 0 18px;height:18px;border-radius:50%;border:2px solid #B3A692;box-sizing:border-box;background:#fff;margin-top:3px;position:relative}.tline li.ok .b{background:#4F7A4A;border-color:#4F7A4A}.tline li.now .b{border:5px solid var(--hdb-copper)}.tline li.bad .b{background:#B0412C;border-color:#B0412C}
+.tline b{color:var(--hdb-espresso);font-weight:500}.tline li.no b,.tline li.now b{color:var(--hdb-text)}.tline small{display:block;color:var(--hdb-text);font-size:13px}.tline li.bad small{color:#8a2a1a}
+#td h2{margin:0}#td .who{color:var(--hdb-text);font-size:14px;margin-top:4px}#td h3{margin:22px 0 0;font-size:17px;color:var(--hdb-espresso)}.tdocs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}#td .note{margin-top:12px}
 @media (max-width:1180px){.work.two{grid-template-columns:minmax(0,1fr)}.work #wc{order:-1;position:static;max-height:none}}
 @media (max-width:700px){.node .nd{font-size:9px;white-space:normal;text-align:center}.node .dot{font-size:15px}.wsearch{flex:1 1 100%}.work .tblw{overflow-x:auto}table.back{min-width:560px}}
 /* ===== diepte (07-12, Rick): schaduw en relief op alle schermen ===== */
@@ -449,6 +456,34 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Duplicaat verzendbevestiging", "Duplicado de confirmación", "Duplicate confirmation"],
     ["Opnieuw sturen als de klant de verzendbevestiging niet ontving", "Volver a enviar si el cliente no recibió la confirmación de envío", "Send again if the customer did not receive the shipping confirmation"],
     ["MRW orders onderhanden", "Pedidos MRW en curso", "MRW orders in progress"],
+    ["Verzendingen volgen", "Seguimiento de envíos", "Track shipments"],
+    ["Van verzendetiket tot aflevering en review; duplicaat verzendetiket, pakbon en verzendbevestiging", "De la etiqueta a la entrega y la reseña; duplicado de etiqueta, albarán y confirmación de envío", "From shipping label to delivery and review; duplicate label, packing slip and shipping confirmation"],
+    ["Elke verzending van etiket tot aflevering en review. Klik op een verzending: rechts zie je de stappen en open je het duplicaat verzendetiket, de pakbon of de verzendbevestiging.", "Cada envío desde la etiqueta hasta la entrega y la reseña. Pulsa un envío: a la derecha ves los pasos y abres el duplicado de etiqueta, el albarán o la confirmación de envío.", "Every shipment from label to delivery and review. Click a shipment: on the right you see the steps and open the duplicate label, packing slip or shipping confirmation."],
+    ["Zoek op ordernummer, klant, plaats of MRW-nummer", "Busca por número de pedido, cliente, ciudad o número MRW", "Search by order number, customer, city or MRW number"],
+    ["Verzendingen", "Envíos", "Shipments"],
+    ["Alle", "Todos", "All"],
+    ["Let op", "Atención", "Attention"],
+    ["Voortgang", "Progreso", "Progress"],
+    ["Laatste stap", "Último paso", "Last step"],
+    ["Documenten", "Documentos", "Documents"],
+    ["Verzendetiket geprint", "Etiqueta impresa", "Label printed"],
+    ["MRW onderweg", "MRW en camino", "MRW in transit"],
+    ["Verzendbevestiging verzonden", "Confirmación de envío enviada", "Shipping confirmation sent"],
+    ["MRW afgeleverd", "Entregado por MRW", "Delivered by MRW"],
+    ["Review-verzoek Judge.me", "Solicitud de reseña Judge.me", "Judge.me review request"],
+    ["{0} van 5 stappen", "{0} de 5 pasos", "{0} of 5 steps"],
+    ["{0} collo", "{0} bulto", "{0} parcel"],
+    ["{0} colli", "{0} bultos", "{0} parcels"],
+    ["MRW haalt op op {0}", "MRW recoge el {0}", "MRW collects on {0}"],
+    ["etiket via de MRW-app in Shopify", "etiqueta desde la app MRW de Shopify", "label from the MRW app in Shopify"],
+    ["Door Judge.me verstuurd, ca. {0}", "Enviada por Judge.me, aprox. {0}", "Sent by Judge.me, approx. {0}"],
+    ["Judge.me verstuurt hem rond {0}", "Judge.me la enviará hacia el {0}", "Judge.me will send it around {0}"],
+    ["Judge.me, ca. 5 dagen na verzending", "Judge.me, aprox. 5 días después del envío", "Judge.me, approx. 5 days after shipping"],
+    ["Een duplicaat verzendetiket gaat nooit opnieuw naar MRW.", "Un duplicado de etiqueta nunca se vuelve a enviar a MRW.", "A duplicate label is never sent to MRW again."],
+    ["Geen MRW-etiket uit ons eigen systeem", "Sin etiqueta MRW de nuestro propio sistema", "No MRW label from our own system"],
+    ["Geen verzendingen in deze stap.", "No hay envíos en este paso.", "No shipments in this step."],
+    ["Geen verzendingen gevonden voor “{0}”.", "No se han encontrado envíos para “{0}”.", "No shipments found for “{0}”."],
+    ["Stappen en documenten van {0}", "Pasos y documentos de {0}", "Steps and documents of {0}"],
     ["Etiket geprint en MRW-nummer bekend, nog geen verzendbevestiging naar de klant", "Etiqueta impresa y número MRW conocido, aún sin confirmación al cliente", "Label printed and MRW number known, no confirmation sent to the customer yet"],
     ["Verzendprinter instellen", "Configurar impresora", "Set up shipping printer"],
     ["DYMO LabelWriter 5XL · 4 × 6 inch", "DYMO LabelWriter 5XL · 4 × 6 pulgadas", "DYMO LabelWriter 5XL · 4 × 6 inch"],
@@ -1861,9 +1896,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   var MENUS = [
     { id:'ship', perm:'shipping', label:'Logistiek', tip:'Verzendetiket en pakbon printen, duplicaat verzendetiket of verzendbevestiging', items:[
       ['label','Backorders + etiketten','Alle onverzonden orders per dag, zoeken, etiket en pakbon printen'],
-      ['dup','Duplicaat verzendetiket','Opnieuw printen, gaat nooit opnieuw naar MRW'],
-      ['confirm','Duplicaat verzendbevestiging','Opnieuw sturen als de klant de verzendbevestiging niet ontving'],
-      ['open','MRW orders onderhanden','Etiket geprint en MRW-nummer bekend, nog geen verzendbevestiging naar de klant'],
+      ['track','Verzendingen volgen','Van verzendetiket tot aflevering en review; duplicaat verzendetiket, pakbon en verzendbevestiging'],
       ['help','Verzendprinter instellen','DYMO LabelWriter 5XL · 4 × 6 inch'] ] },
     { id:'price', perm:'labels', label:'Prijsetiketten', tip:'Prijsetiketten printen per SKU, reeks, collectie of zoekwoord (DYMO 450)', items:[
       ['sku','Per SKU','Eén artikelnummer'],
@@ -2354,6 +2387,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     closeMenus(); res = null; shipChanged = null;
     var parts = (location.hash || '#/').replace(/^#\/?/, '').split('/');
     var mod = parts[0] || '', sub = parts[1] || ''; if (mod === 'back') { mod = 'ship'; sub = 'label' }
+    if (mod === 'ship' && (sub === 'dup' || sub === 'confirm' || sub === 'open')) sub = 'track'; // 09-12 Rick: samengevoegd in Verzendingen volgen
     cardOpen = null;
     var menu = null; menusFor().forEach(function(m){ if (m.id === mod) menu = m });
     document.querySelectorAll('.mi').forEach(function(a){ var on = a.getAttribute('data-m') === mod; a.classList.toggle('cur', on); if (on) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current'); });
@@ -2365,7 +2399,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     var title = ''; menu.items.forEach(function(it){ if (it[0] === sub) title = T(it[1]) });
     document.title = title + ' · HDB Gestión';
     window.scrollTo(0, 0);
-    if (mod === 'ship' && sub === 'open') return viewShipOpen(title);
+    if (mod === 'ship' && sub === 'track') return viewTrack(title);
     if (mod === 'ship') return sub === 'help' ? viewHelp(T('#help_ship'), T(menu.label)) : viewShip(sub, title);
     if (mod === 'price') return sub === 'help' ? viewPriceHelp() : viewPrice(sub, title);
     if (mod === 'inv') return viewInv(sub, title);
@@ -2507,6 +2541,152 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     }
     rf.onclick = load;
     load();
+  }
+
+  // ---- Verzendingen volgen (Rick 09-12): vervangt Duplicaat verzendetiket, Duplicaat verzendbevestiging en MRW orders onderhanden.
+  // Bron: dewi-mrw 'recent' + labels:true (RPC hdb_mrw_labels, laatst gemaakte etiket eerst, met fulfill_*, delivered_at, track_desc).
+  // Stappen: etiket geprint -> MRW onderweg -> verzendbevestiging -> MRW afgeleverd (agent MRW Afleverstatus) -> review-verzoek Judge.me.
+  // Judge.me is geen DEWI-agent: die stap is een schatting (ca. 5 dagen na verzending). Documenten via de bestaande kaarten (dup / confirm) en printPackingSlip.
+  var TRK = ['Verzendetiket geprint', 'MRW onderweg', 'Verzendbevestiging verzonden', 'MRW afgeleverd', 'Review-verzoek Judge.me'];
+  function trkWhen(d){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', weekday:'short', day:'numeric', month:'numeric' }) + ' ' + hhmm(d) }
+  function trkDate(d, wd){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(LOC(), wd ? { timeZone:'Europe/Madrid', weekday:'short', day:'numeric', month:'numeric' } : { timeZone:'Europe/Madrid', day:'numeric', month:'numeric' }) }
+  function trkSteps(o){
+    var m = o.mrw || {}, live = m.mode === 'live', now = Date.now();
+    var f = (live && m.fulfill_status === 'done') || o.fulfillment === 'FULFILLED' || o.fulfillment === 'PARTIALLY_FULFILLED';
+    var fAt = m.fulfilled_at || null, bad = live && (m.fulfill_status === 'error' || m.fulfill_status === 'skipped');
+    var late = f && !m.delivered_at && fAt && now - new Date(fAt) > 7 * 864e5;
+    var rv = fAt ? new Date(new Date(fAt).getTime() + 5 * 864e5) : null, lab = o.label_at || m.created_at || null;
+    var st = [
+      { s: live || f ? 'ok' : 'no', at: live ? lab : null, info: live && m.numero_envio ? 'MRW ' + m.numero_envio + (m.colli ? ' · ' + pl(+m.colli, '{0} collo', '{0} colli') : '') : f ? T('etiket via de MRW-app in Shopify') + (o.tracking && o.tracking.length ? ' · ' + o.tracking[0] : '') : '' },
+      { s: f || m.track_desc || m.delivered_at ? 'ok' : 'no', at: fAt, info: m.track_desc && !m.delivered_at ? String(m.track_desc).toLowerCase() : !f && live && m.fulfill_at ? T('MRW haalt op op {0}', trkDate(m.fulfill_at, true)) : '' },
+      { s: f ? 'ok' : bad ? 'bad' : 'no', at: fAt, info: bad ? T('LET OP: niet als verzonden gemarkeerd') : !f && live && m.fulfill_at ? T('mail gepland {0}', trkDate(m.fulfill_at, true) + ' 18:05') : '' },
+      { s: m.delivered_at ? 'ok' : late ? 'bad' : 'no', at: m.delivered_at || null, info: late ? T('LET OP: 7+ dagen onderweg') : '' },
+      { s: rv && rv < now ? 'ok' : 'no', at: null, info: rv ? T(rv < now ? 'Door Judge.me verstuurd, ca. {0}' : 'Judge.me verstuurt hem rond {0}', trkDate(rv)) : T('Judge.me, ca. 5 dagen na verzending') }
+    ];
+    for (var i = 0; i < st.length; i++) if (st[i].s !== 'ok') { if (st[i].s === 'no' && (i === 0 || st[i - 1].s === 'ok')) st[i].s = 'now'; break; }
+    return st;
+  }
+  function trkStage(st){ var n = 0; while (n < st.length && st[n].s === 'ok') n++; return n }
+  function trkBad(st){ return st.some(function(x){ return x.s === 'bad' }) }
+  function viewTrack(title){
+    main.innerHTML = '<div class="whead"><div><div class="kick">' + T('Logistiek') + '</div><h1>' + escH(title) + '</h1><p class="lead">' + T('Elke verzending van etiket tot aflevering en review. Klik op een verzending: rechts zie je de stappen en open je het duplicaat verzendetiket, de pakbon of de verzendbevestiging.') + '</p></div>'
+      + '<form class="wsearch" id="sf" role="search"><input id="so" type="search" aria-label="' + T('Ordernummer of klantnaam') + '" placeholder="' + T('Zoek op ordernummer, klant, plaats of MRW-nummer') + '" autocomplete="off"><button class="btn" type="submit">' + T('Zoeken') + '</button></form></div>'
+      + '<section class="panel wfun"><div class="pgrow"><h2 id="th">' + T('Verzendingen') + '</h2><span class="wupd"><span id="tu" role="status"></span><button type="button" class="btn sec" id="trf">' + T('Vernieuwen') + '</button></span></div><div class="tfil" id="tf"></div></section>'
+      + '<div class="work" id="work"><section class="panel" id="tp" tabindex="-1"><div class="msgl">' + T('Orders ophalen…') + '</div></section>'
+      + '<aside id="wc" hidden><div class="wcx"><button type="button" class="btn sec" id="wx">' + T('Sluiten') + ' ×</button></div><section class="panel" id="td"></section><div id="res"></div></aside></div>';
+    res = document.getElementById('res');
+    var $ = function(i){ return document.getElementById(i) }, tp = $('tp'), tf = $('tf'), td = $('td'), wc = $('wc'), so = $('so'), rf = $('trf');
+    var list = [], next = 0, done = false, busy = false, fil = 'all', q = '', srv = null, srvQ = '', page = 0, PER = 15, cur = '';
+    function norm(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase() }
+    function hay(o){ return norm([o.name, o.customer, o.city, o.mrw && o.mrw.numero_envio, (o.tracking || []).join(' ')].join(' ')).replace(/\s+/g, ' ') }
+    function base(){ return srv || list }
+    function rows(){
+      return base().filter(function(o){
+        if (q && !srv && hay(o).indexOf(norm(q)) === -1 && hay(o).replace(/ /g, '').indexOf(norm(q).replace(/\s+/g, '')) === -1) return false;
+        if (fil === 'all') return true;
+        var st = trkSteps(o); return fil === 'bad' ? trkBad(st) : !trkBad(st) && trkStage(st) === +fil;
+      });
+    }
+    function drawFil(){
+      var c = { all: list.length, bad: 0 }; for (var i = 1; i <= 5; i++) c[i] = 0;
+      list.forEach(function(o){ var st = trkSteps(o); if (trkBad(st)) c.bad++; else { var n = trkStage(st); if (n) c[n]++ } });
+      var opts = [['all', T('Alle')]].concat(TRK.map(function(t, i){ return [String(i + 1), T(t)] })).concat([['bad', T('Let op')]]);
+      tf.innerHTML = opts.map(function(x){ return '<button type="button" class="pill" data-f="' + x[0] + '" aria-pressed="' + (fil === x[0] ? 'true' : 'false') + '">' + escH(x[1]) + ' · ' + (c[x[0]] || 0) + '</button>' }).join('');
+      $('th').textContent = T('Verzendingen') + ' (' + list.length + (done ? '' : '+') + ')';
+      tf.querySelectorAll('.pill').forEach(function(b){ b.onclick = function(){ fil = b.getAttribute('data-f'); page = 0; drawFil(); draw() } });
+    }
+    function dots(st){ return '<span class="tdots" role="img" aria-label="' + escH(T('{0} van 5 stappen', trkStage(st))) + '">' + st.map(function(x){ return '<i class="' + x.s + '"></i>' }).join('') + '</span>' }
+    function last(st){
+      for (var i = 0; i < st.length; i++) if (st[i].s === 'bad') return '<span class="tag alert">' + escH(st[i].info || T('Let op')) + '</span>';
+      var n = trkStage(st); if (!n) return '<span class="tag">' + T('Nog geen etiket') + '</span>';
+      var x = st[n - 1], nx = st[n];
+      return '<span class="tag done">' + T(TRK[n - 1]) + '</span>' + (x.at ? '<br><small>' + escH(trkWhen(x.at)) + '</small>' : '') + (nx && nx.info ? '<br><small>' + escH(nx.info) + '</small>' : '');
+    }
+    function dropNav(){ var x = tp.querySelector('.pgr'); if (x) x.remove() }
+    function draw(){
+      var r = rows(), pages = Math.max(1, Math.ceil(r.length / PER)); if (page > pages - 1) page = pages - 1;
+      var from = page * PER, d = r.slice(from, from + PER), more = from + PER < r.length || (!srv && !done);
+      if (!d.length) { tp.innerHTML = '<div class="msgl">' + escH(q ? T('Geen verzendingen gevonden voor “{0}”.', q) : T('Geen verzendingen in deze stap.')) + '</div>' + (!srv && !done ? '<div class="pgr"><span></span><button type="button" class="sec" data-n="1">' + T('Ouder') + ' ›</button></div>' : ''); }
+      else tp.innerHTML = '<div class="tblw"><table class="list trk"><thead><tr><th>' + T('Order') + '</th><th class="nthc"><span class="vh">' + T('Hoeveelste bestelling') + '</span></th><th>' + T('Klant') + '</th><th>' + T('MRW-trackingnummer') + '</th><th>' + T('Voortgang') + '</th><th>' + T('Laatste stap') + '</th><th><span class="vh">' + T('Openen') + '</span></th></tr></thead><tbody>'
+        + d.map(function(o, i){ var st = trkSteps(o), m = o.mrw || {};
+            return '<tr class="or' + (o.name === cur ? ' on' : '') + '" data-k="' + (from + i) + '"><td><b style="color:#3B2F24">' + escH(o.name) + '</b></td><td class="nthc">' + nthDot(o) + '</td>'
+              + '<td>' + escH(o.customer || '') + addrMark(o) + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small></td>'
+              + '<td>' + escH(m.mode === 'live' && m.numero_envio ? m.numero_envio : (o.tracking && o.tracking[0]) || '—') + '</td><td>' + dots(st) + '</td><td>' + last(st) + '</td>'
+              + '<td class="r"><button type="button" data-o="' + (from + i) + '">' + T('Openen') + '</button></td></tr>';
+          }).join('') + '</tbody></table></div>'
+        + (pages > 1 || more ? '<div class="pgr"><button type="button" class="sec" data-n="-1"' + (page === 0 ? ' disabled' : '') + '>‹ ' + T('Nieuwer') + '</button><span>' + T('Pagina {0} · orders {1}–{2}', page + 1, from + 1, from + d.length) + '</span><button type="button" class="sec" data-n="1"' + (more ? '' : ' disabled') + '>' + T('Ouder') + ' ›</button></div>' : '');
+      tp.querySelectorAll('tr.or').forEach(function(tr){ tr.onclick = function(){ openDet(r[+tr.getAttribute('data-k')]) } });
+      tp.querySelectorAll('.pgr button').forEach(function(b){ b.onclick = function(){ go(+b.getAttribute('data-n'), b) } });
+    }
+    function go(dir, b){
+      if (busy) return;
+      if (dir > 0 && !srv && !done && rows().length <= (page + 1) * PER) {
+        busy = true; b.disabled = true; b.textContent = T('Laden…');
+        var had = rows().length;
+        more(3).then(function(){ busy = false; drawFil(); if (rows().length > had) page++; else toast(T('Geen oudere orders gevonden.')); draw(); top() })
+          .catch(function(e){ busy = false; if (String(e && e.message) !== 'session') toast(tx(e.message) || T('Geen verbinding. Probeer het opnieuw.')); draw() });
+        return;
+      }
+      page = Math.max(0, page + dir); draw(); top();
+    }
+    function top(){ var r = tp.getBoundingClientRect(); if (r.top < 0) tp.scrollIntoView({ block:'start', behavior:'smooth' }) }
+    function more(tries){
+      return mrwPost({ action:'recent', labels:true, skip: next || 0 }).then(function(j){
+        if (j && j.mode) setMode(j.mode);
+        if (!j || j.ok !== true) throw new Error((j && j.reply) || 'De orders konden niet worden opgehaald.');
+        var seen = {}; list.forEach(function(o){ seen[o.name] = 1 });
+        (j.orders || []).forEach(function(o){ if (!seen[o.name]) { seen[o.name] = 1; list.push(o) } });
+        next = j.next || null; if (!next) done = true;
+        // filter of zoekopdracht nog leeg op deze pagina: nog een ronde
+        if (!done && tries > 1 && rows().length < (page + 1) * PER + 1) return more(tries - 1);
+      });
+    }
+    function openDet(o){
+      cur = o.name; wc.hidden = false; $('work').classList.add('two'); res.innerHTML = '';
+      tp.querySelectorAll('tr.or').forEach(function(tr){ tr.classList.toggle('on', tr.querySelector('b').textContent === cur) });
+      var st = trkSteps(o), live = !!(o.mrw && o.mrw.mode === 'live');
+      td.setAttribute('aria-label', T('Stappen en documenten van {0}', o.name));
+      td.innerHTML = '<h2>' + escH(o.name) + (o.customer ? ' · ' + escH(o.customer) : '') + '</h2><div class="who">' + escH([o.city, o.country].filter(Boolean).join(', ')) + '</div>'
+        + '<ol class="tline">' + st.map(function(x, i){ return '<li class="' + x.s + '"><span class="b" aria-hidden="true"></span><div><b>' + T(TRK[i]) + '</b>' + (x.at && x.s === 'ok' ? '<small>' + escH(trkWhen(x.at)) + '</small>' : '') + (x.info ? '<small>' + escH(x.info) + '</small>' : '') + '</div></li>' }).join('') + '</ol>'
+        + '<h3>' + T('Documenten') + '</h3><div class="tdocs"><button type="button" class="btn sec" data-d="dup"' + (live ? '' : ' disabled title="' + escH(T('Geen MRW-etiket uit ons eigen systeem')) + '"') + '>' + T('Duplicaat verzendetiket') + '</button>'
+        + '<button type="button" class="btn sec" data-d="pak">' + T('Pakbon') + '</button><button type="button" class="btn sec" data-d="confirm">' + T('Verzendbevestiging') + '</button></div>'
+        + '<div class="note">' + T('Een duplicaat verzendetiket gaat nooit opnieuw naar MRW.') + '</div>';
+      td.querySelectorAll('.tdocs button').forEach(function(b){ b.onclick = function(){
+        var k = b.getAttribute('data-d');
+        if (k === 'pak') return printPackingSlip(o.name, b, o.nth);
+        res.innerHTML = ''; addMrwCard(o.name, k); var c = res.firstElementChild; if (c) c.scrollIntoView({ block:'nearest', behavior:'smooth' });
+      } });
+      wc.scrollIntoView({ block:'nearest' });
+    }
+    $('wx').onclick = function(){ wc.hidden = true; $('work').classList.remove('two'); res.innerHTML = ''; cur = ''; tp.querySelectorAll('tr.on').forEach(function(t){ t.classList.remove('on') }) };
+    // typen filtert meteen de geladen verzendingen; Zoeken/Enter zoekt ook in oudere orders (Shopify via dewi-mrw)
+    so.oninput = function(){ var v = so.value.trim(); v = v.length > 1 ? v : ''; if (v !== q) { q = v; if (srv && v !== srvQ) srv = null; page = 0; draw() } };
+    $('sf').onsubmit = function(e){
+      e.preventDefault(); var v = so.value.trim(); if (!v) return so.focus();
+      if (v.length < 2) return toast('Typ minstens 2 letters van de klantnaam.');
+      q = v; page = 0; var local = rows();
+      if (local.length) { draw(); if (local.length === 1) openDet(local[0]); return }
+      tp.innerHTML = '<div class="msgl">' + T('Zoeken…') + '</div>';
+      mrwPost({ action:'recent', q: v.replace(/^#/, '') }).then(function(j){
+        if (j && j.mode) setMode(j.mode);
+        if (!j || j.ok !== true) throw new Error((j && j.reply) || 'De orders konden niet worden opgehaald.');
+        srv = (j.orders || []).filter(function(o){ return (o.mrw && o.mrw.mode === 'live') || o.fulfillment === 'FULFILLED' || o.fulfillment === 'PARTIALLY_FULFILLED' }); srvQ = v;
+        draw(); if (srv.length === 1) openDet(srv[0]);
+      }).catch(function(e){ if (String(e && e.message) !== 'session') tp.innerHTML = '<div class="msgl">' + escH(/fetch|network/i.test(String(e && e.message)) ? T('Geen verbinding. Probeer het opnieuw.') : tx(e.message)) + '</div>' });
+    };
+    function load(){
+      rf.disabled = true; $('tu').textContent = T('Bijwerken…');
+      var keep = list.length > 50 ? 3 : 1; list = []; next = 0; done = false;
+      more(keep).then(function(){
+        rf.disabled = false; $('tu').textContent = T('Bijgewerkt {0}', hhmm(Date.now())); drawFil(); draw();
+        if (cur) { var o = null; base().forEach(function(x){ if (x.name === cur) o = x }); if (o && !res.innerHTML) openDet(o) }
+      }).catch(function(e){ rf.disabled = false; if (String(e && e.message) === 'session') return; var t = /fetch|network/i.test(String(e && e.message)) ? T('Geen verbinding. Probeer het opnieuw.') : tx(e.message); $('tu').textContent = t; if (!list.length) tp.innerHTML = '<div class="msgl">' + escH(t) + '</div>' });
+    }
+    rf.onclick = load;
+    // na een actie in een kaart (opnieuw mailen e.d.) de stappen bijwerken
+    shipChanged = function(){ if (tp.isConnected) load() };
+    drawFil(); load();
+    if (innerWidth > 900) so.focus({ preventScroll:true });
   }
 
   // ---- verzendingen
