@@ -476,6 +476,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Voortgang", "Progreso", "Progress"],
     ["Laatste stap", "Último paso", "Last step"],
     ["Documenten", "Documentos", "Documents"],
+    ["Verzendetiket", "Etiqueta de envío", "Shipping label"],
     ["Verzendetiket geprint", "Etiqueta impresa", "Label printed"],
     ["MRW onderweg", "MRW en camino", "MRW in transit"],
     ["Verzendbevestiging verzonden", "Confirmación de envío enviada", "Shipping confirmation sent"],
@@ -2657,7 +2658,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       td.setAttribute('aria-label', T('Stappen en documenten van {0}', o.name));
       td.innerHTML = '<button type="button" class="tx" aria-label="' + T('Sluiten') + '" title="' + T('Sluiten') + '">×</button><h2>' + escH(o.name) + (o.customer ? ' · ' + escH(o.customer) : '') + '</h2><div class="who">' + escH([o.city, o.country].filter(Boolean).join(', ')) + '</div>'
         + '<ol class="tline">' + st.map(function(x, i){ return '<li class="t-' + x.s + '"><span class="b" aria-hidden="true"></span><div><b>' + T(TRK[i]) + '</b>' + (x.at && x.s === 'ok' ? '<small>' + escH(trkWhen(x.at)) + '</small>' : '') + (x.info ? '<small>' + escH(x.info) + '</small>' : '') + '</div></li>' }).join('') + '</ol>'
-        + '<h3>' + T('Documenten') + '</h3><div class="tdocs"><button type="button" class="btn sec" data-d="dup"' + (live ? '' : ' disabled title="' + escH(T('Geen MRW-etiket uit ons eigen systeem')) + '"') + '>' + T('Duplicaat verzendetiket') + '</button>'
+        + '<h3>' + T('Documenten') + '</h3><div class="tdocs"><button type="button" class="btn sec" data-d="dup"' + (live ? '' : ' disabled title="' + escH(T('Geen MRW-etiket uit ons eigen systeem')) + '"') + '>' + T('Verzendetiket') + '</button>'
         + '<button type="button" class="btn sec" data-d="pak">' + T('Pakbon') + '</button><button type="button" class="btn sec" data-d="confirm">' + T('Verzendbevestiging') + '</button></div>'
         + '<div class="note">' + T('Een duplicaat verzendetiket gaat nooit opnieuw naar MRW.') + '</div>';
       td.querySelector('.tx').onclick = closeDet;
