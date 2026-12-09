@@ -1462,7 +1462,10 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   // echtheidszegel (koper), zelfde bestand als in de footer van homedecobali.es
   var SLIP_SEAL = 'https://cdn.shopify.com/s/files/1/0972/0568/2502/files/Zegel_licht.png?v=1787320909&width=240';
   var SLIP_LOGO = 'https://res.cloudinary.com/dkujwmni2/image/upload/w_600,f_png/4349_mocca_ldd9gu.png';
-  var SLIP_CSS = '@page{size:A4;margin:15mm}html,body{margin:0;background:#fff;color:#000;font-family:Georgia,"Times New Roman",serif;font-size:11pt}'
+  // marge zit in de pagina zelf (Rick 09-12): @page-marge werd genegeerd als Chrome op Márgenes "Ninguno" stond.
+  // Buitentabel: thead/tfoot herhalen 15 mm wit boven/onder op elke pagina, cel-padding 15 mm links/rechts.
+  var SLIP_CSS = '@page{size:A4;margin:0}html,body{margin:0;padding:0;background:#fff;color:#000;font-family:Georgia,"Times New Roman",serif;font-size:11pt}'
+    + 'table.pg{width:100%;border-collapse:collapse}table.pg>thead>tr>td,table.pg>tfoot>tr>td,table.pg>tbody>tr>td{padding:0 15mm;border:0}table.pg .sp{height:15mm}'
     + '.ps .hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #000;padding-bottom:4mm}'
     + '.ps .lg{display:block;height:20mm;width:auto}.ps .fr{text-align:right;font-size:9pt;line-height:1.4}'
     + '.ps h1{font-weight:normal;font-size:18pt;letter-spacing:2px;margin:8mm 0 5mm}'
@@ -1491,7 +1494,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         setTimeout(function(){ w.focus(); w.print(); }, 150);
         setTimeout(function(){ if (printing) done() }, 60000);
       };
-      fr.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><title>' + escH(orderName) + '</title><style>' + SLIP_CSS + '</style></head><body>' + packingSlipHTML(j.order, nth) + '</body></html>';
+      fr.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><title>' + escH(orderName) + '</title><style>' + SLIP_CSS + '</style></head><body><table class="pg"><thead><tr><td><div class="sp"></div></td></tr></thead><tfoot><tr><td><div class="sp"></div></td></tr></tfoot><tbody><tr><td>' + packingSlipHTML(j.order, nth) + '</td></tr></tbody></table></body></html>';
     }).catch(function(e){ reset(); if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
   }
 
