@@ -412,6 +412,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Bijv. winkel open 10:00-13:30", "P. ej. tienda abierta 10:00-13:30", "E.g. shop open 10:00-13:30"],
     ["Laatst gemaakte etiketten", "Últimas etiquetas creadas", "Latest labels"],
     ["Laatste verzendingen", "Últimos envíos", "Latest shipments"],
+    ["Geen oudere orders gevonden.", "No se encontraron pedidos más antiguos.", "No older orders found."],
     ["Etiket {0}", "Etiqueta {0}", "Label {0}"],
     ["besteld {0}", "pedido {0}", "ordered {0}"],
     ["mail gepland {0}", "correo previsto {0}", "email planned {0}"],
@@ -2537,6 +2538,9 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     function pagedList(el, q, empty, test){
       // 08-12 (Rick): zonder zoektekst eerst de etiketten, laatst gemaakte bovenaan; bij de verzendbevestiging daarna de oudere verzonden orders
       var PER = 10, st = { all: [], next: null, done: false, page: 0, busy: false, labels: !!kind && !q };
+      // 09-12 (Rick): bladerknoppen staan onder de tabel, niet erin (zaten gepropt in de hoek van het tabelkader)
+      function dropNav(){ var x = el.nextElementSibling; if (x && x.classList.contains('pgr')) x.parentNode.removeChild(x) }
+      dropNav();
       function rows(){ return st.all.filter(test || fits) }
       function fetchMore(tries){
         var body = { action:'recent' }; if (q) body.q = q; if (st.labels) { body.labels = true; body.skip = st.next || 0 } else if (st.next) body.after = st.next;
@@ -2551,6 +2555,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         });
       }
       function render(){
+        dropNav();
         var list = rows(), pages = Math.ceil(list.length / PER);
         if (!list.length) { el.className = 'msgl'; el.textContent = tx(empty); return; }
         if (st.page > pages - 1) st.page = Math.max(0, pages - 1);
@@ -2561,19 +2566,21 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         nav.innerHTML = '<button type="button" class="sec" data-n="-1"' + (st.page === 0 ? ' disabled' : '') + '>‹ ' + T('Nieuwer') + '</button>'
           + '<span>' + T('Pagina {0} · orders {1}–{2}', st.page + 1, from + 1, from + slice.length) + '</span>'
           + '<button type="button" class="sec" data-n="1"' + (more ? '' : ' disabled') + '>' + T('Ouder') + ' ›</button>';
-        el.appendChild(nav);
+        el.parentNode.insertBefore(nav, el.nextSibling);
         nav.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ go(+b.getAttribute('data-n')) } });
       }
       function go(d){
         if (st.busy) return;
         st.page = Math.max(0, st.page + d);
         if (d > 0 && rows().length <= st.page * PER && !st.done) {
-          st.busy = true; var bt = el.querySelector('.pgr button[data-n="1"]'); if (bt) { bt.disabled = true; bt.textContent = T('Laden…'); }
-          fetchMore(4).then(function(){ st.busy = false; render() }).catch(function(e){ st.busy = false; st.page -= d; if (String(e && e.message) !== 'session') toast(e.message || 'Geen verbinding. Probeer het opnieuw.'); render() });
+          st.busy = true; var bt = el.nextElementSibling && el.nextElementSibling.querySelector('button[data-n="1"]'); if (bt) { bt.disabled = true; bt.textContent = T('Laden…'); }
+          fetchMore(4).then(function(){ st.busy = false; var p0 = st.page; render(); if (st.page === p0) top(); else toast(T('Geen oudere orders gevonden.')) }).catch(function(e){ st.busy = false; st.page -= d; if (String(e && e.message) !== 'session') toast(e.message || 'Geen verbinding. Probeer het opnieuw.'); render() });
           return;
         }
-        render();
+        render(); top();
       }
+      // na bladeren naar het begin van de lijst, zodat je ziet dat de pagina wisselde
+      function top(){ var r = el.getBoundingClientRect(); if (r.top < 0) el.scrollIntoView({ block:'start', behavior:'smooth' }) }
       fetchMore(4).then(render).catch(function(e){ if (String(e && e.message) !== 'session') { el.className = 'msgl'; el.textContent = /fetch|network/i.test(String(e && e.message)) ? T('Geen verbinding. Probeer het opnieuw.') : (tx(e.message) || T('De orders konden niet worden opgehaald.')); } });
     }
     function showList(el, list, opt){
