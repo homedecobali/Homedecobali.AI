@@ -601,8 +601,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Facturen ophalen… {0} van {1}", "Cargando facturas… {0} de {1}", "Loading invoices… {0} of {1}"],
     ["Samenvoegen van de facturen lukt nu niet. Klik in de lijst op een factuurnummer om die factuur los te openen en te printen, of probeer het zo nog eens.", "Ahora no se pueden unir las facturas. Pulsa un número de factura en la lista para abrirla e imprimirla por separado, o inténtalo de nuevo en un momento.", "The invoices cannot be combined right now. Click an invoice number in the list to open and print it separately, or try again shortly."],
     ["De facturen konden niet worden opgehaald. Vraag de lijst opnieuw op en probeer het nog eens.", "No se pudieron cargar las facturas. Vuelve a pedir la lista e inténtalo otra vez.", "The invoices could not be loaded. Request the list again and retry."],
-    ["Meer dan 6e bestelling van deze klant", "Más de 6 pedidos de este cliente", "More than 6 orders from this customer"],
-    ["{0}e bestelling van deze klant", "Pedido n.º {0} de este cliente", "Order no. {0} from this customer"],
+    ["{0} bestellingen van deze klant", "{0} pedidos de este cliente", "{0} orders from this customer"],
     ["Ophalen…", "Cargando…", "Loading…"],
     ["Pakbon", "Albarán", "Packing slip"],
     ["De order kon niet worden opgehaald.", "No se pudo cargar el pedido.", "The order could not be loaded."],
@@ -1416,12 +1415,13 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     };
     fr.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>' + SHIP_CSS + '</style></head><body>' + pages.join('') + '</body></html>';
   }
-  // hoeveelste bestelling van de klant (02-12): 1e niet gemarkeerd, 2 = koper, 3 = espresso, 4+ = espresso met koperen rand
-  function nthDot(n){
-    n = Number(n) || 0;
+  // 09-12 (Rick): bolletje = totaal aantal orders van de klant (o.norders), op elke order van die klant gelijk; 1 = geen bolletje.
+  // 2 = koper, 3 = espresso, 4+ = espresso met koperen rand. o.nth (hoeveelste) blijft alleen voor de bedankregel op de pakbon.
+  function nthDot(o){
+    var n = Number(o && (o.norders || o.nth)) || 0;
     if (n < 2) return '';
-    var lbl = n >= 7 ? '7+' : String(n);
-    var tip = n >= 7 ? T('Meer dan 6e bestelling van deze klant') : T('{0}e bestelling van deze klant', n);
+    var lbl = String(n);
+    var tip = T('{0} bestellingen van deze klant', n);
     return '<span class="nth n' + (n === 2 ? '2' : n === 3 ? '3' : 'x') + '" title="' + tip + '" aria-label="' + tip + '">' + lbl + '</span>';
   }
 
@@ -2234,7 +2234,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
             var dy = dayOf(o), flag = o.fulfillment === 'PARTIALLY_FULFILLED' ? T('Deels verzonden') : o.mrw && o.mrw.mode === 'live' ? T('LET OP: er is al een etiket, {0}', o.mrw.numero_envio || '') : '';
             return '<tr class="or' + (o.name === cur ? ' on' : '') + '" data-o="' + i + '"><td><button type="button" class="exp" aria-expanded="false" aria-label="' + T('Artikelen tonen') + ' ' + escH(o.name) + '">▸</button></td>'
               + '<td><b style="color:#3B2F24">' + escH(o.name) + '</b><br><small>' + (q || only ? '<i class="wdot" style="--day:' + BACK[dy][0] + '"></i>' + dayName(dy) + ' · ' : '') + escH(new Date(o.date).toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit' }) + ' ' + hhmm(o.date)) + (dy === 6 ? ' · ' + pl(ageDays(o.date), '{0} werkdag', '{0} werkdagen') : '') + '</small></td>'
-              + '<td class="nthc">' + nthDot(o.nth) + '</td><td>' + escH(o.customer || '') + addrMark(o) + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small>' + (flag ? '<br><span class="tag alert">' + escH(flag) + '</span>' : '') + (sameAs(o.name).length ? '<br><span class="tag same">' + T('Kan samen met {0}', escH(sameAs(o.name).map(function(x){ return x.name }).join(', '))) + '</span>' : '') + '</td>'
+              + '<td class="nthc">' + nthDot(o) + '</td><td>' + escH(o.customer || '') + addrMark(o) + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small>' + (flag ? '<br><span class="tag alert">' + escH(flag) + '</span>' : '') + (sameAs(o.name).length ? '<br><span class="tag same">' + T('Kan samen met {0}', escH(sameAs(o.name).map(function(x){ return x.name }).join(', '))) + '</span>' : '') + '</td>'
               + '<td style="white-space:nowrap"><b style="color:#3B2F24">' + escH(eur(o.total)) + '</b>' + (o.items == null ? '' : '<br><small>' + pl(o.items, '{0} artikel', '{0} artikelen') + '</small>') + (o.financial === 'PARTIALLY_REFUNDED' ? '<br><small>' + T('deels terugbetaald') + '</small>' : '') + '</td>'
               + '<td class="r"><button type="button" class="lb">' + T('Etiket') + '</button></td><td class="r"><button type="button" class="sec pk">' + T('Pakbon') + '</button></td></tr>';
           }).join('') + '</tbody></table></div>' : '<div class="msgl">' + T(q ? 'Niet gevonden bij de onverzonden orders. Klik op Zoeken om in alle orders te kijken.' : list.length ? 'Geen orders op deze dag.' : 'Alle betaalde webshoporders zijn verzonden of hebben een etiket.') + '</div>')
@@ -2551,7 +2551,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         var s = opt.status(o);
         var pay = o.financial && o.financial !== 'PAID' ? ' · ' + ({ PENDING:T('nog niet betaald'), EXPIRED:T('betaling verlopen'), REFUNDED:T('terugbetaald'), PARTIALLY_REFUNDED:T('deels terugbetaald'), AUTHORIZED:T('geautoriseerd') }[o.financial] || String(o.financial).toLowerCase()) : '';
         return '<tr><td><b style="color:#3B2F24">' + escH(o.name) + '</b><br><small>' + (o.label_at ? escH(T('Etiket {0}', when(o.label_at))) + '<br>' + escH(o.date ? T('besteld {0}', when(o.date).slice(0, 5)) : '') : escH(when(o.date))) + escH(pay) + '</small></td>'
-          + '<td class="nthc">' + nthDot(o.nth) + '</td>'
+          + '<td class="nthc">' + nthDot(o) + '</td>'
           + '<td>' + escH(o.customer || '') + addrMark(o) + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small></td>'
           + (opt.sum ? '<td style="white-space:nowrap"><b style="color:#3B2F24">' + escH(eur(o.total)) + '</b>' + (o.items == null ? '' : '<br><small>' + escH(pl(o.items, '{0} artikel', '{0} artikelen')) + '</small>') + '</td>' : '')
           + '<td><span class="tag ' + s[1] + '">' + escH(s[0]) + '</span></td>'
