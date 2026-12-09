@@ -70,7 +70,7 @@ h2{margin:0 0 6px;font-size:22px;font-weight:normal;color:var(--hdb-espresso)}
 .panel{background:var(--hdb-cream);border:1px solid var(--hdb-border);padding:24px}
 .cols{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
 .cols>.wide{flex:999 1 560px;min-width:0}.cols>.side{flex:1 1 500px;min-width:0}
-.cols.ship>.wide{flex:1 1 420px}.cols.ship>.side{flex:1.6 1 720px}.cols.ship table.list .tag{white-space:nowrap}
+.cols.ship>.wide{flex:0 1 380px}.cols.ship>.side{flex:1 1 760px}.cols.ship table.list .tag{white-space:nowrap}@media (max-width:1439px){.cols.ship table.list .tag{white-space:normal}}@media (max-width:1180px){.cols.ship>.wide{flex:1 1 100%}}/* 09-12 Rick: zoekpaneel smal, lijst rechts krijgt de rest zodat Pakbon niet wegvalt */
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
 .card h2{font-size:24px}
 .card .live{font-size:15px;color:var(--hdb-brand);margin:6px 0 10px;min-height:22px}
@@ -630,6 +630,14 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Deze order is al verzonden met MRW {0}. Ontving de klant de verzendbevestiging niet? Dan stuur ik dezelfde mail nog een keer naar {1}.", "Este pedido ya se envió con MRW {0}. ¿El cliente no recibió la confirmación? Entonces envío el mismo correo otra vez a {1}.", "This order has already been shipped with MRW {0}. Did the customer not receive the confirmation? Then I will send the same email again to {1}."],
     ["het e-mailadres op de order", "el correo del pedido", "the email address on the order"],
     ["Duplicaat verzendbevestiging versturen", "Enviar duplicado de la confirmación", "Send duplicate confirmation"],
+    ["Opnieuw mailen", "Reenviar por correo", "Email again"],
+    ["Open in venster", "Abrir en ventana", "Open in window"],
+    ["Voorbeeld laden…", "Cargando vista previa…", "Loading preview…"],
+    ["Aan", "Para", "To"],
+    ["Onderwerp", "Asunto", "Subject"],
+    ["Dit is een voorbeeld; er is niets verstuurd.", "Esto es una vista previa; no se ha enviado nada.", "This is a preview; nothing was sent."],
+    ["Het venster werd geblokkeerd door de browser. Sta pop-ups toe voor deze site en probeer het opnieuw.", "El navegador bloqueó la ventana. Permite ventanas emergentes para este sitio e inténtalo de nuevo.", "The browser blocked the window. Allow pop-ups for this site and try again."],
+    ["Het voorbeeld kon niet worden geladen.", "No se pudo cargar la vista previa.", "The preview could not be loaded."],
     ["<b>LET OP</b>: het automatisch afhandelen van deze order is mislukt, dus de klant heeft nog geen verzendbevestiging. Met deze knop wordt de order nu als verzonden gemarkeerd in Shopify met het MRW-nummer en krijgt de klant de mail.", "<b>ATENCIÓN</b>: el procesamiento automático de este pedido ha fallado, así que el cliente aún no tiene confirmación. Con este botón el pedido se marca ahora como enviado en Shopify con el número MRW y el cliente recibe el correo.", "<b>WARNING</b>: automatic processing of this order failed, so the customer has no shipping confirmation yet. This button marks the order as shipped in Shopify with the MRW number now, and the customer gets the email."],
     ["Verzendbevestiging alsnog versturen", "Enviar la confirmación ahora", "Send the confirmation now"],
     ["De klant heeft nog geen verzendbevestiging gekregen, dus een duplicaat kan nog niet. De verzendbevestiging gaat vanzelf om 18:05 op de werkdag na het maken van het verzendetiket. Je hoeft niets te doen.", "El cliente aún no ha recibido la confirmación, así que todavía no hay duplicado. La confirmación sale sola a las 18:05 del día laborable siguiente a crear la etiqueta. No tienes que hacer nada.", "The customer has not received a confirmation yet, so there is nothing to duplicate. The confirmation goes out by itself at 18:05 on the working day after the label is made. You do not need to do anything."],
@@ -1552,7 +1560,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         var liveL = (j.shipments || []).filter(function(x){ return x.mode === 'live' }), failSh = liveL[0] && (liveL[0].fulfill_status === 'error' || liveL[0].fulfill_status === 'skipped');
         if (o.cancelled) kindNote = '<div class="warn">' + T('Deze order is geannuleerd; er gaat geen verzendbevestiging uit.') + '</div>';
         else if (shipped) kindNote = '<div class="note">' + T('Deze order is al verzonden met MRW {0}. Ontving de klant de verzendbevestiging niet? Dan stuur ik dezelfde mail nog een keer naar {1}.', '<b>' + escH(o.tracking.join(', ')) + '</b>', escH(o.email || T('het e-mailadres op de order'))) + '</div>'
-          + '<div class="acts"><button type="button" class="cf">' + T('Duplicaat verzendbevestiging versturen') + '</button><span class="prog"></span></div>';
+          + '<div class="acts"><button type="button" class="cf">' + T('Opnieuw mailen') + '</button><button type="button" class="sec pv">' + T('Open in venster') + '</button><span class="prog"></span></div>';
         else if (failSh) kindNote = '<div class="warn">' + T('<b>LET OP</b>: het automatisch afhandelen van deze order is mislukt, dus de klant heeft nog geen verzendbevestiging. Met deze knop wordt de order nu als verzonden gemarkeerd in Shopify met het MRW-nummer en krijgt de klant de mail.') + '</div>'
           + '<div class="acts"><button type="button" class="cf">' + T('Verzendbevestiging alsnog versturen') + '</button><span class="prog"></span></div>';
         else if (liveL.length) kindNote = '<div class="note">' + T('De klant heeft nog geen verzendbevestiging gekregen, dus een duplicaat kan nog niet. De verzendbevestiging gaat vanzelf om 18:05 op de werkdag na het maken van het verzendetiket. Je hoeft niets te doen.') + '</div>';
@@ -1597,6 +1605,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       if (go){ go.onclick = function(){ create(go) }; st.extra = []; st.addrOk = false; extraForm(bultoForm(d.kg || 1)) }
       var to11 = m.querySelector('.to11'); if (to11) to11.onclick = function(){ kind = ''; TITLE = T('Verzendetiket MRW'); blocked = false; show(j) };
       var cf = m.querySelector('.cf'); if (cf) cf.onclick = function(){ confirmNow(cf) };
+      var pv = m.querySelector('.pv'); if (pv) pv.onclick = function(){ previewMail(pv) };
       if (kind !== 'dup') m.querySelectorAll('.ships button').forEach(function(b){ if (kind === 'confirm') b.style.display = 'none' });
       
     }
@@ -1704,6 +1713,26 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         else if (x.l || x.b || x.h) return 'Vul' + at + ' lengte, breedte en hoogte in (1 tot 300 cm).';
       }
       return met && met < r.length ? 'Vul de afmetingen bij alle colli in, of bij geen enkele.' : '';
+    }
+    // 09-12 (Rick): verzendbevestiging bekijken in een eigen venster; de mail wordt gebouwd maar niet verstuurd
+    function previewMail(btn){
+      if (st.busy) return;
+      var w = window.open('', '_blank');
+      if (!w){ m.querySelector('.res').innerHTML = '<div class="warn">' + T('Het venster werd geblokkeerd door de browser. Sta pop-ups toe voor deze site en probeer het opnieuw.') + '</div>'; return; }
+      try { w.document.write('<!doctype html><meta charset="utf-8"><title>' + escH(st.order.name) + '</title><p style="font:16px Georgia,serif;color:#3B2F24;padding:24px">' + escH(T('Voorbeeld laden…')) + '</p>'); } catch (e) {}
+      st.busy = true; btn.disabled = true;
+      var prog = m.querySelector('.prog'); if (prog) prog.textContent = T('Bezig…');
+      var end = function(){ st.busy = false; btn.disabled = false; if (prog) prog.textContent = ''; };
+      mrwPost({ action:'lookup', confirm:true, preview:true, order: st.order.name }).then(function(j){
+        end();
+        if (!j.ok || !j.html){ try { w.close() } catch (e) {} m.querySelector('.res').innerHTML = '<div class="warn">' + escH(tx(j.reply) || T('Het voorbeeld kon niet worden geladen.')) + '</div>'; return; }
+        var bar = '<div style="font:14px/1.5 Georgia,serif;background:#3B2F24;color:#F8F2E8;padding:12px 20px;position:sticky;top:0;z-index:9">'
+          + '<b>' + escH(T('Aan')) + ':</b> ' + escH(j.to || '') + ' &nbsp;·&nbsp; <b>' + escH(T('Onderwerp')) + ':</b> ' + escH(j.subject || '')
+          + '<br><small style="opacity:.8">' + escH(T('Dit is een voorbeeld; er is niets verstuurd.')) + '</small></div>';
+        var html = String(j.html);
+        html = /<body[^>]*>/i.test(html) ? html.replace(/<body[^>]*>/i, function(b){ return b + bar }) : bar + html;
+        try { w.document.open(); w.document.write(html); w.document.close(); w.document.title = (j.subject || st.order.name); } catch (e) {}
+      }).catch(function(e){ end(); try { w.close() } catch (x) {} if (e && e.message === 'session') return; m.querySelector('.res').innerHTML = '<div class="warn">' + T('Geen verbinding. Probeer het opnieuw.') + '</div>' });
     }
     function confirmNow(btn){
       if (st.busy) return; st.busy = true; btn.disabled = true;
