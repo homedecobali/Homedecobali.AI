@@ -2462,27 +2462,44 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     res = document.getElementById('res');
     var ol = document.getElementById('ol'), oh = document.getElementById('oh'), rf = document.getElementById('orf');
     function day(d){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', weekday:'short', day:'numeric', month:'numeric' }) + ' ' + hhmm(d) }
-    function say(t){ ol.className = 'msgl'; ol.textContent = tx(t) }
+    // 09-12 (Rick): bladeren per 10, zoals bij de duplicaat-pagina's; knoppen onder de tabel
+    var PER = 10, page = 0, list = [], note = null;
+    function dropNav(){ var x = ol.nextElementSibling; if (x && x.classList.contains('pgr')) x.parentNode.removeChild(x) }
+    function say(t){ dropNav(); ol.className = 'msgl'; ol.textContent = tx(t) }
+    function draw(){
+      dropNav();
+      var pages = Math.max(1, Math.ceil(list.length / PER)); if (page > pages - 1) page = pages - 1; if (page < 0) page = 0;
+      var from = page * PER, slice = list.slice(from, from + PER);
+      ol.className = 'tblw';
+      ol.innerHTML = (note ? '<div class="msgl">' + escH(tx(note)) + '</div>' : '')
+        + '<table class="list"><thead><tr><th>' + T('Order') + '</th><th>' + T('Klant') + '</th><th>' + T('MRW-trackingnummer') + '</th><th>' + T('Etiket geprint') + '</th><th>' + T('Verzendbevestiging') + '</th><th><span class="vh">' + T('Openen') + '</span></th></tr></thead><tbody>' + slice.map(function(o, i){
+          return '<tr><td><b style="color:#3B2F24">' + escH(o.name) + '</b></td>'
+            + '<td>' + escH(o.customer || '') + addrMark(o) + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small></td>'
+            + '<td>' + escH(o.numero_envio) + '<br><small>' + escH(o.colli) + ' ' + T('colli') + '' + (o.combined ? '<br>' + T('samen met {0}', escH(o.combined.filter(function(n){ return n !== o.name }).join(', '))) : '') + '</small></td>'
+            + '<td>' + escH(day(o.created_at)) + (o.created_by ? '<br><small>' + escH(o.created_by) + '</small>' : '') + '</td>'
+            + '<td><span class="tag' + (o.alert ? ' alert' : '') + '">' + escH(tx(o.status)) + '</span></td>'
+            + '<td class="r"><button type="button" data-k="' + (from + i) + '">' + T('Openen') + '</button></td></tr>';
+        }).join('') + '</tbody></table>';
+      ol.querySelectorAll('button[data-k]').forEach(function(b){ b.onclick = function(){ res.innerHTML = ''; addMrwCard(list[+b.getAttribute('data-k')].name, 'confirm'); window.scrollTo(0, 0); } });
+      if (list.length > PER) {
+        var nav = document.createElement('div'); nav.className = 'pgr';
+        nav.innerHTML = '<button type="button" class="sec" data-n="-1"' + (page === 0 ? ' disabled' : '') + '>‹ ' + T('Nieuwer') + '</button>'
+          + '<span>' + T('Pagina {0} · orders {1}–{2}', page + 1, from + 1, from + slice.length) + '</span>'
+          + '<button type="button" class="sec" data-n="1"' + (page >= pages - 1 ? ' disabled' : '') + '>' + T('Ouder') + ' ›</button>';
+        ol.parentNode.insertBefore(nav, ol.nextSibling);
+        nav.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ page += +b.getAttribute('data-n'); draw(); var r = ol.getBoundingClientRect(); if (r.top < 0) ol.scrollIntoView({ block:'start', behavior:'smooth' }) } });
+      }
+    }
     function load(){
       rf.disabled = true; oh.textContent = T('Onderhanden'); say('Orders ophalen…');
       mrwPost({ action:'recent', open:true }).then(function(j){
         rf.disabled = false;
         if (j && j.mode) setMode(j.mode);
         if (!j || j.ok !== true || j.kind !== 'open') return say((j && j.reply) || 'Het overzicht kon niet worden opgehaald. Probeer het opnieuw.');
-        var list = j.orders || [];
+        list = j.orders || []; note = j.note || null;
         oh.textContent = pl(list.length, 'Onderhanden: {0} order', 'Onderhanden: {0} orders');
         if (!list.length) return say('Niets onderhanden. Voor elk geprint MRW-etiket is de verzendbevestiging verstuurd.');
-        ol.className = 'tblw';
-        ol.innerHTML = (j.note ? '<div class="msgl">' + escH(tx(j.note)) + '</div>' : '')
-          + '<table class="list"><thead><tr><th>' + T('Order') + '</th><th>' + T('Klant') + '</th><th>' + T('MRW-trackingnummer') + '</th><th>' + T('Etiket geprint') + '</th><th>' + T('Verzendbevestiging') + '</th><th><span class="vh">' + T('Openen') + '</span></th></tr></thead><tbody>' + list.map(function(o, i){
-            return '<tr><td><b style="color:#3B2F24">' + escH(o.name) + '</b></td>'
-              + '<td>' + escH(o.customer || '') + addrMark(o) + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small></td>'
-              + '<td>' + escH(o.numero_envio) + '<br><small>' + escH(o.colli) + ' ' + T('colli') + '' + (o.combined ? '<br>' + T('samen met {0}', escH(o.combined.filter(function(n){ return n !== o.name }).join(', '))) : '') + '</small></td>'
-              + '<td>' + escH(day(o.created_at)) + (o.created_by ? '<br><small>' + escH(o.created_by) + '</small>' : '') + '</td>'
-              + '<td><span class="tag' + (o.alert ? ' alert' : '') + '">' + escH(tx(o.status)) + '</span></td>'
-              + '<td class="r"><button type="button" data-k="' + i + '">' + T('Openen') + '</button></td></tr>';
-          }).join('') + '</tbody></table>';
-        ol.querySelectorAll('button[data-k]').forEach(function(b){ b.onclick = function(){ res.innerHTML = ''; addMrwCard(list[+b.getAttribute('data-k')].name, 'confirm'); window.scrollTo(0, 0); } });
+        draw();
       }).catch(function(e){ rf.disabled = false; if (String(e && e.message) !== 'session') say('Geen verbinding. Probeer het opnieuw.') });
     }
     rf.onclick = load;
