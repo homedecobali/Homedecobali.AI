@@ -939,6 +939,21 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Alle creditfacturen: zowel op PIN- als op contante betalingen", "Todas las rectificativas: de pagos con tarjeta y en efectivo", "All credit invoices: for both card and cash payments"],
     ["Credit facturen (CRE-FS-HDB) = álle creditfacturen van de winkel, dus zowel van PIN- als van contante betalingen.", "Rectificativas (CRE-FS-HDB) = todas las rectificativas de la tienda, tanto de pagos con tarjeta como en efectivo.", "Credit invoices (CRE-FS-HDB) = all credit invoices from the store, for both card and cash payments."],
     ["Facturen per pagina", "Facturas por página", "Invoices per page"],
+    ["Winkelfacturen PIN", "Facturas de tienda con tarjeta", "Store invoices card"],
+    ["Winkelfacturen contant", "Facturas de tienda en efectivo", "Store invoices cash"],
+    ["Online facturen", "Facturas online", "Online invoices"],
+    ["Kassa BellaFlow · betaald met PIN", "Caja BellaFlow · pagado con tarjeta", "BellaFlow till · paid by card"],
+    ["Kassa BellaFlow · contant betaald", "Caja BellaFlow · pagado en efectivo", "BellaFlow till · paid in cash"],
+    ["Facturen van de webshop", "Facturas de la tienda online", "Webshop invoices"],
+    ["Winkelfacturen die met PIN zijn betaald (FS-HDB), met hun creditnota’s.", "Facturas de tienda pagadas con tarjeta (FS-HDB), con sus rectificativas.", "Store invoices paid by card (FS-HDB), with their credit notes."],
+    ["Winkelfacturen die contant zijn betaald (FSE-HDB), met hun creditnota’s.", "Facturas de tienda pagadas en efectivo (FSE-HDB), con sus rectificativas.", "Store invoices paid in cash (FSE-HDB), with their credit notes."],
+    ["Alle facturen van de webshop, met hun creditnota’s.", "Todas las facturas de la tienda online, con sus rectificativas.", "All webshop invoices, with their credit notes."],
+    ["Alles", "Todo", "All"],
+    ["Alles selecteren of deselecteren", "Seleccionar o deseleccionar todo", "Select or deselect all"],
+    ["Factuur- of ordernummer", "N.º de factura o de pedido", "Invoice or order number"],
+    ["Bijv. FS-HDB-2026-0005 of 1887", "P. ej. FS-HDB-2026-0005 o 1887", "E.g. FS-HDB-2026-0005 or 1887"],
+    ["Wissen", "Borrar", "Clear"],
+    ["Geen facturen gevonden in deze lijst.", "No se han encontrado facturas en esta lista.", "No invoices found in this list."],
     ["Per pagina", "Por página", "Per page"],
     ["Kies een periode of vul een datumbereik in.", "Elige un periodo o indica un intervalo de fechas.", "Choose a period or enter a date range."],
     ["Zoek een of meer facturen op nummer.", "Busca una o varias facturas por número.", "Find one or more invoices by number."],
@@ -1328,7 +1343,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     m.innerHTML = '<h4>' + T('Facturen') + ' · <span class="tot"></span></h4>'
       + '<div class="meta">' + escH(job.by || '') + ' · ' + new Date(job.created_at).toLocaleString(LOC())
       + (rg.from ? ' · ' + T('factuurdatum') + ' ' + escH(nlDate(rg.from)) + (rg.to && rg.to !== rg.from ? ' ' + T('t/m') + ' ' + escH(nlDate(rg.to)) : '') : '') + '</div>'
-      + '<div class="tbl"><table><thead><tr><th></th><th>' + T('Nummer') + '</th><th>' + T('Datum') + '</th><th>' + T('Order') + '</th><th>' + T('Klant') + '</th><th>' + T('Bedrag') + '</th><th>' + T('Status') + '</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+      + '<div class="tbl"><table><thead><tr><th><input type="checkbox" class="all" aria-label="' + T('Alles selecteren of deselecteren') + '" title="' + T('Alles selecteren of deselecteren') + '"></th><th>' + T('Nummer') + '</th><th>' + T('Datum') + '</th><th>' + T('Order') + '</th><th>' + T('Klant') + '</th><th>' + T('Bedrag') + '</th><th>' + T('Status') + '</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
       + '<div class="acts"><button type="button" class="go">' + T('Printen') + '</button><button type="button" class="sec open">' + T('Openen als PDF') + '</button><span class="prog"></span></div>'
       + (expired ? '<div class="note">' + T('Deze lijst is verlopen (de PDF-links zijn een uur geldig). Vraag de lijst opnieuw op.') + '</div>' : '')
       + (noPdf ? '<div class="note">'+pl(noPdf, '{0} document zonder PDF: die kan niet geprint worden.', '{0} documenten zonder PDF: die kunnen niet geprint worden.')+'</div>' : '')
@@ -1344,15 +1359,20 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       tot.textContent = pl(job.invoices.length, '{0} document, {1} te printen ({2})', '{0} documenten, {1} te printen ({2})', sel.length, eur(sum));
       go.textContent = T('Printen') + ' (' + sel.length + ')';
       go.disabled = op.disabled = busy || expired || !sel.length;
+      var can = job.invoices.filter(function(x){ return !!x.pdf }).length;
+      all.disabled = !can; all.checked = can > 0 && sel.length === can; all.indeterminate = sel.length > 0 && sel.length < can;
       job.invoices.forEach(function(x,i){
         var tr = m.querySelector('tr[data-i="'+i+'"]');
-        tr.className = (x.pdf && x.off !== true) ? '' : 'off';
+        tr.className = x.pdf ? '' : 'off'; // alleen zonder PDF grijs; niet aangevinkt = gewoon zichtbaar
+        var cb = tr.querySelector('input[type=checkbox]'); if (cb) cb.checked = !!(x.pdf && x.off !== true);
         tr.querySelector('.st').textContent = invStatus(x);
       });
     }
-    m.querySelectorAll('input[type=checkbox]').forEach(function(cb){
+    var all = m.querySelector('thead input.all');
+    m.querySelectorAll('tbody input[type=checkbox]').forEach(function(cb){
       cb.onchange = function(){ job.invoices[+cb.getAttribute('data-i')].off = !cb.checked; upd(); saveStaff(); };
     });
+    all.onchange = function(){ var on = all.checked; job.invoices.forEach(function(x){ if (x.pdf) x.off = !on }); upd(); saveStaff(); };
     function build(){
       var sel = picked(), key = sel.map(function(x){ return x.id }).join(',');
       if (cache.key === key && cache.url) return Promise.resolve({ url: cache.url, sel: sel });
@@ -1964,11 +1984,9 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       ['search','Zoeken op naam','Bijv. Kanawa of portavelas'],
       ['help','Etiketprinter instellen','DYMO LabelWriter 450 Turbo · testetiket'] ] },
     { id:'inv', perm:'invoices', label:'Admin', tip:'Facturen opzoeken en printen: webshop en winkel (A4)', items:[
-      ['period','Facturen printen per periode','Vandaag, deze week, deze maand, van – t/m'],
-      ['number','Factuur printen op factuurnummer','Webshop of winkel (FS-… of FSE-…)'],
-      ['order','Facturen printen op ordernummer','Alle documenten van een order'],
-      ['web','Laatste online facturen printen','Nieuwste facturen van de webshop'],
-      ['kassa','Laatste winkelfacturen printen','Kassa BellaFlow · contant en PIN'] ] },
+      ['pin','Winkelfacturen PIN','Kassa BellaFlow · betaald met PIN'],
+      ['cash','Winkelfacturen contant','Kassa BellaFlow · contant betaald'],
+      ['web','Online facturen','Facturen van de webshop'] ] },
     { id:'rev', perm:'reviews', label:'Reviews', tip:'Reviews bekijken, verbergen en beantwoorden', items:[
       ['all','Alle reviews','Alle reviews, nieuwste eerst'],
       ['hidden','Verborgen','Niet op de site: 1-2 sterren, klachten of handmatig verborgen'],
@@ -3052,97 +3070,105 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     document.getElementById('rq').onsubmit = function(e){ e.preventDefault(); q = document.getElementById('rqv').value.trim(); page = 1; load(); };
     load();
   }
+  // ---- Facturen (10-12, Rick): drie lijsten — Winkel PIN, Winkel contant, Online. Zonder filter alles (nieuwste eerst, gepagineerd);
+  // filter op Vandaag / Gisteren / Deze week / Deze maand / Van t/m, zoeken op factuur- of ordernummer binnen de lijst.
   function viewInv(sub, title){
-    var body = '';
-    if (sub === 'period') body = '<div class="pills" id="pp">'
-      + [['today','Vandaag'],['yesterday','Gisteren'],['this_week','Deze week'],['last_week','Vorige week'],['this_month','Deze maand'],['last_month','Vorige maand']].map(function(p){ return '<button type="button" class="pill" data-p="' + p[0] + '" aria-pressed="false">' + T(p[1]) + '</button>' }).join('')
+    var CAT = { pin:{ channel:'kassa', pay:'pin' }, cash:{ channel:'kassa', pay:'contant' }, web:{ channel:'web' } };
+    var cat = CAT[sub] || CAT.pin;
+    var leads = { pin:'Winkelfacturen die met PIN zijn betaald (FS-HDB), met hun creditnota’s.', cash:'Winkelfacturen die contant zijn betaald (FSE-HDB), met hun creditnota’s.', web:'Alle facturen van de webshop, met hun creditnota’s.' };
+    var body = '<div class="pills" id="pp" role="group" aria-label="' + T('Toon periode') + '">'
+      + [['all','Alles'],['today','Vandaag'],['yesterday','Gisteren'],['this_week','Deze week'],['this_month','Deze maand']].map(function(p, i){ return '<button type="button" class="pill" data-p="' + p[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + T(p[1]) + '</button>' }).join('')
       + '</div><form class="f" id="ir"><label>' + T('Van') + '<input id="d1" type="date" required></label><label>' + T('T/m') + '<input id="d2" type="date"></label><button class="btn sec" type="submit">' + T('Toon periode') + '</button>'
-      + '<label class="chk"><input id="iu" type="checkbox"> ' + T('Alleen nog niet geprint') + '</label></form>';
-    if (sub === 'number') body = '<form class="f" id="in" style="margin-top:0"><label>' + T('Factuurnummer(s)') + '<input id="iv" type="text" placeholder="' + T('F-HDB-2026-…, FS-HDB-2026-… of FSE-HDB-2026-…') + '" autocomplete="off" required style="min-width:320px"></label><button class="btn" type="submit">' + T('Zoeken') + '</button></form><div class="hint">' + T('Meerdere nummers scheiden met een komma of spatie. Alleen het volgnummer kan ook.') + '</div>';
-    if (sub === 'order') body = '<form class="f" id="in" style="margin-top:0"><label>' + T('Ordernummer(s)') + '<input id="iv" type="text" placeholder="' + T('1878 of #HDB26-1878') + '" autocomplete="off" required style="min-width:320px"></label><button class="btn" type="submit">' + T('Zoeken') + '</button></form>';
-    if (sub === 'kassa') body = '<div class="pills" id="kf" role="group" aria-label="' + T('Soort factuur') + '">'
-      + [['all','Alle winkelfacturen'],['pin','PIN facturen (FS-HDB)'],['cash','Contante facturen (FSE-HDB)'],['credit','Credit facturen (CRE-FS-HDB)']].map(function(k, i){ return '<button type="button" class="pill" data-k="' + k[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '"' + (k[0] === 'credit' ? ' title="' + T('Alle creditfacturen: zowel op PIN- als op contante betalingen') + '" aria-describedby="crnote"' : '') + '>' + T(k[1]) + '</button>' }).join('')
-      + '</div><div class="hint" id="crnote" style="margin-top:8px">' + T('Credit facturen (CRE-FS-HDB) = álle creditfacturen van de winkel, dus zowel van PIN- als van contante betalingen.') + '</div>';
-    if (sub === 'web' || sub === 'kassa') body += '<div class="pgrow"' + (sub === 'kassa' ? ' style="margin-top:14px"' : '') + '><div class="pills" id="ln10" role="group" aria-label="' + T('Facturen per pagina') + '"><span class="pglbl">' + T('Per pagina') + '</span>'
+      + '<label class="chk"><input id="iu" type="checkbox"> ' + T('Alleen nog niet geprint') + '</label></form>'
+      + '<form class="f" id="iq"><label>' + T('Factuur- of ordernummer') + '<input id="iv" type="text" placeholder="' + T('Bijv. FS-HDB-2026-0005 of 1887') + '" autocomplete="off" style="min-width:300px"></label><button class="btn sec" type="submit">' + T('Zoeken') + '</button><button class="btn sec" type="button" id="ix" hidden>' + T('Wissen') + '</button></form>'
+      + '<div class="pgrow" style="margin-top:14px"><div class="pills" id="ln10" role="group" aria-label="' + T('Facturen per pagina') + '"><span class="pglbl">' + T('Per pagina') + '</span>'
       + [10, 25, 50].map(function(k){ return '<button type="button" class="pill" data-n="' + k + '" aria-pressed="' + (k === 25 ? 'true' : 'false') + '">' + k + '</button>' }).join('')
       + '</div><div class="pager" id="pgtop"></div></div>';
-    var leads = { period:'Kies een periode of vul een datumbereik in.', number:'Zoek een of meer facturen op nummer.', order:'Alle facturen en creditnota’s van een order.', web:'De nieuwste facturen van de webshop.', kassa:'De nieuwste facturen uit de winkel (BellaFlow), contant en PIN.' };
-    main.innerHTML = headHTML('Admin', title, leads[sub]) + '<div class="panel">' + body + '<div id="iprog" class="hint"></div></div>';
-    var prog = document.getElementById('iprog');
-    function run(inp, done){
-      if (res) res.innerHTML = ''; // nieuwe keuze = nieuwe lijst, niet stapelen onder de vorige (Rick 10-12)
-      prog.textContent = T('Facturen ophalen…');
-      return staffDirect('find_invoices', inp, 'Facturen').then(function(j){
-        prog.textContent = '';
-        if (j.print_job && j.print_job.invoices && j.print_job.invoices.length) { addInvoiceJob(j.print_job); if (done) done(j.print_job); return; }
-        if (done) done(null);
-        var t = j.tool || {};
-        toast(t.error ? String(t.error) : (t.not_found_numbers && t.not_found_numbers.length ? 'Niet gevonden: ' + t.not_found_numbers.join(', ') : t.not_found_orders && t.not_found_orders.length ? 'Geen facturen voor order ' + t.not_found_orders.join(', ') : 'Geen facturen gevonden.'));
-      }).catch(function(e){ prog.textContent = ''; if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
+    main.innerHTML = headHTML('Admin', title, leads[sub] || leads.pin) + '<div class="panel">' + body + '<div id="iprog" class="hint"></div></div>';
+    var prog = document.getElementById('iprog'), iu = document.getElementById('iu'), iv = document.getElementById('iv'), ix = document.getElementById('ix');
+    var st = { period:'all', from:'', to:'', q:[], per:25, page:1 }, total = 0, busy = false, again = false;
+    function ensureRes(){ if (!res) { res = document.createElement('div'); res.id = 'res'; main.appendChild(res); } return res; }
+    function input(){
+      var o = { latest: st.per, channel: cat.channel };
+      if (cat.pay) o.pay = cat.pay;
+      if (st.q.length) {
+        var inv = [], ord = [];
+        st.q.forEach(function(x){ var u = x.replace(/^#/, '').toUpperCase(); if (/^\d+$/.test(u) || /^HDB\d/.test(u)) ord.push(u); else inv.push(u); });
+        if (inv.length) o.invoice_numbers = inv; if (ord.length) o.order_numbers = ord;
+        return o;
+      }
+      if (st.period === 'range') { o.date_from = st.from; o.date_to = st.to || st.from; }
+      else if (st.period !== 'all') o.period = st.period;
+      if (iu.checked) o.only_unprinted = true;
+      if (st.page > 1) o.offset = (st.page - 1) * st.per;
+      return o;
     }
-    if (sub === 'period') {
-      var iu = document.getElementById('iu');
-      document.querySelectorAll('#pp .pill').forEach(function(b){ b.onclick = function(){
-        document.querySelectorAll('#pp .pill').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false') });
-        var inp = { period: b.getAttribute('data-p') }; if (iu.checked) inp.only_unprinted = true; run(inp);
+    function pagerHTML(){
+      var pages = Math.max(1, Math.ceil(total / st.per)), page = st.page;
+      if (!total || st.q.length) return '';
+      var from = (page - 1) * st.per + 1, to = Math.min(total, page * st.per);
+      var nums = [], lo = Math.max(1, page - 2), hi = Math.min(pages, lo + 4); lo = Math.max(1, hi - 4);
+      if (lo > 1) nums.push(1); if (lo > 2) nums.push('…');
+      for (var i = lo; i <= hi; i++) nums.push(i);
+      if (hi < pages - 1) nums.push('…'); if (hi < pages) nums.push(pages);
+      return '<span class="pginfo">' + T('{0}–{1} van {2}', from, to, total) + '</span>'
+        + '<button type="button" class="pgb" data-p="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + ' aria-label="' + T('Vorige pagina') + '">‹ ' + T('Vorige') + '</button>'
+        + nums.map(function(x){ return x === '…' ? '<span class="pgdots">…</span>' : '<button type="button" class="pgb' + (x === page ? ' cur' : '') + '" data-p="' + x + '"' + (x === page ? ' aria-current="page"' : '') + '>' + x + '</button>' }).join('')
+        + '<button type="button" class="pgb" data-p="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + ' aria-label="' + T('Volgende pagina') + '">' + T('Volgende') + ' ›</button>';
+    }
+    function drawPager(){
+      var html = pagerHTML();
+      document.getElementById('pgtop').innerHTML = html;
+      if (html) { var b = document.createElement('div'); b.id = 'pgbot'; b.className = 'pager pgbot'; b.innerHTML = html; ensureRes().appendChild(b); }
+      document.querySelectorAll('.pager .pgb').forEach(function(btn){ btn.onclick = function(){
+        var p = +btn.getAttribute('data-p'); if (p < 1 || p === st.page) return;
+        st.page = p; load(); if (btn.closest('.pgbot')) document.getElementById('pgtop').scrollIntoView({ block:'center' });
       } });
-      document.getElementById('ir').onsubmit = function(e){ e.preventDefault();
-        var a = document.getElementById('d1').value, z = document.getElementById('d2').value;
-        if (!a) return; if (z && z < a) { toast('De einddatum ligt voor de begindatum.'); return; }
-        document.querySelectorAll('#pp .pill').forEach(function(x){ x.setAttribute('aria-pressed','false') });
-        var inp = { date_from: a, date_to: z || a }; if (iu.checked) inp.only_unprinted = true; run(inp);
-      };
     }
-    if (sub === 'number' || sub === 'order') {
-      var iv = document.getElementById('iv'); iv.focus();
-      document.getElementById('in').onsubmit = function(e){ e.preventDefault();
-        var list = iv.value.split(/[\s,;]+/).filter(Boolean).slice(0, 50); if (!list.length) return;
-        run(sub === 'number' ? { invoice_numbers: list } : { order_numbers: list });
-      };
+    function load(){
+      if (busy) { again = true; return; } busy = true;
+      ensureRes().innerHTML = ''; document.getElementById('pgtop').innerHTML = '';
+      prog.textContent = T('Facturen ophalen…');
+      staffDirect('find_invoices', input(), 'Facturen').then(function(j){
+        prog.textContent = '';
+        var job = j.print_job && j.print_job.invoices && j.print_job.invoices.length ? j.print_job : null;
+        total = job ? (+job.found || job.invoices.length) : 0;
+        if (!job && st.page > 1 && !st.q.length) { st.page = 1; busy = false; return load(); }
+        if (!job) {
+          var t = j.tool || {};
+          ensureRes().innerHTML = '<div class="panel msgl">' + escH(t.error ? String(t.error) : T('Geen facturen gevonden in deze lijst.')) + '</div>';
+          return;
+        }
+        // zonder filter staat niets aangevinkt; met een periode of zoekopdracht alles (aan/uit via het vinkje bovenaan de kolom)
+        if (st.period === 'all' && !st.q.length) job.invoices.forEach(function(x){ x.off = true });
+        addInvoiceJob(job);
+        drawPager();
+      }).catch(function(e){ prog.textContent = ''; if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); })
+        .then(function(){ busy = false; if (again) { again = false; load(); } });
     }
-    if (sub === 'web' || sub === 'kassa') {
-      // filter op soort (winkel: PIN = FS, contant = FSE, credit = CRE-FS) + paginering (10/25/50 per pagina, standaard 25)
-      var KF = { all:{}, pin:{ pay:'pin', kind:'factura' }, cash:{ pay:'contant', kind:'factura' }, credit:{ kind:'rectificativa' } };
-      var kind = 'all', per = 25, page = 1, total = 0, busy = false;
-      var pagerHTML = function(){
-        var pages = Math.max(1, Math.ceil(total / per));
-        if (!total) return '';
-        var from = (page - 1) * per + 1, to = Math.min(total, page * per);
-        var nums = [], lo = Math.max(1, page - 2), hi = Math.min(pages, lo + 4); lo = Math.max(1, hi - 4);
-        if (lo > 1) nums.push(1); if (lo > 2) nums.push('…');
-        for (var i = lo; i <= hi; i++) nums.push(i);
-        if (hi < pages - 1) nums.push('…'); if (hi < pages) nums.push(pages);
-        return '<span class="pginfo">' + T('{0}–{1} van {2}', from, to, total) + '</span>'
-          + '<button type="button" class="pgb" data-p="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + ' aria-label="' + T('Vorige pagina') + '">‹ ' + T('Vorige') + '</button>'
-          + nums.map(function(x){ return x === '…' ? '<span class="pgdots">…</span>' : '<button type="button" class="pgb' + (x === page ? ' cur' : '') + '" data-p="' + x + '"' + (x === page ? ' aria-current="page"' : '') + '>' + x + '</button>' }).join('')
-          + '<button type="button" class="pgb" data-p="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + ' aria-label="' + T('Volgende pagina') + '">' + T('Volgende') + ' ›</button>';
-      };
-      var drawPager = function(){
-        var html = pagerHTML();
-        var top = document.getElementById('pgtop'); if (top) top.innerHTML = html;
-        if (res) { var b = document.getElementById('pgbot'); if (!b) { b = document.createElement('div'); b.id = 'pgbot'; b.className = 'pager pgbot'; } b.innerHTML = html; res.appendChild(b); }
-        document.querySelectorAll('.pager .pgb').forEach(function(btn){ btn.onclick = function(){ var p = +btn.getAttribute('data-p'); if (p >= 1 && p !== page) { page = p; go(); var t = document.getElementById('pgtop'); if (btn.closest('.pgbot') && t) t.scrollIntoView({ block:'center' }); } } });
-      };
-      var go = function(){
-        if (busy) return; busy = true;
-        var o = { latest: per, channel: sub }, f = KF[kind] || {}; for (var k in f) o[k] = f[k];
-        if (page > 1) o.offset = (page - 1) * per;
-        if (res) res.innerHTML = '';
-        run(o, function(job){
-          busy = false;
-          total = job ? (+job.found || job.invoices.length) : 0;
-          if (!job && page > 1) { page = 1; return go(); }
-          drawPager();
-        }).then(function(){ busy = false });
-      };
-      var pills = document.querySelectorAll('#ln10 .pill');
-      pills.forEach(function(b){ b.onclick = function(){ pills.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false') }); per = +b.getAttribute('data-n'); page = 1; go(); } });
-      var kps = document.querySelectorAll('#kf .pill');
-      kps.forEach(function(b){ b.onclick = function(){ kps.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false') }); kind = b.getAttribute('data-k'); page = 1; go(); } });
-      go();
-    }
-
+    function pressPeriod(p){ document.querySelectorAll('#pp .pill').forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-p') === p ? 'true' : 'false') }) }
+    function clearSearch(){ st.q = []; iv.value = ''; ix.hidden = true; }
+    document.querySelectorAll('#pp .pill').forEach(function(b){ b.onclick = function(){
+      st.period = b.getAttribute('data-p'); st.page = 1; clearSearch(); pressPeriod(st.period);
+      document.getElementById('d1').value = ''; document.getElementById('d2').value = ''; load();
+    } });
+    document.getElementById('ir').onsubmit = function(e){ e.preventDefault();
+      var a = document.getElementById('d1').value, z = document.getElementById('d2').value;
+      if (!a) return; if (z && z < a) { toast('De einddatum ligt voor de begindatum.'); return; }
+      st.period = 'range'; st.from = a; st.to = z || a; st.page = 1; clearSearch(); pressPeriod(''); load();
+    };
+    iu.onchange = function(){ if (st.q.length) return; st.page = 1; load(); };
+    document.getElementById('iq').onsubmit = function(e){ e.preventDefault();
+      var list = iv.value.split(/[\s,;]+/).filter(Boolean).slice(0, 50);
+      if (!list.length) { if (st.q.length) { clearSearch(); st.page = 1; load(); } return; }
+      st.q = list; st.page = 1; ix.hidden = false; load();
+    };
+    ix.onclick = function(){ clearSearch(); st.page = 1; load(); };
+    var pills = document.querySelectorAll('#ln10 .pill');
+    pills.forEach(function(b){ b.onclick = function(){ pills.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false') }); st.per = +b.getAttribute('data-n'); st.page = 1; load(); } });
+    load();
   }
+
 
   if (staff) startApp(); else { if (location.hash && location.hash !== '#/') history.replaceState(null, '', location.pathname + '#/'); showLogin(need2fa ? T('2FA staat aan voor jouw account. Log hier in met je e-mailadres en wachtwoord; daarna vragen we de code uit je app.') : ''); }
 })();
