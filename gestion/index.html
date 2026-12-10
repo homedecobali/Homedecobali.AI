@@ -523,6 +523,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["{0} collo", "{0} bulto", "{0} parcel"],
     ["{0} colli", "{0} bultos", "{0} parcels"],
     ["MRW haalt op op {0}", "MRW recoge el {0}", "MRW collects on {0}"],
+    ["wacht op de eerste MRW-status (10:20, 14:20, 18:20, 22:20)", "esperando el primer estado de MRW (10:20, 14:20, 18:20, 22:20)", "waiting for the first MRW status (10:20, 14:20, 18:20, 22:20)"],
     ["etiket via de MRW-app in Shopify", "etiqueta desde la app MRW de Shopify", "label from the MRW app in Shopify"],
     ["eigen reviewsysteem · klant heeft een review geschreven", "sistema de reseñas propio · el cliente ha escrito una reseña", "own review system · customer has written a review"],
     ["eigen reviewsysteem · verstuurd, nog geen review", "sistema de reseñas propio · enviada, aún sin reseña", "own review system · sent, no review yet"],
@@ -2627,7 +2628,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   // 10-12 (Rick): Judge.me is weg. Review-verzoek = echte status uit hdb_review_invites (RPC hdb_mrw_labels -> mrw.review_*):
   // klaargezet door Verzendbevestiging Klant, verstuurd door CUSTSERV Review Uitnodiging (dagelijks 10:35, 2 dagen na MRW-aflevering).
   // Documenten via de bestaande kaarten (dup / confirm) en printPackingSlip.
-  var TRK = ['Verzendetiket geprint', 'MRW onderweg', 'Verzendbevestiging verzonden', 'MRW afgeleverd', 'Review-verzoek'];
+  // 10-12 (Rick): volgorde = echte volgorde. MRW haalt op -> 18:05 verzendbevestiging + Shopify verzonden -> MRW-scans (onderweg) -> afgeleverd -> review.
+  var TRK = ['Verzendetiket geprint', 'Verzendbevestiging verzonden', 'MRW onderweg', 'MRW afgeleverd', 'Review-verzoek'];
   // MRW-incidenten in track_desc (Spaans): adres onjuist, afwezig, geweigerd, retour, incidentie, onbekend, schade/verlies, gesloten
   var TRK_PROB = /incorrect|ausente|rehus|devol|devuelt|incidenc|desconocid|siniestr|extravi|retenid|cerrado|no entregad|anulad|falta/;
   // eerste run van Review Uitnodiging (10:35 Madrid) zodra de levering 2 dagen oud is
@@ -2647,7 +2649,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   function trkDate(d, wd){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(LOC(), wd ? { timeZone:'Europe/Madrid', weekday:'short', day:'numeric', month:'numeric' } : { timeZone:'Europe/Madrid', day:'numeric', month:'numeric' }) }
   function trkSteps(o){
     var m = o.mrw || {}, live = m.mode === 'live', now = Date.now();
-    var f = (live && m.fulfill_status === 'done') || o.fulfillment === 'FULFILLED' || o.fulfillment === 'PARTIALLY_FULFILLED';
+    // 10-12 (Rick): eigen MRW-etiket = alleen fulfill_status telt (oude deelverzendingen in Shopify maken een open etiket niet 'verzonden')
+    var f = live ? m.fulfill_status === 'done' : (o.fulfillment === 'FULFILLED' || o.fulfillment === 'PARTIALLY_FULFILLED');
     var fAt = m.fulfilled_at || null, bad = live && (m.fulfill_status === 'error' || m.fulfill_status === 'skipped');
     var late = f && !m.delivered_at && fAt && now - new Date(fAt) > 7 * 864e5;
     // 10-12 (Rick): live MRW-status (agent MRW Afleverstatus) tonen na de verzendbevestiging; incidenten (bv. 04 adres onjuist) = Let op
@@ -2656,9 +2659,9 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     var lab = o.label_at || m.created_at || null;
     var st = [
       { s: live || f ? 'ok' : 'no', at: live ? lab : null, info: live && m.numero_envio ? 'MRW ' + m.numero_envio + (m.colli ? ' · ' + pl(+m.colli, '{0} collo', '{0} colli') : '') : f ? T('etiket via de MRW-app in Shopify') + (o.tracking && o.tracking.length ? ' · ' + o.tracking[0] : '') : '' },
-      { s: f || m.track_desc || m.delivered_at ? 'ok' : 'no', at: fAt, info: m.track_desc && !m.delivered_at ? String(m.track_desc).toLowerCase() : !f && live && m.fulfill_at ? T('MRW haalt op op {0}', trkDate(m.fulfill_at, true)) : '' },
-      { s: f ? 'ok' : bad ? 'bad' : 'no', at: fAt, info: bad ? T('LET OP: niet als verzonden gemarkeerd') : !f && live && m.fulfill_at ? T('mail gepland {0}', trkDate(m.fulfill_at, true) + ' 18:05') : '' },
-      { s: m.delivered_at ? 'ok' : late || prob ? 'bad' : 'no', at: m.delivered_at || null, info: prob ? T('LET OP: {0}', tdesc) : late ? T('LET OP: 7+ dagen onderweg') + (tdesc ? ' (' + tdesc + ')' : '') : f && tdesc ? 'MRW: ' + tdesc : '' },
+      { s: f ? 'ok' : bad ? 'bad' : 'no', at: fAt, info: bad ? T('LET OP: niet als verzonden gemarkeerd') : !f && live && m.fulfill_at ? T('MRW haalt op op {0}', trkDate(m.fulfill_at, true)) + ' · ' + T('mail gepland {0}', trkDate(m.fulfill_at, true) + ' 18:05') : '' },
+      { s: m.delivered_at || (f && tdesc && !prob) ? 'ok' : 'no', at: null, info: f && tdesc && !prob ? 'MRW: ' + tdesc : f && live && !m.delivered_at ? T('wacht op de eerste MRW-status (10:20, 14:20, 18:20, 22:20)') : '' },
+      { s: m.delivered_at ? 'ok' : late || prob ? 'bad' : 'no', at: m.delivered_at || null, info: prob ? T('LET OP: {0}', tdesc) : late ? T('LET OP: 7+ dagen onderweg') + (tdesc ? ' (' + tdesc + ')' : '') : '' },
       trkReview(m)
     ];
     for (var i = 0; i < st.length; i++) if (st[i].s !== 'ok') { if (st[i].s === 'no' && (i === 0 || st[i - 1].s === 'ok')) st[i].s = 'now'; break; }
@@ -2776,8 +2779,9 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     };
     function load(){
       rf.disabled = true; $('tu').textContent = T('Bijwerken…');
-      var keep = list.length > 50 ? 3 : 1; list = []; next = 0; done = false;
-      more(keep).then(function(){
+      // 10-12 (Rick): alle pagina's laden, zodat de tellers per stap alle verzendingen tellen (niet alleen de eerste 50)
+      list = []; next = 0; done = false;
+      (function all(n){ return more(1).then(function(){ if (!done && n > 1) return all(n - 1) }) })(40).then(function(){
         rf.disabled = false; $('tu').textContent = T('Bijgewerkt {0}', hhmm(Date.now())); drawFil(); draw();
         if (cur) { var o = null; base().forEach(function(x){ if (x.name === cur) o = x }); if (o && !res.innerHTML) openDet(o) }
       }).catch(function(e){ rf.disabled = false; if (String(e && e.message) === 'session') return; var t = /fetch|network/i.test(String(e && e.message)) ? T('Geen verbinding. Probeer het opnieuw.') : tx(e.message); $('tu').textContent = t; if (!list.length) tp.innerHTML = '<div class="msgl">' + escH(t) + '</div>' });
