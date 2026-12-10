@@ -3070,6 +3070,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     main.innerHTML = headHTML('Admin', title, leads[sub]) + '<div class="panel">' + body + '<div id="iprog" class="hint"></div></div>';
     var prog = document.getElementById('iprog');
     function run(inp, done){
+      if (res) res.innerHTML = ''; // nieuwe keuze = nieuwe lijst, niet stapelen onder de vorige (Rick 10-12)
       prog.textContent = T('Facturen ophalen…');
       return staffDirect('find_invoices', inp, 'Facturen').then(function(j){
         prog.textContent = '';
