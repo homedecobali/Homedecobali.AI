@@ -2632,11 +2632,10 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   var TRK = ['Verzendetiket geprint', 'Verzendbevestiging verzonden', 'MRW onderweg', 'MRW afgeleverd', 'Review-verzoek'];
   // MRW-incidenten in track_desc (Spaans): adres onjuist, afwezig, geweigerd, retour, incidentie, onbekend, schade/verlies, gesloten
   var TRK_PROB = /incorrect|ausente|rehus|devol|devuelt|incidenc|desconocid|siniestr|extravi|retenid|cerrado|no entregad|anulad|falta/;
-  // eerste run van Review Uitnodiging (10:35 Madrid) zodra de levering 2 dagen oud is
+  // 10-12 (Rick): per kalenderdag (Madrid) — bezorgd op dag X -> mee met de run van 10:35 op dag X+2 (RPC hdb_review_invites_due)
   function trkReviewDue(del){
     var t = new Date(new Date(del).getTime() + 2 * 864e5); if (isNaN(t)) return null;
-    var hm = t.toLocaleTimeString('en-GB', { timeZone:'Europe/Madrid', hour:'2-digit', minute:'2-digit', hour12:false });
-    return hm > '10:35' ? new Date(t.getTime() + 864e5) : t;
+    return t;
   }
   function trkReview(m){
     if (m.review_submitted_at) return { s:'ok', at: m.review_sent_at || m.review_submitted_at, info: T('eigen reviewsysteem · klant heeft een review geschreven') };
