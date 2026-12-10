@@ -513,15 +513,17 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["MRW onderweg", "MRW en camino", "MRW in transit"],
     ["Verzendbevestiging verzonden", "Confirmación de envío enviada", "Shipping confirmation sent"],
     ["MRW afgeleverd", "Entregado por MRW", "Delivered by MRW"],
-    ["Review-verzoek Judge.me", "Solicitud de reseña Judge.me", "Judge.me review request"],
+    ["Review-verzoek", "Solicitud de reseña", "Review request"],
     ["{0} van 5 stappen", "{0} de 5 pasos", "{0} of 5 steps"],
     ["{0} collo", "{0} bulto", "{0} parcel"],
     ["{0} colli", "{0} bultos", "{0} parcels"],
     ["MRW haalt op op {0}", "MRW recoge el {0}", "MRW collects on {0}"],
     ["etiket via de MRW-app in Shopify", "etiqueta desde la app MRW de Shopify", "label from the MRW app in Shopify"],
-    ["Door Judge.me verstuurd, ca. {0}", "Enviada por Judge.me, aprox. {0}", "Sent by Judge.me, approx. {0}"],
-    ["Judge.me verstuurt hem rond {0}", "Judge.me la enviará hacia el {0}", "Judge.me will send it around {0}"],
-    ["Judge.me, ca. 5 dagen na verzending", "Judge.me, aprox. 5 días después del envío", "Judge.me, approx. 5 days after shipping"],
+    ["eigen reviewsysteem · klant heeft een review geschreven", "sistema de reseñas propio · el cliente ha escrito una reseña", "own review system · customer has written a review"],
+    ["eigen reviewsysteem · verstuurd, nog geen review", "sistema de reseñas propio · enviada, aún sin reseña", "own review system · sent, no review yet"],
+    ["eigen reviewsysteem · gaat mee op {0} rond 10:35", "sistema de reseñas propio · sale el {0} hacia las 10:35", "own review system · goes out on {0} around 10:35"],
+    ["eigen reviewsysteem · 2 dagen na aflevering door MRW", "sistema de reseñas propio · 2 días después de la entrega de MRW", "own review system · 2 days after MRW delivery"],
+    ["geen review-verzoek klaargezet voor deze order", "no hay solicitud de reseña preparada para este pedido", "no review request prepared for this order"],
     ["Een duplicaat verzendetiket gaat nooit opnieuw naar MRW.", "Un duplicado de etiqueta nunca se vuelve a enviar a MRW.", "A duplicate label is never sent to MRW again."],
     ["Geen MRW-etiket uit ons eigen systeem", "Sin etiqueta MRW de nuestro propio sistema", "No MRW label from our own system"],
     ["Geen verzendingen in deze stap.", "No hay envíos en este paso.", "No shipments in this step."],
@@ -2594,9 +2596,24 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
 
   // ---- Verzendingen volgen (Rick 09-12): vervangt Duplicaat verzendetiket, Duplicaat verzendbevestiging en MRW orders onderhanden.
   // Bron: dewi-mrw 'recent' + labels:true (RPC hdb_mrw_labels, laatst gemaakte etiket eerst, met fulfill_*, delivered_at, track_desc).
-  // Stappen: etiket geprint -> MRW onderweg -> verzendbevestiging -> MRW afgeleverd (agent MRW Afleverstatus) -> review-verzoek Judge.me.
-  // Judge.me is geen DEWI-agent: die stap is een schatting (ca. 5 dagen na verzending). Documenten via de bestaande kaarten (dup / confirm) en printPackingSlip.
-  var TRK = ['Verzendetiket geprint', 'MRW onderweg', 'Verzendbevestiging verzonden', 'MRW afgeleverd', 'Review-verzoek Judge.me'];
+  // Stappen: etiket geprint -> MRW onderweg -> verzendbevestiging -> MRW afgeleverd (agent MRW Afleverstatus) -> review-verzoek (eigen reviewsysteem).
+  // 10-12 (Rick): Judge.me is weg. Review-verzoek = echte status uit hdb_review_invites (RPC hdb_mrw_labels -> mrw.review_*):
+  // klaargezet door Verzendbevestiging Klant, verstuurd door CUSTSERV Review Uitnodiging (dagelijks 10:35, 2 dagen na MRW-aflevering).
+  // Documenten via de bestaande kaarten (dup / confirm) en printPackingSlip.
+  var TRK = ['Verzendetiket geprint', 'MRW onderweg', 'Verzendbevestiging verzonden', 'MRW afgeleverd', 'Review-verzoek'];
+  // eerste run van Review Uitnodiging (10:35 Madrid) zodra de levering 2 dagen oud is
+  function trkReviewDue(del){
+    var t = new Date(new Date(del).getTime() + 2 * 864e5); if (isNaN(t)) return null;
+    var hm = t.toLocaleTimeString('en-GB', { timeZone:'Europe/Madrid', hour:'2-digit', minute:'2-digit', hour12:false });
+    return hm > '10:35' ? new Date(t.getTime() + 864e5) : t;
+  }
+  function trkReview(m){
+    if (m.review_submitted_at) return { s:'ok', at: m.review_sent_at || m.review_submitted_at, info: T('eigen reviewsysteem · klant heeft een review geschreven') };
+    if (m.review_sent_at) return { s:'ok', at: m.review_sent_at, info: T('eigen reviewsysteem · verstuurd, nog geen review') };
+    if (m.review_invite === false && m.delivered_at) return { s:'no', at: null, info: T('geen review-verzoek klaargezet voor deze order') };
+    if (m.delivered_at) { var d = trkReviewDue(m.delivered_at); return { s:'no', at: null, info: d ? T('eigen reviewsysteem · gaat mee op {0} rond 10:35', trkDate(d, true)) : '' } }
+    return { s:'no', at: null, info: T('eigen reviewsysteem · 2 dagen na aflevering door MRW') };
+  }
   function trkWhen(d){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', weekday:'short', day:'numeric', month:'numeric' }) + ' ' + hhmm(d) }
   function trkDate(d, wd){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(LOC(), wd ? { timeZone:'Europe/Madrid', weekday:'short', day:'numeric', month:'numeric' } : { timeZone:'Europe/Madrid', day:'numeric', month:'numeric' }) }
   function trkSteps(o){
@@ -2604,13 +2621,13 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     var f = (live && m.fulfill_status === 'done') || o.fulfillment === 'FULFILLED' || o.fulfillment === 'PARTIALLY_FULFILLED';
     var fAt = m.fulfilled_at || null, bad = live && (m.fulfill_status === 'error' || m.fulfill_status === 'skipped');
     var late = f && !m.delivered_at && fAt && now - new Date(fAt) > 7 * 864e5;
-    var rv = fAt ? new Date(new Date(fAt).getTime() + 5 * 864e5) : null, lab = o.label_at || m.created_at || null;
+    var lab = o.label_at || m.created_at || null;
     var st = [
       { s: live || f ? 'ok' : 'no', at: live ? lab : null, info: live && m.numero_envio ? 'MRW ' + m.numero_envio + (m.colli ? ' · ' + pl(+m.colli, '{0} collo', '{0} colli') : '') : f ? T('etiket via de MRW-app in Shopify') + (o.tracking && o.tracking.length ? ' · ' + o.tracking[0] : '') : '' },
       { s: f || m.track_desc || m.delivered_at ? 'ok' : 'no', at: fAt, info: m.track_desc && !m.delivered_at ? String(m.track_desc).toLowerCase() : !f && live && m.fulfill_at ? T('MRW haalt op op {0}', trkDate(m.fulfill_at, true)) : '' },
       { s: f ? 'ok' : bad ? 'bad' : 'no', at: fAt, info: bad ? T('LET OP: niet als verzonden gemarkeerd') : !f && live && m.fulfill_at ? T('mail gepland {0}', trkDate(m.fulfill_at, true) + ' 18:05') : '' },
       { s: m.delivered_at ? 'ok' : late ? 'bad' : 'no', at: m.delivered_at || null, info: late ? T('LET OP: 7+ dagen onderweg') : '' },
-      { s: rv && rv < now ? 'ok' : 'no', at: null, info: rv ? T(rv < now ? 'Door Judge.me verstuurd, ca. {0}' : 'Judge.me verstuurt hem rond {0}', trkDate(rv)) : T('Judge.me, ca. 5 dagen na verzending') }
+      trkReview(m)
     ];
     for (var i = 0; i < st.length; i++) if (st[i].s !== 'ok') { if (st[i].s === 'no' && (i === 0 || st[i - 1].s === 'ok')) st[i].s = 'now'; break; }
     return st;
