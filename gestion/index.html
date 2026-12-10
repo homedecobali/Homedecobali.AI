@@ -343,7 +343,7 @@ h1,h2,.job h4,.brand .wm b,.lbrand .wm b{font-weight:600}h1{font-size:29px}
 .mi,.sub a,.btn,table.list button,.job button,.pill,.pgb,.pgr button,.card .links a,.card .live,.kick,.f label,.node .nd,.user #uname,.pmenu button,.wsent summary{font-weight:500}.sub[data-m] a[aria-current=page]{font-weight:500;-webkit-text-stroke:.3px currentColor}
 table.list th,.job th,.its th{font-weight:500}.node .dot{font-weight:600;font-size:30px}table.list,.job,.node .nd,.node .dot{font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}html{background:#EADFCB}
-table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px}table.back>tbody>tr>td.r{width:1%}table.back>tbody>tr>td.r:last-child{padding-right:16px}
+table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px}table.list td.r button.sd{min-width:0;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}table.list td.r button.sd svg{width:20px;height:20px;display:block}table.back>tbody>tr>td.sdc{padding-left:2px}.work.two table.list td.r button.sd{padding:0}table.back>tbody>tr>td.r{width:1%}table.back>tbody>tr>td.r:last-child{padding-right:16px}
 </style>
 <link rel="preload" href="fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/poppins-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -411,6 +411,11 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   if (staff && LANGS.indexOf(staff.lang) !== -1) lang = staff.lang;
   var I18N = [
     ["Foto vergroten", "Ampliar foto", "Enlarge photo"],
+    ["Zelf bezorgd", "Entrega propia", "Delivered ourselves"],
+    ["Heb je order {0} zelf bij de klant afgeleverd?", "¿Has entregado tú mismo el pedido {0} al cliente?", "Did you deliver order {0} to the customer yourself?"],
+    ["De order komt in Shopify en HDB Gestión op Afgehandeld en Afgeleverd te staan. Er komt geen MRW-etiket en de klant krijgt geen verzendmail.", "El pedido quedará como Preparado y Entregado en Shopify y en HDB Gestión. No se crea etiqueta de MRW y el cliente no recibe correo de envío.", "The order will be marked Fulfilled and Delivered in Shopify and HDB Gestión. No MRW label is made and the customer gets no shipping email."],
+    ["Dit kun je in HDB Gestión niet terugdraaien.", "Esto no se puede deshacer en HDB Gestión.", "This cannot be undone in HDB Gestión."],
+    ["Ja, zelf bezorgd", "Sí, entregado", "Yes, delivered"],
     ["Adres controleren", "Revisar dirección", "Check address"],
     ["Voorstel voor het adres", "Propuesta de dirección", "Suggested address"],
     ["Advies bij dit adres", "Consejo sobre esta dirección", "Advice on this address"],
@@ -994,6 +999,12 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["De MRW-instellingen ontbreken. Laat Rick dit nakijken.", "Faltan los ajustes de MRW. Pide a Rick que lo revise.", "The MRW settings are missing. Ask Rick to check this."],
     ["Shopify gaf een fout bij het ophalen van de order. Probeer het zo nog eens.", "Shopify ha dado un error al cargar el pedido. Inténtalo de nuevo en un momento.", "Shopify returned an error while loading the order. Try again shortly."],
     ["Shopify gaf een fout bij het ophalen van de orders. Probeer het zo nog eens.", "Shopify ha dado un error al cargar los pedidos. Inténtalo de nuevo en un momento.", "Shopify returned an error while loading the orders. Try again shortly."],
+    ["Order {0} staat in Shopify op Afgehandeld en Afgeleverd (zelf bezorgd). De klant krijgt geen verzendmail.", "El pedido {0} está como Preparado y Entregado en Shopify (entrega propia). El cliente no recibe correo de envío.", "Order {0} is Fulfilled and Delivered in Shopify (delivered ourselves). The customer gets no shipping email."],
+    ["Order {0} staat in Shopify op Afgehandeld (zelf bezorgd), maar Afgeleverd zetten lukte niet. De klant krijgt geen verzendmail.", "El pedido {0} está como Preparado en Shopify (entrega propia), pero no se pudo marcar como Entregado. El cliente no recibe correo de envío.", "Order {0} is Fulfilled in Shopify (delivered ourselves), but marking it Delivered failed. The customer gets no shipping email."],
+    ["Order {0} heeft al een MRW-etiket ({1}). Zelf bezorgd kan dan niet.", "El pedido {0} ya tiene etiqueta de MRW ({1}). No se puede marcar como entrega propia.", "Order {0} already has an MRW label ({1}). It cannot be marked as delivered ourselves."],
+    ["Order {0} heeft niets meer om te bezorgen. Hij staat al op Afgehandeld of wacht nog (bijv. pre-order).", "El pedido {0} no tiene nada pendiente de entregar. Ya está preparado o aún está en espera (p. ej. preventa).", "Order {0} has nothing left to deliver. It is already fulfilled or still on hold (e.g. pre-order)."],
+    ["Shopify heeft order {0} niet op Afgehandeld gezet: {1}.", "Shopify no ha marcado el pedido {0} como preparado: {1}.", "Shopify did not mark order {0} as fulfilled: {1}."],
+    ["Order {0} niet gevonden.", "No se ha encontrado el pedido {0}.", "Order {0} not found."],
     ["Order {0} niet gevonden in Shopify.", "No se ha encontrado el pedido {0} en Shopify.", "Order {0} not found in Shopify."],
     ["Die zending hoort niet bij deze order.", "Ese envío no pertenece a este pedido.", "That shipment does not belong to this order."],
     ["Order {0} is geannuleerd; geen verzendetiket gemaakt.", "El pedido {0} está cancelado; no se ha creado etiqueta.", "Order {0} is cancelled; no shipping label was made."],
@@ -2312,6 +2323,21 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     } });
   }
   function addrMark(o){ return needAddr(o) && o.fulfillment !== 'FULFILLED' ? ' <span class="adr" role="img" title="' + T(fixes[o.name] && fixes[o.name].status === 'open' ? 'Er is een voorstel of advies voor dit afleveradres.' : 'Shopify twijfelt aan dit afleveradres. Controleer het.') + '" aria-label="' + T('Adres controleren') + '">!</span>' : '' }
+  // ---- Zelf bezorgd (Rick 10-12): HDB rijdt de order zelf naar de klant. Geen MRW-etiket; n8n (action self) zet de order
+  // in Shopify op Afgehandeld + Afgeleverd zonder klantmail en bewaart hem in hdb_self_deliveries.
+  var SD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="m8.8 14.2 2.3 2.3 4.3-4.6"/></svg>';
+  function selfDeliver(o){
+    closeMenu();
+    dlgForm(T('Zelf bezorgd'), '<p>' + T('Heb je order {0} zelf bij de klant afgeleverd?', '<b>' + escH(o.name) + '</b>' + (o.customer ? ' (' + escH(o.customer) + ')' : '')) + '</p>'
+      + '<p>' + T('De order komt in Shopify en HDB Gestión op Afgehandeld en Afgeleverd te staan. Er komt geen MRW-etiket en de klant krijgt geen verzendmail.') + '</p>'
+      + '<p class="hint">' + T('Dit kun je in HDB Gestión niet terugdraaien.') + '</p>', T('Ja, zelf bezorgd'), function(err){
+      return mrwPost({ action:'self', order:o.name }).then(function(j){
+        if (!j || !j.ok) return err(tx(j && j.reply) || T('Geen verbinding. Probeer het opnieuw.'));
+        closeDlg(); delete workLines[o.name]; toast(j.reply);
+        sdel('hdbg_unsent'); if (shipChanged) shipChanged();
+      });
+    });
+  }
   var cardOpen = null; // werkscherm: etiketkaart rechts naast de lijst openen
   var workSel = -1, workLines = {};
   function viewWork(title, pagedList, sent){
@@ -2349,13 +2375,13 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       bp.style.setProperty('--day', q || only ? 'var(--hdb-copper)' : BACK[workSel][0]);
       bp.innerHTML = '<div class="pgrow whd"><h2>' + (only ? T('Adres controleren') : q ? T('Zoekresultaten voor “{0}”', escH(q)) : '<i class="wdot"></i>' + dayName(workSel) + ' · ' + escH(dates[workSel] + (workSel === 6 ? ' ' + T('en ouder') : ''))) + ' · ' + pl(rows.length, '{0} order', '{0} orders') + '</h2>'
         + '<label class="srt">' + T('Sorteren') + ' <select id="us"><option value="old">' + T('Van oud naar nieuw') + '</option><option value="new">' + T('Van nieuw naar oud') + '</option></select></label></div>'
-        + (d.length ? '<div class="tblw"><table class="list back"><thead><tr><th><span class="vh">' + T('Artikelen tonen') + '</span></th><th>' + T('Order') + '</th><th class="nthc"><span class="vh">' + T('Hoeveelste bestelling') + '</span></th><th>' + T('Klant') + '</th><th>' + T('Bestelling') + '</th><th><span class="vh">' + T('Etiket') + '</span></th><th><span class="vh">' + T('Pakbon') + '</span></th></tr></thead><tbody>' + d.map(function(o, i){
+        + (d.length ? '<div class="tblw"><table class="list back"><thead><tr><th><span class="vh">' + T('Artikelen tonen') + '</span></th><th>' + T('Order') + '</th><th class="nthc"><span class="vh">' + T('Hoeveelste bestelling') + '</span></th><th>' + T('Klant') + '</th><th>' + T('Bestelling') + '</th><th><span class="vh">' + T('Etiket') + '</span></th><th><span class="vh">' + T('Pakbon') + '</span></th><th><span class="vh">' + T('Zelf bezorgd') + '</span></th></tr></thead><tbody>' + d.map(function(o, i){
             var dy = dayOf(o), flag = o.fulfillment === 'PARTIALLY_FULFILLED' ? T('Deels verzonden') : o.mrw && o.mrw.mode === 'live' ? T('LET OP: er is al een etiket, {0}', o.mrw.numero_envio || '') : '';
             return '<tr class="or' + (o.name === cur ? ' on' : '') + '" data-o="' + i + '"><td><button type="button" class="exp" aria-expanded="false" aria-label="' + T('Artikelen tonen') + ' ' + escH(o.name) + '">▸</button></td>'
               + '<td><b style="color:#3B2F24">' + escH(o.name) + '</b><br><small>' + (q || only ? '<i class="wdot" style="--day:' + BACK[dy][0] + '"></i>' + dayName(dy) + ' · ' : '') + escH(new Date(o.date).toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit' }) + ' ' + hhmm(o.date)) + (dy === 6 ? ' · ' + pl(ageDays(o.date), '{0} werkdag', '{0} werkdagen') : '') + '</small></td>'
               + '<td class="nthc">' + nthDot(o) + '</td><td>' + escH(o.customer || '') + addrMark(o) + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small>' + (flag ? '<br><span class="tag alert">' + escH(flag) + '</span>' : '') + (sameAs(o.name).length ? '<br><span class="tag same">' + T('Kan samen met {0}', escH(sameAs(o.name).map(function(x){ return x.name }).join(', '))) + '</span>' : '') + '</td>'
               + '<td style="white-space:nowrap"><b style="color:#3B2F24">' + escH(eur(o.total)) + '</b>' + (o.items == null ? '' : '<br><small>' + pl(o.items, '{0} artikel', '{0} artikelen') + '</small>') + (o.financial === 'PARTIALLY_REFUNDED' ? '<br><small>' + T('deels terugbetaald') + '</small>' : '') + '</td>'
-              + '<td class="r"><button type="button" class="lb">' + T('Etiket') + '</button></td><td class="r"><button type="button" class="sec pk">' + T('Pakbon') + '</button></td></tr>';
+              + '<td class="r"><button type="button" class="lb">' + T('Etiket') + '</button></td><td class="r"><button type="button" class="sec pk">' + T('Pakbon') + '</button></td><td class="r sdc"><button type="button" class="sec sd" title="' + T('Zelf bezorgd') + '" aria-label="' + T('Zelf bezorgd') + ' ' + escH(o.name) + '">' + SD_ICON + '</button></td></tr>';
           }).join('') + '</tbody></table></div>' : '<div class="msgl">' + T(q ? 'Niet gevonden bij de onverzonden orders. Klik op Zoeken om in alle orders te kijken.' : list.length ? 'Geen orders op deze dag.' : 'Alle betaalde webshoporders zijn verzonden of hebben een etiket.') + '</div>')
         + (pages > 1 ? '<div class="pgr"><button type="button" data-n="-1"' + (page === 0 ? ' disabled' : '') + '>‹ ' + T('Vorige') + '</button><span>' + T('{0}–{1} van {2}', from + 1, from + d.length, rows.length) + '</span><button type="button" data-n="1"' + (page >= pages - 1 ? ' disabled' : '') + '>' + T('Volgende') + ' ›</button></div>' : '')
         + (q ? '<div id="allr"></div>' : '');
@@ -2363,10 +2389,11 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       bp.querySelectorAll('.pgr button').forEach(function(b){ b.onclick = function(){ page += +b.getAttribute('data-n'); drawList(); bp.scrollIntoView({ block:'start' }) } });
       bp.querySelectorAll('tr.or').forEach(function(tr){
         var o = d[+tr.getAttribute('data-o')], ex = tr.querySelector('.exp');
-        tr.onclick = function(e){ if (!e.target.closest('.lb,.pk')) toggle(tr, ex, o) };
+        tr.onclick = function(e){ if (!e.target.closest('.lb,.pk,.sd')) toggle(tr, ex, o) };
         tr.querySelector('.lb').onclick = function(){ cardOpen(o.name) };
         tr.querySelector('.pk').onclick = function(){ printPackingSlip(o.name, this, o.nth) };
-        if (only) { var ax = document.createElement('tr'); ax.className = 'adx'; ax.innerHTML = '<td></td><td colspan="' + (innerWidth > 700 ? 6 : 7) + '"></td>'; tr.after(ax); addrBox(ax.lastChild, o, addrDone) }
+        tr.querySelector('.sd').onclick = function(){ selfDeliver(o) };
+        if (only) { var ax = document.createElement('tr'); ax.className = 'adx'; ax.innerHTML = '<td></td><td colspan="' + (innerWidth > 700 ? 7 : 8) + '"></td>'; tr.after(ax); addrBox(ax.lastChild, o, addrDone) }
         if (open[o.name]) toggle(tr, ex, o);
       });
     }
@@ -2375,7 +2402,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     function toggle(tr, ex, o){
       var nx = tr.nextElementSibling;
       if (nx && nx.classList.contains('det')) { nx.remove(); delete open[o.name]; ex.textContent = '▸'; ex.setAttribute('aria-expanded', 'false'); return }
-      nx = document.createElement('tr'); nx.className = 'det'; nx.innerHTML = '<td></td><td colspan="6">' + T('Artikelen ophalen…') + '</td>'; tr.after(nx); open[o.name] = 1;
+      nx = document.createElement('tr'); nx.className = 'det'; nx.innerHTML = '<td></td><td colspan="7">' + T('Artikelen ophalen…') + '</td>'; tr.after(nx); open[o.name] = 1;
       ex.textContent = '▾'; ex.setAttribute('aria-expanded', 'true');
       var td = nx.lastChild;
       if (workLines[o.name]) return lines(td, workLines[o.name], o);
