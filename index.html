@@ -77,6 +77,7 @@ body.embed .bubble{font-size:14px;padding:9px 12px}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--hdb-copper);opacity:.35;animation:dot 1.1s infinite}
 .dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}
 @keyframes dot{40%{opacity:1;transform:translateY(-3px)}}
+.newchat{align-self:flex-end;margin:-6px 16px 8px;background:none;border:0;color:var(--hdb-copper);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:2px 0}.newchat[hidden]{display:none}.newchat:hover{color:var(--hdb-brand)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}
 .chips button{background:var(--hdb-soft);border:1px solid var(--hdb-border);color:var(--hdb-brand);font:inherit;font-size:14px;padding:6px 12px;border-radius:16px;cursor:pointer}
 .chips button:hover{border-color:var(--hdb-copper)}
@@ -215,6 +216,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     <div class="bubble" aria-live="polite"><span class="name">DEWI · HomeDecoBali</span><span id="intro"></span><span class="caret" id="caret"></span></div>
   </div>
   <div id="log" aria-live="polite"></div>
+  <button type="button" class="newchat" id="newchat" hidden></button>
   <div class="chips" id="chips"></div>
   <form id="f">
     <textarea id="q" rows="1" maxlength="1500" required></textarea>
@@ -228,19 +230,19 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   var EP = { n8n: 'https://homedecobali.app.n8n.cloud/webhook/dewi-chat' };
   var ENDPOINT = EP.n8n; // 06-11: omgezet naar n8n (HDB · CUSTSERV · Dewi Chat); Edge Function hdb-ai is uitgefaseerd
   var T = {
-    es:{send:'Enviar',ph:'Escribe tu pregunta a Dewi…',
+    es:{send:'Enviar',newc:'Nuevo chat',ph:'Escribe tu pregunta a Dewi…',
       hello:'¡Hola! Soy Dewi, del equipo de HomeDecoBali. Estoy aquí para ayudarte con tu pedido, con nuestras piezas hechas a mano en Bali y con envíos o devoluciones. ¿En qué te ayudo?',
       helloOrder:'¡Hola! Soy Dewi, del equipo de HomeDecoBali. Vienes por tu pedido {o}, ¿verdad? Dime el email del pedido o tu nombre y apellido y te cuento cómo va.',
       chips:['¿Dónde está mi pedido?','¿Qué hay en la nueva colección?','Busco una lámpara colgante','Envíos y devoluciones'],
       err:'No hay conexión. Inténtalo de nuevo o escríbenos a support@homedecobali.com.',
       foot:'Dewi es nuestra asistente digital. Para cambios o devoluciones: <a href="mailto:support@homedecobali.com">support@homedecobali.com</a> · <a href="https://homedecobali.es/policies/privacy-policy" target="_blank" rel="noopener">Privacidad</a>'},
-    pt:{send:'Enviar',ph:'Escreve a tua pergunta à Dewi…',
+    pt:{send:'Enviar',newc:'Nova conversa',ph:'Escreve a tua pergunta à Dewi…',
       hello:'Olá! Sou a Dewi, da equipa HomeDecoBali. Estou aqui para te ajudar com a tua encomenda, com as nossas peças feitas à mão em Bali e com envios ou devoluções. Em que posso ajudar?',
       helloOrder:'Olá! Sou a Dewi, da equipa HomeDecoBali. Vens pela tua encomenda {o}, certo? Diz-me o email da encomenda ou o teu nome e apelido e conto-te como está.',
       chips:['Onde está a minha encomenda?','O que há na nova coleção?','Procuro um candeeiro suspenso','Envios e devoluções'],
       err:'Sem ligação. Tenta novamente ou escreve-nos para support@homedecobali.com.',
       foot:'A Dewi é a nossa assistente digital. Para alterações ou devoluções: <a href="mailto:support@homedecobali.com">support@homedecobali.com</a> · <a href="https://homedecobali.es/policies/privacy-policy" target="_blank" rel="noopener">Privacidade</a>'},
-    en:{send:'Send',ph:'Ask Dewi a question…',
+    en:{send:'Send',newc:'New chat',ph:'Ask Dewi a question…',
       hello:"Hi! I'm Dewi, from the HomeDecoBali team. I'm here to help with your order, our handmade pieces from Bali, and shipping or returns. How can I help?",
       helloOrder:"Hi! I'm Dewi, from the HomeDecoBali team. You're here about order {o}, right? Tell me the order email or your first and last name and I'll check it for you.",
       chips:['Where is my order?',"What's in the new collection?","I'm looking for a pendant lamp",'Shipping & returns'],
@@ -256,7 +258,15 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   function sset(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
   var sid = sget('hdbai_sid') || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random().toString(16).slice(2));
   sset('hdbai_sid', sid);
+  // 10-12 (Rick): gesprek begint opnieuw na 2 uur stilte of via "Nuevo chat". Eigen chat-sessie-id (hdbai_csid),
+  // los van de statistiek-id hdbai_sid. De server bewaart geen context; die komt alleen uit history hieronder.
+  var CHAT_TTL = 2*60*60*1000;
+  function newId(){ return crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random().toString(16).slice(2) }
+  function chatStale(){ var ts = +(sget('hdbai_ts')||0); return !ts || (Date.now()-ts) > CHAT_TTL }
+  if (chatStale()) { try{ sessionStorage.removeItem('hdbai_hist'); sessionStorage.removeItem('hdbai_csid'); sessionStorage.removeItem('hdbai_ts') }catch(e){} }
+  var csid = sget('hdbai_csid') || newId(); sset('hdbai_csid', csid);
   var history = []; try{ history = JSON.parse(sget('hdbai_hist')||'[]') }catch(e){ history=[] }
+  function touchChat(){ sset('hdbai_ts', String(Date.now())) }
 
   // ---- Live bezoek (06-11): anonieme statistiek naar Supabase RPC web_track (site 'dewi').
   // Alleen deze tab-sessie (sessionStorage-id), geen blijvende id, geen IP, geen berichtinhoud.
@@ -768,6 +778,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     chips.appendChild(b);
   }
   function enterStaff(first){
+    if (newchat) newchat.hidden=true;
     document.body.classList.add('staff');
     document.documentElement.lang='nl';
     document.getElementById('who').textContent = 'Medewerker · ' + staff.display_name;
@@ -1368,6 +1379,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     q.placeholder=t.ph;
     var hi = order ? t.helloOrder.replace('{o}', order) : t.hello;
     log.innerHTML=''; chips.innerHTML='';
+    newchat.textContent=t.newc; newchat.hidden=!history.length;
     history.forEach(function(m){ m.role==='user' ? addUser(m.content) : addDewi(m.content,false) });
     var showChips = function(){ if (staff) return; caret.style.display='none'; if(!history.length && !order) t.chips.forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.textContent=c; b.onclick=function(){ ask(c) }; chips.appendChild(b) }) };
     caret.style.display='';
@@ -1383,20 +1395,31 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     if (staff) return askStaff(text);
     var lm = matchLogin(text);
     if (lm) return staffLogin(lm, text);
-    chips.innerHTML=''; addUser(text); TRK.ev('chat_msg', lang);
+    if (history.length && chatStale()) resetChat(true);
+    chips.innerHTML=''; newchat.hidden=false; addUser(text); TRK.ev('chat_msg', lang); touchChat();
     var outgoing = history.concat([{role:'user', content:(order && !history.length) ? ('[Pedido '+order+'] '+text) : text}]);
     history.push({role:'user', content:text});
     send.disabled=true; q.value='';
     var dots=addDots();
-    fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sid, lang:lang, messages:outgoing.slice(-16)})})
+    fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:csid, lang:lang, messages:outgoing.slice(-16)})})
       .then(function(r){ return r.json() })
-      .then(function(j){ dots.remove(); var a=j.reply||T[lang].err; addDewi(a,true); history.push({role:'assistant', content:a}); sset('hdbai_hist', JSON.stringify(history.slice(-16))) })
+      .then(function(j){ dots.remove(); var a=j.reply||T[lang].err; addDewi(a,true); history.push({role:'assistant', content:a}); sset('hdbai_hist', JSON.stringify(history.slice(-16))); touchChat() })
       .catch(function(){ dots.remove(); addDewi(T[lang].err,true); history.pop() })
       .then(function(){ send.disabled=false; q.focus() });
   }
   document.getElementById('f').onsubmit=function(e){ e.preventDefault(); ask(q.value) };
   q.addEventListener('keydown', function(e){ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); ask(q.value) } });
   dewi.addEventListener('animationend', function(e){ if(e.animationName==='bounce') dewi.classList.remove('bounce') });
+  var newchat=document.getElementById('newchat');
+  function resetChat(quiet){
+    history=[]; csid=newId(); sset('hdbai_csid', csid);
+    try{ sessionStorage.removeItem('hdbai_hist'); sessionStorage.removeItem('hdbai_ts') }catch(e){}
+    if (!quiet) { TRK.ev('chat_new', lang); render(false); q.focus() }
+    else { log.innerHTML=''; chips.innerHTML='' }
+  }
+  newchat.onclick=function(){ if(!send.disabled) resetChat(false) };
+  // tab stond lang open zonder herladen: bij terugkeer na >2 uur leeg beginnen
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible' && !staff && history.length && chatStale()) resetChat(false) });
   render(true);
 })();
 </script>
