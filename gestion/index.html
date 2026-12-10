@@ -135,6 +135,18 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
 .pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .pager:empty{display:none}
 .pginfo{font-size:14px;color:var(--hdb-text);margin-right:8px}
+.ifrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.ifrow+.ifrow{margin-top:14px;padding-top:14px;border-top:1px solid var(--hdb-soft)}
+.ifrow .f{margin-top:0;gap:8px;align-items:center}
+.ifrow .f label.il{flex-direction:row;align-items:center;gap:8px}
+.ifrow .grow{flex:1 1 0;min-width:0}
+.ifsep{width:1px;align-self:stretch;background:var(--hdb-border)}
+.ichk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--hdb-espresso);min-height:46px;cursor:pointer}
+.ichk input{width:20px;height:20px}
+.ifrow .pill{padding:8px 13px;min-height:42px}
+.ifrow .f input[type=date]{width:165px;min-height:42px;padding:8px 10px}
+.ifrow .f input[type=text]{min-height:42px;padding:8px 12px}
+.ifrow .btn{min-height:42px;padding:8px 16px}
 .pgb{background:#fff;color:var(--hdb-espresso);border:1px solid var(--hdb-border);min-width:44px;min-height:42px;padding:8px 12px;cursor:pointer;font:inherit;font-size:15px}
 .pgb:hover:not(:disabled){border-color:var(--hdb-brand)}
 .pgb.cur{background:var(--hdb-brand);color:#fff;border-color:var(--hdb-brand)}
@@ -954,6 +966,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Winkelfacturen die contant zijn betaald (FSE-HDB), met hun creditnota’s.", "Facturas de tienda pagadas en efectivo (FSE-HDB), con sus rectificativas.", "Store invoices paid in cash (FSE-HDB), with their credit notes."],
     ["Alle facturen van de webshop, met hun creditnota’s.", "Todas las facturas de la tienda online, con sus rectificativas.", "All webshop invoices, with their credit notes."],
     ["Alles", "Todo", "All"],
+    ["Alle datums", "Todas las fechas", "All dates"],
+    ["t/m", "hasta", "to"],
     ["Alles selecteren of deselecteren", "Seleccionar o deseleccionar todo", "Select or deselect all"],
     ["Factuur- of ordernummer", "N.º de factura o de pedido", "Invoice or order number"],
     ["Bijv. FS-HDB-2026-0005 of 1887", "P. ej. FS-HDB-2026-0005 o 1887", "E.g. FS-HDB-2026-0005 or 1887"],
@@ -3080,14 +3094,19 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     // Rick 10-12: twee soorten — Winkelfacturen (met de keuze PIN / Contant) en Online facturen
     var shop = sub !== 'web', cat = { channel: shop ? 'kassa' : 'web', pay: '' };
     var leads = { shop:'Winkelfacturen uit de kassa (BellaFlow): PIN (FS-HDB) en contant (FSE-HDB), met hun creditnota’s.', web:'Alle facturen van de webshop, met hun creditnota’s.' };
-    var body = (shop ? '<div class="pills" id="kf" role="group" aria-label="' + T('Soort factuur') + '" style="margin-bottom:14px">'
-      + [['','Alles'],['pin','PIN'],['contant','Contant']].map(function(k, i){ return '<button type="button" class="pill" data-k="' + k[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + T(k[1]) + '</button>' }).join('') + '</div>' : '')
+    // 10-12 Rick: filterpaneel compact over de volle breedte — rij 1 soort + periode + datums, rij 2 zoeken + niet geprint + per pagina + paginering
+    var body = '<div class="ifrow">'
+      + (shop ? '<div class="pills" id="kf" role="group" aria-label="' + T('Soort factuur') + '">'
+        + [['','Alles'],['pin','PIN'],['contant','Contant']].map(function(k, i){ return '<button type="button" class="pill" data-k="' + k[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + T(k[1]) + '</button>' }).join('') + '</div><span class="ifsep" aria-hidden="true"></span>' : '')
       + '<div class="pills" id="pp" role="group" aria-label="' + T('Toon periode') + '">'
-      + [['all','Alles'],['today','Vandaag'],['yesterday','Gisteren'],['this_week','Deze week'],['this_month','Deze maand']].map(function(p, i){ return '<button type="button" class="pill" data-p="' + p[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + T(p[1]) + '</button>' }).join('')
-      + '</div><form class="f" id="ir"><label>' + T('Van') + '<input id="d1" type="date" required></label><label>' + T('T/m') + '<input id="d2" type="date"></label><button class="btn sec" type="submit">' + T('Toon periode') + '</button>'
-      + '<label class="chk"><input id="iu" type="checkbox"> ' + T('Alleen nog niet geprint') + '</label></form>'
-      + '<form class="f" id="iq"><label>' + T('Factuur- of ordernummer') + '<input id="iv" type="text" placeholder="' + T('Bijv. FS-HDB-2026-0005 of 1887') + '" autocomplete="off" style="min-width:300px"></label><button class="btn sec" type="submit">' + T('Zoeken') + '</button><button class="btn sec" type="button" id="ix" hidden>' + T('Wissen') + '</button></form>'
-      + '<div class="pgrow" style="margin-top:14px"><div class="pills" id="ln10" role="group" aria-label="' + T('Facturen per pagina') + '"><span class="pglbl">' + T('Per pagina') + '</span>'
+      + [['all','Alle datums'],['today','Vandaag'],['yesterday','Gisteren'],['this_week','Deze week'],['this_month','Deze maand']].map(function(p, i){ return '<button type="button" class="pill" data-p="' + p[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + T(p[1]) + '</button>' }).join('')
+      + '</div><span class="ifsep" aria-hidden="true"></span>'
+      + '<form class="f" id="ir"><label class="il">' + T('Van') + '<input id="d1" type="date" required></label><label class="il">' + T('t/m') + '<input id="d2" type="date"></label></form>'
+      + '</div><div class="ifrow">'
+      + '<form class="f" id="iq"><input id="iv" type="text" placeholder="' + T('Factuur- of ordernummer') + '" aria-label="' + T('Factuur- of ordernummer') + '" title="' + T('Bijv. FS-HDB-2026-0005 of 1887') + '" autocomplete="off" style="width:260px"><button class="btn sec" type="submit">' + T('Zoeken') + '</button><button class="btn sec" type="button" id="ix" hidden>' + T('Wissen') + '</button></form>'
+      + '<label class="ichk"><input id="iu" type="checkbox"> ' + T('Alleen nog niet geprint') + '</label>'
+      + '<span class="grow"></span>'
+      + '<div class="pills" id="ln10" role="group" aria-label="' + T('Facturen per pagina') + '" style="align-items:center"><span class="pglbl">' + T('Per pagina') + '</span>'
       + [10, 25, 50].map(function(k){ return '<button type="button" class="pill" data-n="' + k + '" aria-pressed="' + (k === 25 ? 'true' : 'false') + '">' + k + '</button>' }).join('')
       + '</div><div class="pager" id="pgtop"></div></div>';
     main.innerHTML = headHTML('Admin', title, leads[shop ? 'shop' : 'web']) + '<div class="panel">' + body + '<div id="iprog" class="hint"></div></div>';
@@ -3163,6 +3182,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       if (!a) return; if (z && z < a) { toast('De einddatum ligt voor de begindatum.'); return; }
       st.period = 'range'; st.from = a; st.to = z || a; st.page = 1; clearSearch(); pressPeriod(''); load();
     };
+    // datums direct toepassen zodra Van gekozen is (geen aparte knop meer)
+    document.getElementById('d1').onchange = document.getElementById('d2').onchange = function(){ if (document.getElementById('d1').value) document.getElementById('ir').requestSubmit ? document.getElementById('ir').requestSubmit() : document.getElementById('ir').onsubmit({ preventDefault:function(){} }); };
     iu.onchange = function(){ if (st.q.length) return; st.page = 1; load(); };
     document.getElementById('iq').onsubmit = function(e){ e.preventDefault();
       var list = iv.value.split(/[\s,;]+/).filter(Boolean).slice(0, 50);
