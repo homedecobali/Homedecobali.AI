@@ -454,6 +454,37 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["HomeDecoBali · Handmade Bali Treasures · intern beheersysteem", "HomeDecoBali · Handmade Bali Treasures · sistema de gestión interna", "HomeDecoBali · Handmade Bali Treasures · internal management system"],
     ["HDB Gestión, naar start", "HDB Gestión, ir al inicio", "HDB Gestión, go to start"],
     ["Hoofdmenu", "Menú principal", "Main menu"],
+    ["Reviews", "Reseñas", "Reviews"],
+    ["Je hebt geen toegang tot dit onderdeel.", "No tienes acceso a esta sección.", "You do not have access to this section."],
+    ["Reviews bekijken, verbergen en beantwoorden", "Ver, ocultar y responder reseñas", "View, hide and reply to reviews"],
+    ["Alle reviews", "Todas las reseñas", "All reviews"],
+    ["Alle reviews, nieuwste eerst", "Todas las reseñas, las más nuevas primero", "All reviews, newest first"],
+    ["Verborgen", "Ocultas", "Hidden"],
+    ["Niet op de site: 1-2 sterren, klachten of handmatig verborgen", "No visibles en la web: 1-2 estrellas, quejas u ocultadas a mano", "Not on the site: 1-2 stars, complaints or hidden manually"],
+    ["Zonder antwoord", "Sin respuesta", "Without reply"],
+    ["Zichtbare reviews waar we nog niet op gereageerd hebben", "Reseñas visibles que aún no hemos respondido", "Visible reviews we have not replied to yet"],
+    ["3 sterren of minder", "3 estrellas o menos", "3 stars or fewer"],
+    ["Lage scores om op te volgen", "Valoraciones bajas para hacer seguimiento", "Low ratings to follow up"],
+    ["Naam, order, product of tekst", "Nombre, pedido, producto o texto", "Name, order, product or text"],
+    ["Zoeken", "Buscar", "Search"],
+    ["Reviews ophalen…", "Cargando reseñas…", "Loading reviews…"],
+    ["Geen reviews gevonden.", "No se han encontrado reseñas.", "No reviews found."],
+    ["Zichtbaar", "Visible", "Visible"],
+    ["Verbergen", "Ocultar", "Hide"],
+    ["Weer tonen", "Volver a mostrar", "Show again"],
+    ["Antwoorden", "Responder", "Reply"],
+    ["Antwoord aanpassen", "Editar respuesta", "Edit reply"],
+    ["Opslaan", "Guardar", "Save"],
+    ["Annuleren", "Cancelar", "Cancel"],
+    ["Antwoord van HomeDecoBali", "Respuesta de HomeDecoBali", "Reply from HomeDecoBali"],
+    ["Ons antwoord (in de taal van de klant)", "Nuestra respuesta (en el idioma del cliente)", "Our reply (in the customer’s language)"],
+    ["Opgeslagen. De site wordt bijgewerkt.", "Guardado. La web se está actualizando.", "Saved. The site is being updated."],
+    ["Winkel", "Tienda", "Shop"],
+    ["{0} reviews · gemiddeld {1} · {2} zichtbaar · {3} verborgen", "{0} reseñas · media {1} · {2} visibles · {3} ocultas", "{0} reviews · average {1} · {2} visible · {3} hidden"],
+    ["Vorige", "Anterior", "Previous"],
+    ["Volgende", "Siguiente", "Next"],
+    ["Pagina {0} van {1}", "Página {0} de {1}", "Page {0} of {1}"],
+    ["Geen verbinding. Probeer het opnieuw.", "Sin conexión. Inténtalo de nuevo.", "No connection. Please try again."],
     ["Submenu", "Submenú", "Submenu"],
     ["Taal", "Idioma", "Language"],
     ["Uitloggen", "Cerrar sesión", "Log out"],
@@ -1922,7 +1953,12 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       ['number','Factuur printen op factuurnummer','Webshop of winkel (FS-… of FSE-…)'],
       ['order','Facturen printen op ordernummer','Alle documenten van een order'],
       ['web','Laatste online facturen printen','Nieuwste facturen van de webshop'],
-      ['kassa','Laatste winkelfacturen printen','Kassa BellaFlow · contant en PIN'] ] }
+      ['kassa','Laatste winkelfacturen printen','Kassa BellaFlow · contant en PIN'] ] },
+    { id:'rev', perm:'reviews', label:'Reviews', tip:'Reviews bekijken, verbergen en beantwoorden', items:[
+      ['all','Alle reviews','Alle reviews, nieuwste eerst'],
+      ['hidden','Verborgen','Niet op de site: 1-2 sterren, klachten of handmatig verborgen'],
+      ['noreply','Zonder antwoord','Zichtbare reviews waar we nog niet op gereageerd hebben'],
+      ['low','3 sterren of minder','Lage scores om op te volgen'] ] }
   ];
   function menusFor(){ return MENUS.filter(function(m){ return can(m.perm) }) }
   function closeMenus(){}
@@ -2414,6 +2450,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     if (mod === 'ship') return sub === 'help' ? viewHelp(T('#help_ship'), T(menu.label)) : viewShip(sub, title);
     if (mod === 'price') return sub === 'help' ? viewPriceHelp() : viewPrice(sub, title);
     if (mod === 'inv') return viewInv(sub, title);
+    if (mod === 'rev') return viewReviews(sub, title);
   }
   window.addEventListener('hashchange', route);
 
@@ -2902,6 +2939,66 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   }
 
   // ---- facturen
+  // ===================== Reviews (10-12, Rick): eigen reviewsysteem, webhook dewi-reviews (HDB · CUSTSERV · Reviews Beheer) =====================
+  var REV_EP = 'https://homedecobali.app.n8n.cloud/webhook/dewi-reviews';
+  function revPost(body){
+    body.token = staff ? staff.token : '';
+    return post(REV_EP, body).then(function(j){
+      if (j._status === 401 || j.error === 'session'){ leaveStaff(T('Je sessie is verlopen. Log opnieuw in.')); throw new Error('session'); }
+      return j;
+    });
+  }
+  function viewReviews(sub, title){
+    if (!document.getElementById('revcss')) { var st = document.createElement('style'); st.id = 'revcss'; st.textContent = '.rvl{display:grid;gap:14px;margin-top:16px}.rv{background:#fff;border:1px solid var(--hdb-border);border-radius:10px;padding:16px 18px}.rv.off{background:var(--hdb-soft);opacity:.85}.rv .top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:#8a7c68}.rv .st{color:#A4763F;letter-spacing:.1em;font-size:16px}.rv .st .o{color:#D9CBB4}.rv .nm{font-weight:600;color:var(--hdb-espresso)}.rv .tg{font-size:12px;padding:2px 8px;border-radius:10px;background:#E7EFDF;color:#4F6B3A}.rv.off .tg{background:#F3E1DC;color:#9B3B2A}.rv .t{font-weight:600;margin:10px 0 0;color:var(--hdb-espresso)}.rv .b{margin:8px 0 0;white-space:pre-line;line-height:1.55;color:var(--hdb-espresso)}.rv .ph{display:flex;gap:8px;margin-top:10px}.rv .ph img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--hdb-border)}.rv .rp{margin-top:10px;background:var(--hdb-soft);border-left:3px solid #A4763F;padding:10px 12px;border-radius:4px;font-size:14px;line-height:1.5;white-space:pre-line}.rv .rp b{display:block;color:#7A5230;margin-bottom:4px}.rv .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.rv textarea{width:100%;box-sizing:border-box;min-height:90px;margin-top:10px;padding:10px;border:1px solid var(--hdb-border);border-radius:6px;font:inherit}.rvp{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:18px}'; document.head.appendChild(st); }
+    var leads = { all:'Alle reviews, nieuwste eerst', hidden:'Niet op de site: 1-2 sterren, klachten of handmatig verborgen', noreply:'Zichtbare reviews waar we nog niet op gereageerd hebben', low:'Lage scores om op te volgen' };
+    main.innerHTML = headHTML('Reviews', title, leads[sub] || '') + '<div class="panel"><form class="f" id="rq" style="margin-top:0"><label>' + T('Zoeken') + '<input id="rqv" type="search" placeholder="' + T('Naam, order, product of tekst') + '" autocomplete="off" style="min-width:300px"></label><button class="btn" type="submit">' + T('Zoeken') + '</button></form><div id="rst" class="hint"></div><div class="rvl" id="rl"></div><div class="rvp" id="rpg"></div></div>';
+    var page = 1, q = '', PER = 20, rl = document.getElementById('rl'), rst = document.getElementById('rst'), rpg = document.getElementById('rpg');
+    function stars(n){ var h = ''; for (var i = 1; i <= 5; i++) h += i <= n ? '★' : '<span class="o">★</span>'; return h }
+    function day(d){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit', year:'numeric' }) }
+    function card(r){
+      var prod = r.h ? '<a href="https://homedecobali.es/products/' + encodeURIComponent(r.h) + '" target="_blank" rel="noopener">' + escH(r.h.replace(/-/g, ' ')) + '</a>' : T('Winkel');
+      return '<article class="rv' + (r.pub ? '' : ' off') + '" data-id="' + r.id + '"><div class="top"><span class="st" aria-label="' + r.r + '/5">' + stars(r.r) + '</span><span class="nm">' + escH(r.n || '—') + '</span><span>' + day(r.d) + '</span>' + (r.o ? '<span>' + escH(r.o) + '</span>' : '') + '<span>' + prod + '</span>' + (r.l ? '<span>' + escH(String(r.l).toUpperCase()) + '</span>' : '') + '<span class="tg">' + (r.pub ? T('Zichtbaar') : T('Verborgen') + (r.why ? ' · ' + escH(r.why) : '')) + '</span></div>'
+        + (r.t ? '<p class="t">' + escH(r.t) + '</p>' : '') + (r.b ? '<p class="b">' + escH(r.b) + '</p>' : '')
+        + (r.p && r.p.length ? '<div class="ph">' + r.p.map(function(u){ return '<img src="' + escH(String(u).replace('/image/upload/', '/image/upload/c_fill,w_128,h_128,f_auto,q_auto/')) + '" alt="" loading="lazy">' }).join('') + '</div>' : '')
+        + (r.rp ? '<div class="rp"><b>' + T('Antwoord van HomeDecoBali') + '</b>' + escH(r.rp) + '</div>' : '')
+        + '<div class="act"><button type="button" class="btn sec" data-a="' + (r.pub ? 'hide' : 'show') + '">' + T(r.pub ? 'Verbergen' : 'Weer tonen') + '</button><button type="button" class="btn sec" data-a="reply">' + T(r.rp ? 'Antwoord aanpassen' : 'Antwoorden') + '</button></div></article>';
+    }
+    var rows = [];
+    function load(){
+      rst.textContent = T('Reviews ophalen…');
+      revPost({ action:'list', filter: sub || 'all', q: q, page: page, per: PER }).then(function(j){
+        if (!j.ok) { rst.textContent = ''; toast(j.error === 'perm' ? 'Je hebt geen toegang tot dit onderdeel.' : 'Geen verbinding. Probeer het opnieuw.'); return; }
+        rows = j.rows || []; var s = j.stats || {};
+        rst.textContent = T('{0} reviews · gemiddeld {1} · {2} zichtbaar · {3} verborgen', s.all || 0, String(s.avg || '-').replace('.', lang === 'en' ? '.' : ','), s.visible || 0, s.hidden || 0);
+        rl.innerHTML = rows.length ? rows.map(card).join('') : '<p class="hint">' + T('Geen reviews gevonden.') + '</p>';
+        var pages = Math.max(1, Math.ceil((j.total || 0) / PER));
+        rpg.innerHTML = pages > 1 ? '<button type="button" class="btn sec" id="rpv"' + (page <= 1 ? ' disabled' : '') + '>' + T('Vorige') + '</button><span class="hint">' + T('Pagina {0} van {1}', page, pages) + '</span><button type="button" class="btn sec" id="rnx"' + (page >= pages ? ' disabled' : '') + '>' + T('Volgende') + '</button>' : '';
+        if (pages > 1) { document.getElementById('rpv').onclick = function(){ page--; load(); window.scrollTo(0, 0) }; document.getElementById('rnx').onclick = function(){ page++; load(); window.scrollTo(0, 0) }; }
+      }).catch(function(e){ rst.textContent = ''; if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
+    }
+    rl.onclick = function(e){
+      var b = e.target.closest('button[data-a]'); if (!b) return;
+      var art = b.closest('.rv'), id = art.getAttribute('data-id'), a = b.getAttribute('data-a'), r = null;
+      rows.forEach(function(x){ if (x.id === id) r = x });
+      if (a === 'reply') {
+        if (art.querySelector('textarea')) return;
+        var box = document.createElement('div');
+        box.innerHTML = '<label class="hint">' + T('Ons antwoord (in de taal van de klant)') + '<textarea maxlength="2000"></textarea></label><div class="act"><button type="button" class="btn" data-a="save">' + T('Opslaan') + '</button><button type="button" class="btn sec" data-a="cancel">' + T('Annuleren') + '</button></div>';
+        art.appendChild(box); var ta = box.querySelector('textarea'); ta.value = (r && r.rp) || ''; ta.focus();
+        return;
+      }
+      if (a === 'cancel') { b.closest('div').parentNode.remove(); return; }
+      var body = { action: a === 'save' ? 'reply' : a, id: id };
+      if (a === 'save') body.reply = art.querySelector('textarea').value;
+      b.disabled = true;
+      revPost(body).then(function(j){
+        if (!j.ok) { b.disabled = false; toast('Geen verbinding. Probeer het opnieuw.'); return; }
+        toast('Opgeslagen. De site wordt bijgewerkt.'); load();
+      }).catch(function(e){ b.disabled = false; if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
+    };
+    document.getElementById('rq').onsubmit = function(e){ e.preventDefault(); q = document.getElementById('rqv').value.trim(); page = 1; load(); };
+    load();
+  }
   function viewInv(sub, title){
     var body = '';
     if (sub === 'period') body = '<div class="pills" id="pp">'
