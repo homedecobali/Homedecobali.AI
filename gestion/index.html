@@ -2628,6 +2628,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   // klaargezet door Verzendbevestiging Klant, verstuurd door CUSTSERV Review Uitnodiging (dagelijks 10:35, 2 dagen na MRW-aflevering).
   // Documenten via de bestaande kaarten (dup / confirm) en printPackingSlip.
   var TRK = ['Verzendetiket geprint', 'MRW onderweg', 'Verzendbevestiging verzonden', 'MRW afgeleverd', 'Review-verzoek'];
+  // MRW-incidenten in track_desc (Spaans): adres onjuist, afwezig, geweigerd, retour, incidentie, onbekend, schade/verlies, gesloten
+  var TRK_PROB = /incorrect|ausente|rehus|devol|devuelt|incidenc|desconocid|siniestr|extravi|retenid|cerrado|no entregad|anulad|falta/;
   // eerste run van Review Uitnodiging (10:35 Madrid) zodra de levering 2 dagen oud is
   function trkReviewDue(del){
     var t = new Date(new Date(del).getTime() + 2 * 864e5); if (isNaN(t)) return null;
@@ -2648,12 +2650,15 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     var f = (live && m.fulfill_status === 'done') || o.fulfillment === 'FULFILLED' || o.fulfillment === 'PARTIALLY_FULFILLED';
     var fAt = m.fulfilled_at || null, bad = live && (m.fulfill_status === 'error' || m.fulfill_status === 'skipped');
     var late = f && !m.delivered_at && fAt && now - new Date(fAt) > 7 * 864e5;
+    // 10-12 (Rick): live MRW-status (agent MRW Afleverstatus) tonen na de verzendbevestiging; incidenten (bv. 04 adres onjuist) = Let op
+    var tdesc = m.track_desc && !m.delivered_at ? String(m.track_desc).toLowerCase() : '';
+    var prob = f && tdesc && TRK_PROB.test(tdesc);
     var lab = o.label_at || m.created_at || null;
     var st = [
       { s: live || f ? 'ok' : 'no', at: live ? lab : null, info: live && m.numero_envio ? 'MRW ' + m.numero_envio + (m.colli ? ' · ' + pl(+m.colli, '{0} collo', '{0} colli') : '') : f ? T('etiket via de MRW-app in Shopify') + (o.tracking && o.tracking.length ? ' · ' + o.tracking[0] : '') : '' },
       { s: f || m.track_desc || m.delivered_at ? 'ok' : 'no', at: fAt, info: m.track_desc && !m.delivered_at ? String(m.track_desc).toLowerCase() : !f && live && m.fulfill_at ? T('MRW haalt op op {0}', trkDate(m.fulfill_at, true)) : '' },
       { s: f ? 'ok' : bad ? 'bad' : 'no', at: fAt, info: bad ? T('LET OP: niet als verzonden gemarkeerd') : !f && live && m.fulfill_at ? T('mail gepland {0}', trkDate(m.fulfill_at, true) + ' 18:05') : '' },
-      { s: m.delivered_at ? 'ok' : late ? 'bad' : 'no', at: m.delivered_at || null, info: late ? T('LET OP: 7+ dagen onderweg') : '' },
+      { s: m.delivered_at ? 'ok' : late || prob ? 'bad' : 'no', at: m.delivered_at || null, info: prob ? T('LET OP: {0}', tdesc) : late ? T('LET OP: 7+ dagen onderweg') + (tdesc ? ' (' + tdesc + ')' : '') : f && tdesc ? 'MRW: ' + tdesc : '' },
       trkReview(m)
     ];
     for (var i = 0; i < st.length; i++) if (st[i].s !== 'ok') { if (st[i].s === 'no' && (i === 0 || st[i - 1].s === 'ok')) st[i].s = 'now'; break; }
