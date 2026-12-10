@@ -942,6 +942,11 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Winkelfacturen PIN", "Facturas de tienda con tarjeta", "Store invoices card"],
     ["Winkelfacturen contant", "Facturas de tienda en efectivo", "Store invoices cash"],
     ["Online facturen", "Facturas online", "Online invoices"],
+    ["Winkelfacturen", "Facturas de tienda", "Store invoices"],
+    ["Kassa BellaFlow · PIN en contant", "Caja BellaFlow · tarjeta y efectivo", "BellaFlow till · card and cash"],
+    ["Winkelfacturen uit de kassa (BellaFlow): PIN (FS-HDB) en contant (FSE-HDB), met hun creditnota’s.", "Facturas de la caja (BellaFlow): con tarjeta (FS-HDB) y en efectivo (FSE-HDB), con sus rectificativas.", "Store invoices from the till (BellaFlow): card (FS-HDB) and cash (FSE-HDB), with their credit notes."],
+    ["PIN", "Tarjeta", "Card"],
+    ["Contant", "Efectivo", "Cash"],
     ["Kassa BellaFlow · betaald met PIN", "Caja BellaFlow · pagado con tarjeta", "BellaFlow till · paid by card"],
     ["Kassa BellaFlow · contant betaald", "Caja BellaFlow · pagado en efectivo", "BellaFlow till · paid in cash"],
     ["Facturen van de webshop", "Facturas de la tienda online", "Webshop invoices"],
@@ -1984,8 +1989,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       ['search','Zoeken op naam','Bijv. Kanawa of portavelas'],
       ['help','Etiketprinter instellen','DYMO LabelWriter 450 Turbo · testetiket'] ] },
     { id:'inv', perm:'invoices', label:'Admin', tip:'Facturen opzoeken en printen: webshop en winkel (A4)', items:[
-      ['pin','Winkelfacturen PIN','Kassa BellaFlow · betaald met PIN'],
-      ['cash','Winkelfacturen contant','Kassa BellaFlow · contant betaald'],
+      ['shop','Winkelfacturen','Kassa BellaFlow · PIN en contant'],
       ['web','Online facturen','Facturen van de webshop'] ] },
     { id:'rev', perm:'reviews', label:'Reviews', tip:'Reviews bekijken, verbergen en beantwoorden', items:[
       ['all','Alle reviews','Alle reviews, nieuwste eerst'],
@@ -3073,10 +3077,12 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   // ---- Facturen (10-12, Rick): drie lijsten — Winkel PIN, Winkel contant, Online. Zonder filter alles (nieuwste eerst, gepagineerd);
   // filter op Vandaag / Gisteren / Deze week / Deze maand / Van t/m, zoeken op factuur- of ordernummer binnen de lijst.
   function viewInv(sub, title){
-    var CAT = { pin:{ channel:'kassa', pay:'pin' }, cash:{ channel:'kassa', pay:'contant' }, web:{ channel:'web' } };
-    var cat = CAT[sub] || CAT.pin;
-    var leads = { pin:'Winkelfacturen die met PIN zijn betaald (FS-HDB), met hun creditnota’s.', cash:'Winkelfacturen die contant zijn betaald (FSE-HDB), met hun creditnota’s.', web:'Alle facturen van de webshop, met hun creditnota’s.' };
-    var body = '<div class="pills" id="pp" role="group" aria-label="' + T('Toon periode') + '">'
+    // Rick 10-12: twee soorten — Winkelfacturen (met de keuze PIN / Contant) en Online facturen
+    var shop = sub !== 'web', cat = { channel: shop ? 'kassa' : 'web', pay: '' };
+    var leads = { shop:'Winkelfacturen uit de kassa (BellaFlow): PIN (FS-HDB) en contant (FSE-HDB), met hun creditnota’s.', web:'Alle facturen van de webshop, met hun creditnota’s.' };
+    var body = (shop ? '<div class="pills" id="kf" role="group" aria-label="' + T('Soort factuur') + '" style="margin-bottom:14px">'
+      + [['','Alles'],['pin','PIN'],['contant','Contant']].map(function(k, i){ return '<button type="button" class="pill" data-k="' + k[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + T(k[1]) + '</button>' }).join('') + '</div>' : '')
+      + '<div class="pills" id="pp" role="group" aria-label="' + T('Toon periode') + '">'
       + [['all','Alles'],['today','Vandaag'],['yesterday','Gisteren'],['this_week','Deze week'],['this_month','Deze maand']].map(function(p, i){ return '<button type="button" class="pill" data-p="' + p[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + T(p[1]) + '</button>' }).join('')
       + '</div><form class="f" id="ir"><label>' + T('Van') + '<input id="d1" type="date" required></label><label>' + T('T/m') + '<input id="d2" type="date"></label><button class="btn sec" type="submit">' + T('Toon periode') + '</button>'
       + '<label class="chk"><input id="iu" type="checkbox"> ' + T('Alleen nog niet geprint') + '</label></form>'
@@ -3084,7 +3090,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       + '<div class="pgrow" style="margin-top:14px"><div class="pills" id="ln10" role="group" aria-label="' + T('Facturen per pagina') + '"><span class="pglbl">' + T('Per pagina') + '</span>'
       + [10, 25, 50].map(function(k){ return '<button type="button" class="pill" data-n="' + k + '" aria-pressed="' + (k === 25 ? 'true' : 'false') + '">' + k + '</button>' }).join('')
       + '</div><div class="pager" id="pgtop"></div></div>';
-    main.innerHTML = headHTML('Admin', title, leads[sub] || leads.pin) + '<div class="panel">' + body + '<div id="iprog" class="hint"></div></div>';
+    main.innerHTML = headHTML('Admin', title, leads[shop ? 'shop' : 'web']) + '<div class="panel">' + body + '<div id="iprog" class="hint"></div></div>';
     var prog = document.getElementById('iprog'), iu = document.getElementById('iu'), iv = document.getElementById('iv'), ix = document.getElementById('ix');
     var st = { period:'all', from:'', to:'', q:[], per:25, page:1 }, total = 0, busy = false, again = false;
     function ensureRes(){ if (!res) { res = document.createElement('div'); res.id = 'res'; main.appendChild(res); } return res; }
@@ -3164,6 +3170,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       st.q = list; st.page = 1; ix.hidden = false; load();
     };
     ix.onclick = function(){ clearSearch(); st.page = 1; load(); };
+    var kps = document.querySelectorAll('#kf .pill');
+    kps.forEach(function(b){ b.onclick = function(){ kps.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false') }); cat.pay = b.getAttribute('data-k'); st.page = 1; load(); } });
     var pills = document.querySelectorAll('#ln10 .pill');
     pills.forEach(function(b){ b.onclick = function(){ pills.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false') }); st.per = +b.getAttribute('data-n'); st.page = 1; load(); } });
     load();
