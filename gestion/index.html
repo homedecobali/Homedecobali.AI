@@ -951,6 +951,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Alle creditfacturen: zowel op PIN- als op contante betalingen", "Todas las rectificativas: de pagos con tarjeta y en efectivo", "All credit invoices: for both card and cash payments"],
     ["Credit facturen (CRE-FS-HDB) = álle creditfacturen van de winkel, dus zowel van PIN- als van contante betalingen.", "Rectificativas (CRE-FS-HDB) = todas las rectificativas de la tienda, tanto de pagos con tarjeta como en efectivo.", "Credit invoices (CRE-FS-HDB) = all credit invoices from the store, for both card and cash payments."],
     ["Facturen per pagina", "Facturas por página", "Invoices per page"],
+    ["Reviews per pagina", "Reseñas por página", "Reviews per page"],
     ["Winkelfacturen PIN", "Facturas de tienda con tarjeta", "Store invoices card"],
     ["Winkelfacturen contant", "Facturas de tienda en efectivo", "Store invoices cash"],
     ["Online facturen", "Facturas online", "Online invoices"],
@@ -3040,8 +3041,14 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   function viewReviews(sub, title){
     if (!document.getElementById('revcss')) { var st = document.createElement('style'); st.id = 'revcss'; st.textContent = '.rvl{display:grid;gap:14px;margin-top:16px}.rv{background:#fff;border:1px solid var(--hdb-border);border-radius:10px;padding:16px 18px}.rv.off{background:var(--hdb-soft);opacity:.85}.rv .top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:#8a7c68}.rv .st{color:#A4763F;letter-spacing:.1em;font-size:16px}.rv .st .o{color:#D9CBB4}.rv .nm{font-weight:600;color:var(--hdb-espresso)}.rv .tg{font-size:12px;padding:2px 8px;border-radius:10px;background:#E7EFDF;color:#4F6B3A}.rv.off .tg{background:#F3E1DC;color:#9B3B2A}.rv .t{font-weight:600;margin:10px 0 0;color:var(--hdb-espresso)}.rv .b{margin:8px 0 0;white-space:pre-line;line-height:1.55;color:var(--hdb-espresso)}.rv .ph{display:flex;gap:8px;margin-top:10px}.rv .ph img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--hdb-border)}.rv .rp{margin-top:10px;background:var(--hdb-soft);border-left:3px solid #A4763F;padding:10px 12px;border-radius:4px;font-size:14px;line-height:1.5;white-space:pre-line}.rv .rp b{display:block;color:#7A5230;margin-bottom:4px}.rv .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.rv textarea{width:100%;box-sizing:border-box;min-height:90px;margin-top:10px;padding:10px;border:1px solid var(--hdb-border);border-radius:6px;font:inherit}.rvp{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:18px}'; document.head.appendChild(st); }
     var leads = { all:'Alle reviews, nieuwste eerst', hidden:'Niet op de site: 1-2 sterren, klachten of handmatig verborgen', noreply:'Zichtbare reviews waar we nog niet op gereageerd hebben', low:'Lage scores om op te volgen' };
-    main.innerHTML = headHTML('Reviews', title, leads[sub] || '') + '<div class="panel"><form class="f" id="rq" style="margin-top:0"><label>' + T('Zoeken') + '<input id="rqv" type="search" placeholder="' + T('Naam, order, product of tekst') + '" autocomplete="off" style="min-width:300px"></label><button class="btn" type="submit">' + T('Zoeken') + '</button></form><div id="rst" class="hint"></div><div class="rvl" id="rl"></div><div class="rvp" id="rpg"></div></div>';
-    var page = 1, q = '', PER = 20, rl = document.getElementById('rl'), rst = document.getElementById('rst'), rpg = document.getElementById('rpg');
+    // 10-12 Rick: paginering en per pagina net zo als de Admin-schermen (Facturen): zoekrij + Per pagina 10/25/50 + paginering boven, paginering ook onder de lijst
+    main.innerHTML = headHTML('Reviews', title, leads[sub] || '') + '<div class="panel"><div class="ifrow">'
+      + '<form class="f" id="rq"><input id="rqv" type="search" placeholder="' + T('Naam, order, product of tekst') + '" aria-label="' + T('Zoeken') + '" autocomplete="off" style="width:300px"><button class="btn sec" type="submit">' + T('Zoeken') + '</button><button class="btn sec" type="button" id="rqx" hidden>' + T('Wissen') + '</button></form>'
+      + '<span class="grow"></span>'
+      + '<div class="pills" id="rpn" role="group" aria-label="' + T('Reviews per pagina') + '" style="align-items:center"><span class="pglbl">' + T('Per pagina') + '</span>'
+      + [10, 25, 50].map(function(k){ return '<button type="button" class="pill" data-n="' + k + '" aria-pressed="' + (k === 25 ? 'true' : 'false') + '">' + k + '</button>' }).join('')
+      + '</div><div class="pager" id="rpgtop"></div></div><div id="rst" class="hint" style="margin-top:12px"></div></div><div class="rvl" id="rl"></div><div class="pager pgbot" id="rpg" style="margin-top:18px"></div>';
+    var page = 1, q = '', PER = 25, total = 0, rl = document.getElementById('rl'), rst = document.getElementById('rst'), rpg = document.getElementById('rpg');
     function stars(n){ var h = ''; for (var i = 1; i <= 5; i++) h += i <= n ? '★' : '<span class="o">★</span>'; return h }
     function day(d){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit', year:'numeric' }) }
     function card(r){
@@ -3052,6 +3059,27 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         + (r.rp ? '<div class="rp"><b>' + T('Antwoord van HomeDecoBali') + '</b>' + escH(r.rp) + '</div>' : '')
         + '<div class="act"><button type="button" class="btn sec" data-a="' + (r.pub ? 'hide' : 'show') + '">' + T(r.pub ? 'Verbergen' : 'Weer tonen') + '</button><button type="button" class="btn sec" data-a="reply">' + T(r.rp ? 'Antwoord aanpassen' : 'Antwoorden') + '</button></div></article>';
     }
+    function pagerHTML(){
+      var pages = Math.max(1, Math.ceil(total / PER));
+      if (!total) return '';
+      var from = (page - 1) * PER + 1, to = Math.min(total, page * PER);
+      var nums = [], lo = Math.max(1, page - 2), hi = Math.min(pages, lo + 4); lo = Math.max(1, hi - 4);
+      if (lo > 1) nums.push(1); if (lo > 2) nums.push('…');
+      for (var i = lo; i <= hi; i++) nums.push(i);
+      if (hi < pages - 1) nums.push('…'); if (hi < pages) nums.push(pages);
+      return '<span class="pginfo">' + T('{0}–{1} van {2}', from, to, total) + '</span>'
+        + '<button type="button" class="pgb" data-p="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + ' aria-label="' + T('Vorige pagina') + '">‹ ' + T('Vorige') + '</button>'
+        + nums.map(function(x){ return x === '…' ? '<span class="pgdots">…</span>' : '<button type="button" class="pgb' + (x === page ? ' cur' : '') + '" data-p="' + x + '"' + (x === page ? ' aria-current="page"' : '') + '>' + x + '</button>' }).join('')
+        + '<button type="button" class="pgb" data-p="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + ' aria-label="' + T('Volgende pagina') + '">' + T('Volgende') + ' ›</button>';
+    }
+    function drawPager(){
+      var html = pagerHTML(), top = document.getElementById('rpgtop');
+      top.innerHTML = html; rpg.innerHTML = html;
+      [top, rpg].forEach(function(box){ box.querySelectorAll('.pgb').forEach(function(btn){ btn.onclick = function(){
+        var p = +btn.getAttribute('data-p'); if (p < 1 || p === page) return;
+        page = p; load(); if (box === rpg) top.scrollIntoView({ block:'center' });
+      } }) });
+    }
     var rows = [];
     function load(){
       rst.textContent = T('Reviews ophalen…');
@@ -3060,9 +3088,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         rows = j.rows || []; var s = j.stats || {};
         rst.textContent = T('{0} reviews · gemiddeld {1} · {2} zichtbaar · {3} verborgen', s.all || 0, String(s.avg || '-').replace('.', lang === 'en' ? '.' : ','), s.visible || 0, s.hidden || 0);
         rl.innerHTML = rows.length ? rows.map(card).join('') : '<p class="hint">' + T('Geen reviews gevonden.') + '</p>';
-        var pages = Math.max(1, Math.ceil((j.total || 0) / PER));
-        rpg.innerHTML = pages > 1 ? '<button type="button" class="btn sec" id="rpv"' + (page <= 1 ? ' disabled' : '') + '>' + T('Vorige') + '</button><span class="hint">' + T('Pagina {0} van {1}', page, pages) + '</span><button type="button" class="btn sec" id="rnx"' + (page >= pages ? ' disabled' : '') + '>' + T('Volgende') + '</button>' : '';
-        if (pages > 1) { document.getElementById('rpv').onclick = function(){ page--; load(); window.scrollTo(0, 0) }; document.getElementById('rnx').onclick = function(){ page++; load(); window.scrollTo(0, 0) }; }
+        total = +j.total || 0; drawPager();
       }).catch(function(e){ rst.textContent = ''; if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
     }
     rl.onclick = function(e){
@@ -3085,7 +3111,11 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         toast('Opgeslagen. De site wordt bijgewerkt.'); load();
       }).catch(function(e){ b.disabled = false; if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
     };
-    document.getElementById('rq').onsubmit = function(e){ e.preventDefault(); q = document.getElementById('rqv').value.trim(); page = 1; load(); };
+    var rqx = document.getElementById('rqx');
+    document.getElementById('rq').onsubmit = function(e){ e.preventDefault(); q = document.getElementById('rqv').value.trim(); rqx.hidden = !q; page = 1; load(); };
+    rqx.onclick = function(){ document.getElementById('rqv').value = ''; q = ''; rqx.hidden = true; page = 1; load(); };
+    var rpills = document.querySelectorAll('#rpn .pill');
+    rpills.forEach(function(b){ b.onclick = function(){ rpills.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false') }); PER = +b.getAttribute('data-n'); page = 1; load(); } });
     load();
   }
   // ---- Facturen (10-12, Rick): drie lijsten — Winkel PIN, Winkel contant, Online. Zonder filter alles (nieuwste eerst, gepagineerd);
