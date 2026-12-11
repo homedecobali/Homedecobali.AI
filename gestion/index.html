@@ -193,6 +193,12 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
 .job td.st{font-size:13px}
 .job tr.off td{opacity:.5}
 .job .prog{font-size:14px}
+/* 11-12 (Rick): zichtbaar bezig bij duplicaat verzendetiket */
+.spin{display:inline-block;width:16px;height:16px;border:2px solid #CDB99B;border-top-color:var(--hdb-brand);border-radius:50%;vertical-align:-3px;margin-right:8px;animation:spin .8s linear infinite}
+.job .wait{display:flex;align-items:center;font-size:15px;margin:10px 0;padding:10px 12px;background:#fff;border:1px solid var(--hdb-border)}
+.job .ships button.busy{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
 .job .mode{display:inline-block;font-size:12px;padding:2px 8px;margin-left:8px;vertical-align:3px;background:#fde7c7;color:#7a4a10;border:1px solid #e8c48f}
 .job .mode.live{background:#dff3e4;color:#1f6b34;border-color:#a9d9b5}
 .job .warn{font-size:14px;margin:8px 0;padding:10px 12px;background:#fff4e0;border:1px solid #f0d3a2}
@@ -634,6 +640,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Voor verdere informatie neem contact op via {0}", "Para más información, escribe a {0}", "For more information, contact {0}"],
     ["Opslaan", "Guardar", "Save"],
     ["Bezig…", "Un momento…", "Working…"],
+    ["Duplicaat verzendetiket ophalen bij MRW…", "Recuperando el duplicado de la etiqueta en MRW…", "Fetching the duplicate shipping label from MRW…"],
+    ["Etiket klaarmaken voor het afdrukvenster…", "Preparando la etiqueta para imprimir…", "Preparing the label for printing…"],
     ["Zo zien jij en je collega’s je naam in HDB Gestión. Inloggen blijft met je e-mailadres.", "Así verán tu nombre tú y tus compañeros en HDB Gestión. Sigues entrando con tu correo electrónico.", "This is how you and your colleagues see your name in HDB Gestión. You still log in with your email address."],
     ["Je gebruikersnaam is gewijzigd.", "Tu nombre de usuario se ha cambiado.", "Your username has been changed."],
     ["Huidig wachtwoord", "Contraseña actual", "Current password"],
@@ -1329,11 +1337,11 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       });
     }).then(blobUrl);
   }
-  function printPdf(url){
+  function printPdf(url, onShow){
     var fr = document.createElement('iframe');
     fr.setAttribute('aria-hidden','true');
     fr.style.cssText = 'position:fixed;right:0;bottom:0;width:10px;height:10px;border:0;opacity:0;pointer-events:none';
-    fr.onload = function(){ setTimeout(function(){ try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch(e) { window.open(url, '_blank'); } }, 500) };
+    fr.onload = function(){ setTimeout(function(){ if (onShow) try { onShow() } catch(e) {} try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch(e) { window.open(url, '_blank'); } }, 500) };
     fr.src = url; document.body.appendChild(fr);
     setTimeout(function(){ fr.remove() }, 15 * 60000);
   }
@@ -1670,7 +1678,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     function lookup(val){
       val = String(val || '').trim(); if (!val) return askOrder('Vul een ordernummer in.');
       orderInput = val;
-      m.innerHTML = '<h4>' + TITLE + '</h4><div class="prog">' + T('Order {0} ophalen…', escH(val)) + '</div>';
+      m.innerHTML = '<h4>' + TITLE + '</h4><div class="wait" role="status"><span class="spin"></span>' + T('Order {0} ophalen…', escH(val)) + '</div>';
       mrwPost({ action:'lookup', order: val }).then(function(j){
         if (!j.ok) return askOrder(j.reply || 'Order niet gevonden.');
         st.order = j.order; st.mode = j.mode; show(j);
@@ -1897,7 +1905,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         st.pdfUrl = b64Url(j.label_pdf);
         fitLabelPdf(j.label_pdf).then(function(fit){
           if (fit){ URL.revokeObjectURL(st.pdfUrl); st.pdfUrl = fit; }
-          printPdf(st.pdfUrl);
+          printPdf(st.pdfUrl, st.onPrint); st.onPrint = null;
         });
         msg = j.kind === 'duplicate' ? T('Duplicaat Verzendetiket {0} naar het afdrukvenster gestuurd. Er is niets opnieuw naar MRW gestuurd.', j.numero_envio)
           : T('Zending {0}: etiket naar het afdrukvenster gestuurd.', j.numero_envio) + (j.mode === 'pre' ? ' ' + T('(MRW-testomgeving, geen echte zending)') : '');
@@ -1929,13 +1937,23 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     }
     function reprint(id, btn){
       if (st.busy) return; st.busy = true; btn.disabled = true;
-      mrwPost({ action:'reprint', order: st.order.name, shipment_id: id }).then(function(j){
-        st.busy = false; btn.disabled = false;
-        var msg = done(j, null);
-        if (msg) m.querySelector('.res').innerHTML = '<div class="note">' + escH(msg) + '</div>';
+      // 11-12 (Rick): laat zien dat hij bezig is tot het afdrukvenster opent (MRW ophalen + PDF klaarmaken duurt even)
+      var lbl = btn.innerHTML, res = m.querySelector('.res'), msg = null, t0 = null;
+      btn.classList.add('busy'); btn.innerHTML = '<span class="spin"></span>' + T('Bezig…');
+      function wait(txt){ res.innerHTML = '<div class="wait" role="status"><span class="spin"></span>' + txt + '</div>' }
+      function stop(){ if (t0) clearTimeout(t0); st.onPrint = null; st.busy = false; btn.disabled = false; btn.classList.remove('busy'); btn.innerHTML = lbl;
+        if (msg) res.innerHTML = '<div class="note">' + escH(msg) + '</div>';
         var pdfBtn = m.querySelector('.pdf');
-        if (pdfBtn && st.pdfUrl){ pdfBtn.style.display = ''; pdfBtn.onclick = function(){ window.open(st.pdfUrl, '_blank') } }
-      }).catch(function(e){ st.busy = false; btn.disabled = false; if (e && e.message === 'session') return; m.querySelector('.res').innerHTML = '<div class="warn">' + T('Geen verbinding. Probeer het opnieuw.') + '</div>' });
+        if (pdfBtn && st.pdfUrl){ pdfBtn.style.display = ''; pdfBtn.onclick = function(){ window.open(st.pdfUrl, '_blank') } } }
+      wait(T('Duplicaat verzendetiket ophalen bij MRW…'));
+      mrwPost({ action:'reprint', order: st.order.name, shipment_id: id }).then(function(j){
+        if (j.ok && j.label_pdf){
+          wait(T('Etiket klaarmaken voor het afdrukvenster…'));
+          st.onPrint = stop; t0 = setTimeout(stop, 20000);
+        }
+        msg = done(j, null);
+        if (!(j.ok && j.label_pdf)) { if (msg) stop(); else { st.busy = false; btn.disabled = false; btn.classList.remove('busy'); btn.innerHTML = lbl } }
+      }).catch(function(e){ st.busy = false; btn.disabled = false; btn.classList.remove('busy'); btn.innerHTML = lbl; if (e && e.message === 'session') { res.innerHTML = ''; return; } res.innerHTML = '<div class="warn">' + T('Geen verbinding. Probeer het opnieuw.') + '</div>' });
     }
     if (orderInput) lookup(orderInput); else askOrder('');
   }
