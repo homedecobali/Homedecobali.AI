@@ -57,6 +57,9 @@ nav.main{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto;justify-content:cente
 .sub a{transition:background .15s,color .15s,border-color .15s;border-radius:6px 6px 0 0}
 .sub[data-m] a:hover,.sub[data-m] a:focus-visible{background:var(--acc-t);color:var(--acc);border-bottom-color:var(--acc-l)}
 .sub[data-m] a[aria-current=page]{color:var(--acc);border-bottom-color:var(--acc);background:var(--acc-t);font-weight:bold}
+/* 11-12 Rick: bolletje met het aantal facturen van vandaag achter Winkelfacturen / Online facturen */
+.sub a .tcnt{display:inline-block;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:10px;background:#A4763F;color:#FFFCF7;font-size:12px;line-height:20px;text-align:center;font-weight:600;vertical-align:1px;-webkit-text-stroke:0}
+.sub a .tcnt.z{background:#E7DCCB;color:#6B5A48}
 .card[data-m]{border-top:4px solid var(--acc)}
 .card[data-m] h2{color:var(--acc)}
 .card[data-m] .links a{transition:background .15s,color .15s,padding .15s}
@@ -966,6 +969,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Winkelfacturen contant", "Facturas de tienda en efectivo", "Store invoices cash"],
     ["Online facturen", "Facturas online", "Online invoices"],
     ["Winkelfacturen", "Facturas de tienda", "Store invoices"],
+    ["{0} facturen vandaag gemaakt", "{0} facturas creadas hoy", "{0} invoices created today"],
+    ["1 factuur vandaag gemaakt", "1 factura creada hoy", "1 invoice created today"],
     ["Kassa BellaFlow · PIN en contant", "Caja BellaFlow · tarjeta y efectivo", "BellaFlow till · card and cash"],
     ["Winkelfacturen uit de kassa (BellaFlow): PIN (FS-HDB) en contant (FSE-HDB), met hun creditnota’s.", "Facturas de la caja (BellaFlow): con tarjeta (FS-HDB) y en efectivo (FSE-HDB), con sus rectificativas.", "Store invoices from the till (BellaFlow): card (FS-HDB) and cash (FSE-HDB), with their credit notes."],
     ["PIN", "Tarjeta", "Card"],
@@ -2623,6 +2628,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     if (!menu) { subnav.innerHTML = '<a href="#/" aria-current="page">' + T('Start') + '</a>'; return viewHome(); }
     if (!menu.items.some(function(it){ return it[0] === sub })) sub = menu.items[0][0];
     subnav.innerHTML = menu.items.map(function(it){ return '<a href="#/' + menu.id + '/' + it[0] + '" title="' + escH(T(it[2] || it[1])) + '"' + (it[0] === sub ? ' aria-current="page"' : '') + '>' + stab(it[1]) + '</a>' }).join('');
+    if (menu.id === 'inv') invTodayCounts();
     var title = ''; menu.items.forEach(function(it){ if (it[0] === sub) title = T(it[1]) });
     document.title = title + ' · HDB Gestión';
     window.scrollTo(0, 0);
@@ -2633,6 +2639,35 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     if (mod === 'rev') return viewReviews(sub, title);
   }
   window.addEventListener('hashchange', route);
+  // 11-12 Rick: in het Admin-submenu een rond bolletje met het aantal facturen (alle documenten, incl. credits) van VANDAAG
+  // per lijst — zelfde telling als het filter Vandaag (fact_print_list period today, Europe/Madrid). 60 s cache.
+  function drawInvToday(c){
+    ['shop','web'].forEach(function(k){
+      var a = document.querySelector('#subnav a[href="#/inv/' + k + '"]'); if (!a || c[k] == null) return;
+      var b = a.querySelector('.tcnt'); if (!b) { b = document.createElement('span'); a.appendChild(b); }
+      var n = c[k]; b.className = 'tcnt' + (n ? '' : ' z'); b.textContent = n;
+      var t = n === 1 ? T('1 factuur vandaag gemaakt') : T('{0} facturen vandaag gemaakt', n);
+      b.title = t; b.setAttribute('aria-label', t);
+    });
+  }
+  function invTodayCounts(){
+    var c = invTodayCounts.c;
+    if (c) drawInvToday(c);
+    if (c && Date.now() - invTodayCounts.at < 60000) return;
+    if (invTodayCounts.busy) return; invTodayCounts.busy = true;
+    var one = function(ch){
+      return staffDirect('find_invoices', { latest: 1, channel: ch, period: 'today' }, 'Facturen vandaag').then(function(j){
+        if (j.tool && j.tool.error) return null;
+        var job = j.print_job; return job ? (+job.found || (job.invoices || []).length) : 0;
+      }).catch(function(){ return null });
+    };
+    Promise.all([one('kassa'), one('web')]).then(function(r){
+      invTodayCounts.busy = false;
+      if (r[0] == null && r[1] == null) return;
+      invTodayCounts.c = { shop: r[0], web: r[1] }; invTodayCounts.at = Date.now();
+      drawInvToday(invTodayCounts.c);
+    });
+  }
 
   function md(s){ return escH(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>') }
   function helpHTML(text){
