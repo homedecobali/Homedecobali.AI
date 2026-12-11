@@ -191,6 +191,8 @@ footer.bot div{max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;fle
 .job td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .job td a{color:var(--hdb-brand)}
 .job td.st{font-size:13px}
+.job td.rs{width:1%;padding:4px 8px;text-align:center}.job td.rs button.rsb{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#fff,#F3EBDD);color:var(--hdb-brand);border:1px solid #CDB99B;border-radius:8px;cursor:pointer}.job td.rs button.rsb:hover{background:var(--hdb-soft)}.job td.rs svg{width:20px;height:20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#dlg .rsto{font-size:20px;color:var(--hdb-espresso);overflow-wrap:anywhere;background:var(--hdb-soft);padding:10px 14px;border-radius:8px}#dlg label.ichk{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:0;text-align:left}#dlg label.ichk input{width:20px;height:20px;margin:0;flex:none}
 .job tr.off td{opacity:.5}
 .job .prog{font-size:14px}
 /* 11-12 (Rick): zichtbaar bezig bij duplicaat verzendetiket */
@@ -1020,6 +1022,35 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Nog te verzenden", "Por enviar", "To ship"],
     ["Notitie van de klant", "Nota del cliente", "Customer note"],
     ["Verzendmethode", "Método de envío", "Shipping method"],
+    ["Factuur opnieuw naar de klant sturen", "Reenviar la factura al cliente", "Send the invoice to the customer again"],
+    ["Versturen", "Enviar", "Send"],
+    ["Factuur opnieuw versturen", "Reenviar factura", "Resend invoice"],
+    ["Factuur {0} · order {1} · {2}", "Factura {0} · pedido {1} · {2}", "Invoice {0} · order {1} · {2}"],
+    ["E-mailadres van de klant", "Correo electrónico del cliente", "Customer email address"],
+    ["Nieuw adres ook in Shopify zetten (order en klant)", "Guardar también la nueva dirección en Shopify (pedido y cliente)", "Also save the new address in Shopify (order and customer)"],
+    ["Er wordt geen nieuwe factuur gemaakt: de bestaande factuur gaat opnieuw als PDF naar de klant, met een kopie naar info@. De factuur zelf blijft ongewijzigd.", "No se crea una factura nueva: la factura existente se vuelve a enviar en PDF al cliente, con copia a info@. La factura no cambia.", "No new invoice is created: the existing invoice is sent to the customer again as a PDF, with a copy to info@. The invoice itself does not change."],
+    ["Verder", "Continuar", "Next"],
+    ["Dat e-mailadres klopt niet.", "Ese correo electrónico no es correcto.", "That email address is not valid."],
+    ["Weet je het zeker?", "¿Seguro?", "Are you sure?"],
+    ["De factuur wordt verstuurd naar:", "La factura se enviará a:", "The invoice will be sent to:"],
+    ["Het adres in Shopify wordt aangepast van {0} naar {1}.", "La dirección en Shopify cambiará de {0} a {1}.", "The address in Shopify will change from {0} to {1}."],
+    ["Shopify blijft ongewijzigd ({0}).", "Shopify no cambia ({0}).", "Shopify stays unchanged ({0})."],
+    ["Kopie naar info@homedecobali.com.", "Copia a info@homedecobali.com.", "Copy to info@homedecobali.com."],
+    ["Terug", "Volver", "Back"],
+    ["Ja, versturen", "Sí, enviar", "Yes, send"],
+    ["Verstuurd", "Enviada", "Sent"],
+    ["Factuur {0} is verstuurd naar:", "La factura {0} se ha enviado a:", "Invoice {0} has been sent to:"],
+    ["Shopify: adres bij de order aangepast.", "Shopify: dirección del pedido actualizada.", "Shopify: order address updated."],
+    ["Shopify: adres bij de klant aangepast.", "Shopify: dirección del cliente actualizada.", "Shopify: customer address updated."],
+    ["Nieuwsbriefinschrijving behouden.", "Suscripción al boletín mantenida.", "Newsletter subscription kept."],
+    ["Let op: {0}", "Atención: {0}", "Note: {0}"],
+    ["Je hebt geen rechten voor facturen.", "No tienes permisos para facturas.", "You do not have permission for invoices."],
+    ["Deze factuur is niet gevonden.", "No se ha encontrado esta factura.", "This invoice was not found."],
+    ["Dit is een proefdocument; dat gaat niet naar klanten.", "Es un documento de prueba; no se envía a clientes.", "This is a test document; it is not sent to customers."],
+    ["Deze factuur heeft geen PDF en kan niet worden verstuurd.", "Esta factura no tiene PDF y no se puede enviar.", "This invoice has no PDF and cannot be sent."],
+    ["Er staat geen e-mailadres bij deze factuur. Vul het adres van de klant in.", "Esta factura no tiene correo electrónico. Indica el del cliente.", "This invoice has no email address. Enter the customer's address."],
+    ["De PDF kon niet worden opgehaald. Probeer het zo opnieuw.", "No se pudo cargar el PDF. Inténtalo de nuevo.", "The PDF could not be loaded. Please try again."],
+    ["De mail kon niet worden verstuurd. Probeer het zo opnieuw.", "No se pudo enviar el correo. Inténtalo de nuevo.", "The email could not be sent. Please try again."],
     ["#help_ship", "**Imprimir etiquetas de envío con la DYMO LabelWriter 5XL**\n1. Pulsa **Crear e imprimir etiqueta**. ¿Necesitas la misma etiqueta otra vez? Pulsa **Duplicado de etiqueta de envío** en el envío: imprime una copia y no comunica nada de nuevo a MRW. Se abre la ventana de impresión del navegador.\n2. Elige la impresora **DYMO LabelWriter 5XL**.\n3. En *Más ajustes*: papel **4 x 6 pulgadas** (etiqueta de envío 104 × 159 mm), vertical, márgenes **Ninguno**, escala **100%** o “Tamaño real”, encabezados y pies de página **desactivados**.\n4. Pulsa Imprimir. Con varios bultos sale una etiqueta por bulto.\n\nSi no se abre la ventana de impresión, pulsa **Abrir como PDF** e imprime desde esa pestaña con Ctrl+P.\n\nEn **MODO DE PRUEBA** no se envía nada a MRW: imprimes una etiqueta de prueba con todos los datos, pero sin envío real.\n\nEn real, el número de envío MRW aparece al momento en el pedido de Shopify. El pedido no se marca como enviado hasta las 18:00 del siguiente día laborable (tras la recogida de MRW); entonces el cliente recibe el correo. Por eso, no marques tú el pedido como enviado en Shopify.", "**Printing shipping labels with the DYMO LabelWriter 5XL**\n1. Click **Make and print label**. Need the same label again? Click **Duplicate shipping label** next to the shipment: it prints a copy and reports nothing to MRW again. The browser print window opens.\n2. Choose the **DYMO LabelWriter 5XL** as printer.\n3. Under *More settings*: paper size **4 x 6 inch** (shipping label 104 × 159 mm), portrait, margins **None**, scale **100%** or “Actual size”, headers and footers **off**.\n4. Click Print. With several parcels you get one label per parcel.\n\nIf the print window does not open, click **Open as PDF** and print from that tab with Ctrl+P.\n\nIn **TEST MODE** nothing goes to MRW: you print a test label with all details, but without a real shipment.\n\nWhen live, the MRW tracking number is on the Shopify order right away. The order is only marked as shipped at 18:00 on the next working day (after MRW collects it); that is when the customer gets the email. So do not mark the order as shipped in Shopify yourself."],
     ["#help_price", "**Imprimir con la DYMO LabelWriter 450 Turbo**\n1. Pulsa **Imprimir** debajo de una lista de impresión. Se abre la ventana de impresión del navegador.\n2. Elige la impresora **DYMO LabelWriter 450 Turbo**.\n3. En *Más ajustes*: papel **30321 Large Address**, márgenes **Ninguno** (importante: si no, sale una etiqueta vacía), escala **100%**, encabezados y pies de página **desactivados**.\n4. Pulsa Imprimir. El navegador recuerda esta elección para la próxima vez.\n\nSolo hace falta el controlador normal de la DYMO, no el software de etiquetas DYMO. Imprime primero una **etiqueta de prueba** para comprobar que todo queda bien en la etiqueta.", "**Printing with the DYMO LabelWriter 450 Turbo**\n1. Click **Print** below a print list. The browser print window opens.\n2. Choose the **DYMO LabelWriter 450 Turbo** as printer.\n3. Under *More settings*: paper size **30321 Large Address**, margins **None** (important, otherwise an empty label comes out too), scale **100%**, headers and footers **off**.\n4. Click Print. The browser remembers this choice for next time.\n\nYou only need the normal DYMO printer driver, not the DYMO label software. Print one **test label** first to check that everything fits on the label."]
   ];
@@ -1356,6 +1387,67 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     if (inv.printed_at) { var pd = nlDate(new Date(inv.printed_at).toLocaleDateString('sv-SE')); t.push(inv.printed_by ? T('geprint {0} door {1}', pd, inv.printed_by) : T('geprint {0}', pd)); }
     return t.join(' · ');
   }
+  // ---- factuur opnieuw versturen (Rick 11-12): alleen de BESTAANDE PDF opnieuw mailen.
+  // Geen nieuwe factuur en geen nieuwe Verifactu-registratie. Stap 1: adres (+ vinkje Shopify), stap 2: bevestigen, stap 3: uitkomst.
+  var RS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+  var EMAIL_RE = /^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$/;
+  function canResend(inv){ return !!inv.pdf && inv.mode === 'live' && inv.channel !== 'winkel' && inv.pay !== 'contant' && !!inv.id }
+  function resendInvoice(inv, done){
+    var orig = String(inv.email || '').trim().toLowerCase();
+    var info = '<p>' + T('Factuur {0} · order {1} · {2}', '<b>' + escH(inv.number) + '</b>', escH(inv.order || '–'), escH(inv.customer || '')) + '</p>';
+    function step1(email, shop){
+      dlgForm(T('Factuur opnieuw versturen'), info
+        + '<label>' + T('E-mailadres van de klant') + '<input id="rse" type="email" autocomplete="off" maxlength="120" required value="' + escH(email) + '"></label>'
+        + '<label class="ichk"><input id="rss" type="checkbox"' + (shop ? ' checked' : '') + '> ' + T('Nieuw adres ook in Shopify zetten (order en klant)') + '</label>'
+        + '<div class="hint">' + T('Er wordt geen nieuwe factuur gemaakt: de bestaande factuur gaat opnieuw als PDF naar de klant, met een kopie naar info@. De factuur zelf blijft ongewijzigd.') + '</div>',
+        T('Verder'), function(err){
+          var e = val('rse').trim().toLowerCase();
+          if (!EMAIL_RE.test(e)) { err(T('Dat e-mailadres klopt niet.')); return null }
+          step2(e, e !== orig && document.getElementById('rss').checked); return null;
+        });
+      var ie = document.getElementById('rse'), cs = document.getElementById('rss');
+      function sync(){ var ch = ie.value.trim().toLowerCase() !== orig; cs.disabled = !ch; if (!ch) cs.checked = false; cs.parentNode.style.opacity = ch ? '' : '.5' }
+      ie.oninput = sync; sync();
+    }
+    function step2(email, shop){
+      var changed = email !== orig;
+      dlgForm(T('Weet je het zeker?'), info
+        + '<p>' + T('De factuur wordt verstuurd naar:') + '</p><p class="rsto">' + escH(email) + '</p>'
+        + (changed ? '<p>' + (shop ? T('Het adres in Shopify wordt aangepast van {0} naar {1}.', '<b>' + escH(orig || '–') + '</b>', '<b>' + escH(email) + '</b>') : T('Shopify blijft ongewijzigd ({0}).', escH(orig || '–'))) + '</p>' : '')
+        + '<div class="hint">' + T('Kopie naar info@homedecobali.com.') + '</div>',
+        T('Ja, versturen'), function(err){
+          return post(STAFF_EP, { action:'resend', token: staff ? staff.token : '', invoice_id: inv.id, email: email, shopify: shop, lang: lang }).then(function(j){
+            if (j._status === 401 || j.error === 'session') { closeDlg(); leaveStaff(T('Je sessie is verlopen. Log opnieuw in.')); throw new Error('session'); }
+            if (!j.ok) return err(rsWhy(j));
+            inv.mailed_at = new Date().toISOString();
+            step3(j);
+          });
+        });
+      var bk = document.createElement('button'); bk.type = 'button'; bk.className = 'btn sec'; bk.id = 'rsback'; bk.textContent = T('Terug');
+      var da = dlg.querySelector('.dact'); da.insertBefore(bk, document.getElementById('dx'));
+      bk.onclick = function(){ step1(email, shop) };
+    }
+    function step3(j){
+      var s = j.shopify || {}, lines = [];
+      if (j.changed) {
+        if (s.order) lines.push(T('Shopify: adres bij de order aangepast.'));
+        if (s.customer) lines.push(T('Shopify: adres bij de klant aangepast.'));
+        if (s.consent) lines.push(T('Nieuwsbriefinschrijving behouden.'));
+        if (s.note) lines.push(T('Let op: {0}', escH(s.note)));
+      }
+      dlgForm(T('Verstuurd'), '<p>' + T('Factuur {0} is verstuurd naar:', '<b>' + escH(inv.number) + '</b>') + '</p><p class="rsto">' + escH(j.email || '') + '</p>'
+        + (lines.length ? '<div class="hint">' + lines.join('<br>') + '</div>' : ''), '', function(){ return null });
+      done && done();
+    }
+    step1(orig, false);
+  }
+  function rsWhy(j){
+    var R = { perm:'Je hebt geen rechten voor facturen.', not_found:'Deze factuur is niet gevonden.', not_live:'Dit is een proefdocument; dat gaat niet naar klanten.',
+      no_pdf:'Deze factuur heeft geen PDF en kan niet worden verstuurd.', no_email:'Er staat geen e-mailadres bij deze factuur. Vul het adres van de klant in.',
+      email:'Dat e-mailadres klopt niet.', pdf:'De PDF kon niet worden opgehaald. Probeer het zo opnieuw.', mail:'De mail kon niet worden verstuurd. Probeer het zo opnieuw.' };
+    if (j._status === 429) return T('Even rustig aan: te veel verzoeken achter elkaar. Probeer het over een paar minuten opnieuw.');
+    return T(R[j.reason] || 'Dat lukte niet. Probeer het opnieuw.');
+  }
   function addInvoiceJob(job){
     var m = newCard();
     var expired = job.expires_at && new Date(job.expires_at) <= new Date();
@@ -1364,14 +1456,15 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       return '<tr data-i="'+i+'"><td><input type="checkbox" data-i="'+i+'"'+(inv.pdf && inv.off !== true ? ' checked' : '')+(inv.pdf ? '' : ' disabled')+' aria-label="' + T('Meenemen') + '"></td>'
         + '<td class="n">' + (inv.pdf && !expired ? '<a href="'+escH(inv.pdf)+'" target="_blank" rel="noopener">'+escH(inv.number)+'</a>' : escH(inv.number)) + '</td>'
         + '<td class="n">'+escH(nlDate(inv.date))+'</td><td class="n">'+escH(inv.order)+'</td><td>'+escH(inv.customer)+'</td>'
-        + '<td class="r">'+escH(eur(inv.total))+'</td><td class="st">'+escH(invStatus(inv))+'</td></tr>';
+        + '<td class="r">'+escH(eur(inv.total))+'</td><td class="st">'+escH(invStatus(inv))+'</td>'
+        + '<td class="rs">' + (canResend(inv) ? '<button type="button" class="rsb" data-i="'+i+'" title="' + T('Factuur opnieuw naar de klant sturen') + '" aria-label="' + T('Factuur opnieuw naar de klant sturen') + '">' + RS_ICON + '</button>' : '') + '</td></tr>';
     }).join('');
     var noPdf = job.invoices.filter(function(x){ return !x.pdf }).length;
     var proef = job.invoices.filter(function(x){ return x.mode !== 'live' }).length;
     m.innerHTML = '<h4>' + T('Facturen') + ' · <span class="tot"></span></h4>'
       + '<div class="meta">' + escH(job.by || '') + ' · ' + new Date(job.created_at).toLocaleString(LOC())
       + (rg.from ? ' · ' + T('factuurdatum') + ' ' + escH(nlDate(rg.from)) + (rg.to && rg.to !== rg.from ? ' ' + T('t/m') + ' ' + escH(nlDate(rg.to)) : '') : '') + '</div>'
-      + '<div class="tbl"><table><thead><tr><th><input type="checkbox" class="all" aria-label="' + T('Alles selecteren of deselecteren') + '" title="' + T('Alles selecteren of deselecteren') + '"></th><th>' + T('Nummer') + '</th><th>' + T('Datum') + '</th><th>' + T('Order') + '</th><th>' + T('Klant') + '</th><th>' + T('Bedrag') + '</th><th>' + T('Status') + '</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+      + '<div class="tbl"><table><thead><tr><th><input type="checkbox" class="all" aria-label="' + T('Alles selecteren of deselecteren') + '" title="' + T('Alles selecteren of deselecteren') + '"></th><th>' + T('Nummer') + '</th><th>' + T('Datum') + '</th><th>' + T('Order') + '</th><th>' + T('Klant') + '</th><th>' + T('Bedrag') + '</th><th>' + T('Status') + '</th><th><span class="sr">' + T('Versturen') + '</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
       + '<div class="acts"><button type="button" class="go">' + T('Printen') + '</button><button type="button" class="sec open">' + T('Openen als PDF') + '</button><span class="prog"></span></div>'
       + (expired ? '<div class="note">' + T('Deze lijst is verlopen (de PDF-links zijn een uur geldig). Vraag de lijst opnieuw op.') + '</div>' : '')
       + (noPdf ? '<div class="note">'+pl(noPdf, '{0} document zonder PDF: die kan niet geprint worden.', '{0} documenten zonder PDF: die kunnen niet geprint worden.')+'</div>' : '')
@@ -1401,6 +1494,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       cb.onchange = function(){ job.invoices[+cb.getAttribute('data-i')].off = !cb.checked; upd(); saveStaff(); };
     });
     all.onchange = function(){ var on = all.checked; job.invoices.forEach(function(x){ if (x.pdf) x.off = !on }); upd(); saveStaff(); };
+    m.querySelectorAll('button.rsb').forEach(function(b){ b.onclick = function(){ resendInvoice(job.invoices[+b.getAttribute('data-i')], function(){ upd(); saveStaff(); }); } });
     function build(){
       var sel = picked(), key = sel.map(function(x){ return x.id }).join(',');
       if (cache.key === key && cache.url) return Promise.resolve({ url: cache.url, sel: sel });
