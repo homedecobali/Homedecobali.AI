@@ -287,7 +287,7 @@ table.list td:first-child b,table.back td b{white-space:nowrap}table.list td.r b
 .node .nd{font-size:14px;color:var(--hdb-brand);white-space:nowrap}
 /* 11-12 Rick: Verzendingen volgen in kleur (fase-nodes) + aansluiting met Shopify op Backorders en Verzendingen volgen */
 .nodes.n6{grid-template-columns:repeat(6,1fr)}.nodes.n6 .node b{text-align:center;font-weight:500}.nodes.n6::before{left:8.33%;right:8.33%;background:linear-gradient(90deg,#A4763F,#D9B32F,#3E6A8A,#2E7D4F,#3B2F24,#A81C1C)}
-.recon{margin-bottom:24px;padding:20px 24px}.recon h2{margin:0;font-size:20px}.rchd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.recon{margin-bottom:24px;padding:16px 24px}.recon>summary{list-style:none;cursor:pointer;min-height:44px}.recon>summary::-webkit-details-marker{display:none}.rcchev{width:12px;height:12px;border-right:3px solid var(--hdb-brand);border-bottom:3px solid var(--hdb-brand);transform:rotate(-45deg);transition:transform .15s;flex:0 0 12px;margin-right:4px}.recon[open] .rcchev{transform:rotate(45deg)}.rcsum{flex:1 1 auto;font-size:15px;color:var(--hdb-text);font-variant-numeric:tabular-nums}.recon[open] .rcsum{visibility:hidden}.rcbody{padding-top:2px}.recon .rchd{justify-content:flex-start;gap:10px 14px}.recon h2{margin:0;font-size:20px}.rchd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 .rcok,.rcbad{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:20px;font-size:14px}.rcok{background:#E6F1E4;color:#2F5D34;border:1px solid #A9C9A4}.rcbad{background:#FFF4E0;color:#8A2A1A;border:1px solid #F0D3A2}
 .rceq{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px 12px;margin-top:14px}.rceq .op{align-self:center;font-size:26px;font-weight:600;color:var(--hdb-espresso)}
 .rcb{display:block;background:#fff;border:2px solid var(--rc,#E2D6C2);border-radius:10px;padding:8px 14px;color:var(--hdb-espresso);text-decoration:none;min-width:120px;box-shadow:0 2px 5px rgba(59,47,36,.12)}a.rcb:hover{background:#FBF6EE;color:var(--hdb-espresso)}.rcb small{display:block;font-size:13px;color:var(--hdb-text)}.rcb b{display:block;font-size:26px;font-weight:600;line-height:1.2}
@@ -2528,7 +2528,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   function viewWork(title, pagedList, sent){
     main.innerHTML = '<div class="whead"><div><div class="kick">' + T('Logistiek') + '</div><h1>' + escH(title) + '</h1></div>'
       + '<form class="wsearch" id="sf" role="search"><input id="so" type="search" aria-label="' + T('Ordernummer of klantnaam') + '" placeholder="' + T('Zoek op ordernummer, klant of plaats') + '" autocomplete="off"><button class="btn" type="submit">' + T('Zoeken') + '</button></form></div>'
-      + '<section class="panel recon" id="rc" hidden></section>'
+      + '<details class="panel recon" id="rc" hidden></details>'
       + '<section class="panel wfun"><div class="pgrow"><h2 id="bh">' + T('Nog niet verzonden orders') + '</h2> <button type="button" class="pill" id="ba" aria-pressed="false" hidden></button><span class="wupd"><span id="bu" role="status"></span><button type="button" class="btn sec" id="brf">' + T('Vernieuwen') + '</button></span></div><div id="bf"></div></section>'
       + '<div class="work" id="work"><section class="panel" id="bp" tabindex="-1"><div class="msgl">' + T('Orders ophalen…') + '</div></section><aside id="wc" hidden><div class="wcx"><button type="button" class="btn sec" id="wx">' + T('Sluiten') + ' ×</button></div><div id="res"></div></aside></div>'
       + '<details class="panel wsent" id="ws"><summary>' + T('Al verzonden orders') + '</summary><div id="rl" class="msgl">' + T('Orders ophalen…') + '</div></details>';
@@ -2786,7 +2786,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     var oth = m.other || [], sum = m.back + m.label + oth.length, open = m.open == null ? null : m.open, diff = open == null ? 0 : open - sum, k = trkCnt;
     var why = { shop: T('winkelorder'), noaddr: T('geen verzendadres'), np: T('niet betaald') };
     var box = function(c, lbl, n, href, sub){ return '<' + (href ? 'a href="' + href + '"' : 'div') + ' class="rcb" style="--rc:' + c + '"><small>' + lbl + '</small><b>' + n + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</' + (href ? 'a' : 'div') + '>' };
-    var h = '<div class="rchd"><h2>' + T('Aansluiting met Shopify') + '</h2>' + (open == null ? '' : diff === 0 ? '<span class="rcok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' + T('Sluit aan') + '</span>' : '<span class="rcbad">' + T('Verschil {0}', (diff > 0 ? '+' : '') + diff) + '</span>') + '</div>';
+    // 12-12 (Rick): uitvouwbaar, standaard dicht; de kop toont de som en of hij sluit
+    var h = '<summary class="rchd"><span class="rcchev" aria-hidden="true"></span><h2>' + T('Aansluiting met Shopify') + '</h2><span class="rcsum">' + (open == null ? '' : open + ' = ') + m.back + ' + ' + m.label + (oth.length ? ' + ' + oth.length : '') + (k ? ' · ' + T('Al verzonden') + ' ' + k.shipped : '') + '</span>' + (open == null ? '' : diff === 0 ? '<span class="rcok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' + T('Sluit aan') + '</span>' : '<span class="rcbad">' + T('Verschil {0}', (diff > 0 ? '+' : '') + diff) + '</span>') + '</summary><div class="rcbody">';
     h += '<div class="rceq">' + (open == null ? '' : '<div class="rcb tot"><small>' + T('Open in Shopify') + '</small><b>' + open + '</b></div><span class="op" aria-hidden="true">=</span>')
       + box('#A81C1C', T('Nog geen etiket'), m.back, '#/ship/label', m.late ? T('{0} te laat · {1} op tijd', m.late, m.back - m.late) : '')
       + '<span class="op" aria-hidden="true">+</span>' + box('#A4763F', T('Etiket geprint, wacht op MRW'), m.label, '#/ship/track', '')
@@ -2798,9 +2799,10 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       h += '<div class="rclab" aria-hidden="true"><span style="width:' + (left / tot * 100) + '%">' + T('OPEN IN SHOPIFY · {0}', left) + '</span><span style="flex:1">' + T('AL VERZONDEN · {0}', k.shipped) + '</span></div>'
         + '<div class="rcbar" aria-hidden="true">' + seg.map(function(x, i){ return x[0] ? '<span' + (i === cut ? ' class="cut"' : '') + ' style="width:' + (x[0] / tot * 100) + '%;--c:' + x[1] + (x[2] ? ';--t:' + x[2] : '') + '">' + (x[0] / tot > .035 ? x[0] : '') + '</span>' : '' }).join('') + '</div>';
     }
-    return h + '<p class="rcnote">' + T('Shopify telt een order als open tot hij op Verzonden staat. Dat gebeurt om 18:05 op de werkdag nadat MRW hem heeft opgehaald.') + (diff ? ' ' + T('Het verschil kan ontstaan als er net een order binnenkomt. Klik op Vernieuwen. Blijft het, laat Rick dit nakijken.') : '') + (k ? '' : ' ' + T('Open Verzendingen volgen om ook de al verzonden orders te tellen.')) + '</p>';
+    return h + '<p class="rcnote">' + T('Shopify telt een order als open tot hij op Verzonden staat. Dat gebeurt om 18:05 op de werkdag nadat MRW hem heeft opgehaald.') + (diff ? ' ' + T('Het verschil kan ontstaan als er net een order binnenkomt. Klik op Vernieuwen. Blijft het, laat Rick dit nakijken.') : '') + (k ? '' : ' ' + T('Open Verzendingen volgen om ook de al verzonden orders te tellen.')) + '</p></div>';
   }
-  function drawRecon(){ var el = document.getElementById('rc'); if (!el) return; var h = reconHtml(); el.hidden = !h; el.innerHTML = h }
+  var reconOpen = false; // 12-12 (Rick): standaard dicht; blijft open/dicht zolang de pagina open is
+  function drawRecon(){ var el = document.getElementById('rc'); if (!el) return; var h = reconHtml(); el.hidden = !h; el.innerHTML = h; el.open = reconOpen; el.ontoggle = function(){ reconOpen = el.open } }
   var unsentSort = 'old'; // sorteerkeuze Nog niet verzonden orders (Rick 07-12); blijft staan tot de pagina opnieuw wordt geladen
   var shipChanged = null; // ververst de lijsten na een nieuw etiket of een verstuurde verzendbevestiging
   function setMode(mode){ shipMode = mode; document.getElementById('fmode').textContent = mode === 'test' ? T('Verzendetiketten: TESTMODUS (niets naar MRW)') : mode === 'pre' ? T('Verzendetiketten: MRW-testomgeving') : '' }
@@ -2919,7 +2921,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   function viewTrack(title){
     main.innerHTML = '<div class="whead"><div><div class="kick">' + T('Logistiek') + '</div><h1>' + escH(title) + '</h1><p class="lead">' + T('Elke verzending van etiket tot aflevering en review. Klik op een verzending voor de stappen, het duplicaat verzendetiket, de pakbon en de verzendbevestiging.') + '</p></div>'
       + '<form class="wsearch" id="sf" role="search"><input id="so" type="search" aria-label="' + T('Ordernummer of klantnaam') + '" placeholder="' + T('Zoek op ordernummer, klant, plaats of MRW-nummer') + '" autocomplete="off"><button class="btn" type="submit">' + T('Zoeken') + '</button></form></div>'
-      + '<section class="panel recon" id="rc" hidden></section>'
+      + '<details class="panel recon" id="rc" hidden></details>'
       + '<section class="panel wfun"><div class="pgrow"><h2 id="th">' + T('Verzendingen') + '</h2> <button type="button" class="pill" id="tall" aria-pressed="true"></button><span class="wupd"><span id="tu" role="status"></span><button type="button" class="btn sec" id="trf">' + T('Vernieuwen') + '</button></span></div><div class="fun" id="tf"></div></section>'
       + '<div class="work trkw" id="work"><section class="panel" id="tp" tabindex="-1"><div class="msgl">' + T('Orders ophalen…') + '</div></section>'
       + '<aside id="wc" hidden><section class="panel" id="td"></section><div id="res"></div></aside></div>';
