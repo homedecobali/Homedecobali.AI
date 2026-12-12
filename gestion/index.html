@@ -286,6 +286,10 @@ table.list td:first-child b,table.back td b{white-space:nowrap}table.list td.r b
 .wfun{padding-bottom:14px;margin-bottom:24px}.wupd{display:flex;align-items:center;gap:14px;font-size:14px}.wfun h2,.whd h2{margin:0}.wfun .fun{margin-top:10px}
 .node .nd{font-size:14px;color:var(--hdb-brand);white-space:nowrap}
 /* 11-12 Rick: Verzendingen volgen in kleur (fase-nodes) + aansluiting met Shopify op Backorders en Verzendingen volgen */
+.nodes.n7 .node b{text-align:center;font-weight:500}.nodes.n7::before{background:linear-gradient(90deg,#A4763F,#D9B32F,#3E6A8A,#2F5872,#1F6E6E,#2E7D4F,#3B2F24)}
+/* 12-12 Rick: uitzonderingen (bezorgpoging/afspraak, afhaalpunt, retour, let op) als tweede rij, zonder verbindingslijn */
+.nodes.xc{grid-template-columns:repeat(4,1fr);margin-top:6px;padding-top:10px;border-top:1px solid var(--hdb-border)}.nodes.xc::before{display:none}.nodes.xc .node .dot{width:58px;height:58px;font-size:22px;border-width:4px;margin-bottom:4px}.nodes.xc .node b{text-align:center;font-weight:500;font-size:14px}
+@media (max-width:700px){.nodes.xc{grid-template-columns:repeat(2,1fr)}.nodes.xc .node .dot{width:40px;height:40px;font-size:15px}}
 .nodes.n6{grid-template-columns:repeat(6,1fr)}.nodes.n6 .node b{text-align:center;font-weight:500}.nodes.n6::before{left:8.33%;right:8.33%;background:linear-gradient(90deg,#A4763F,#D9B32F,#3E6A8A,#2E7D4F,#3B2F24,#A81C1C)}
 .recon{margin-bottom:24px;padding:16px 24px}.recon>summary{list-style:none;cursor:pointer;min-height:44px}.recon>summary::-webkit-details-marker{display:none}.rcchev{width:12px;height:12px;border-right:3px solid var(--hdb-brand);border-bottom:3px solid var(--hdb-brand);transform:rotate(-45deg);transition:transform .15s;flex:0 0 12px;margin-right:4px}.recon[open] .rcchev{transform:rotate(45deg)}.rcsum{flex:1 1 auto;font-size:15px;color:var(--hdb-text);font-variant-numeric:tabular-nums}.recon[open] .rcsum{visibility:hidden}.rcbody{padding-top:2px}.recon .rchd{justify-content:flex-start;gap:10px 14px}.recon h2{margin:0;font-size:20px}.rchd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 .rcok,.rcbad{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:20px;font-size:14px}.rcok{background:#E6F1E4;color:#2F5D34;border:1px solid #A9C9A4}.rcbad{background:#FFF4E0;color:#8A2A1A;border:1px solid #F0D3A2}
@@ -553,7 +557,13 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Verzendbevestiging verzonden", "Confirmación de envío enviada", "Shipping confirmation sent"],
     ["MRW afgeleverd", "Entregado por MRW", "Delivered by MRW"],
     ["Review-verzoek", "Solicitud de reseña", "Review request"],
-    ["{0} van 5 stappen", "{0} de 5 pasos", "{0} of 5 steps"],
+    ["{0} van 7 stappen", "{0} de 7 pasos", "{0} of 7 steps"],
+    ["Opgehaald / onderweg", "Recogido / en camino", "Collected / in transit"],
+    ["Bij bezorgdepot", "En delegación de destino", "At delivery depot"],
+    ["In bezorging", "En reparto", "Out for delivery"],
+    ["Bezorgpoging / afspraak", "Intento / nueva cita", "Delivery attempt / appointment"],
+    ["Bij afhaalpunt", "En punto de recogida", "At pickup point"],
+    ["Retour", "Devolución", "Return"],
     ["{0} collo", "{0} bulto", "{0} parcel"],
     ["{0} colli", "{0} bultos", "{0} parcels"],
     ["MRW haalt op op {0}", "MRW recoge el {0}", "MRW collects on {0}"],
@@ -2877,11 +2887,20 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   // klaargezet door Verzendbevestiging Klant, verstuurd door CUSTSERV Review Uitnodiging (dagelijks 10:35, 2 dagen na MRW-aflevering).
   // Documenten via de bestaande kaarten (dup / confirm) en printPackingSlip.
   // 10-12 (Rick): volgorde = echte volgorde. MRW haalt op -> 18:05 verzendbevestiging + Shopify verzonden -> MRW-scans (onderweg) -> afgeleverd -> review.
-  var TRK = ['Verzendetiket geprint', 'Verzendbevestiging verzonden', 'MRW onderweg', 'MRW afgeleverd', 'Review-verzoek'];
+  // 12-12 (Rick): onderweg opgesplitst in opgehaald / bezorgdepot / in bezorging + aparte uitzonderingen (TRKX).
+  // Indeling op MRW-statustekst (track_desc, Spaans); codes gezien 12-12: 57 58 72 79 91 onderweg · 13 59 depot · 70 PointCorner · 01 afwezig · 33 nieuwe afspraak · 00 entregado.
+  var TRK = ['Verzendetiket geprint', 'Verzendbevestiging verzonden', 'Opgehaald / onderweg', 'Bij bezorgdepot', 'In bezorging', 'MRW afgeleverd', 'Review-verzoek'];
+  var TRKX = [['att', 'Bezorgpoging / afspraak', '#C98A1E', '#fff'], ['pick', 'Bij afhaalpunt', '#9C6B2E', '#fff'], ['ret', 'Retour', '#7A2E5A', '#fff'], ['bad', 'Let op', '#A81C1C', '#fff']];
+  var TRK_RET = /devoluci|devuelt|retorn/;
+  var TRK_PICK = /pointcorner|depositad|punto de entrega|punto pack/;
+  var TRK_ATT = /ausente|cerrad|concertad|pr[oó]xima entrega|nueva entrega|aplazad|no localizad/;
+  var TRK_DEPOT = /recibido en franquicia|franquicia de destino|franquicia destino/;
+  var TRK_OUT = /reparto/;
+  function trkX(k){ for (var i = 0; i < TRKX.length; i++) if (TRKX[i][0] === k) return TRKX[i]; return null }
   // 11-12 (Rick): kleur per fase (achtergrond, tekst); laatste = Let op
-  var TRKC = [['#A4763F','#fff'],['#D9B32F','#1d1a16'],['#3E6A8A','#fff'],['#2E7D4F','#fff'],['#3B2F24','#fff'],['#A81C1C','#fff']];
+  var TRKC = [['#A4763F','#fff'],['#D9B32F','#1d1a16'],['#3E6A8A','#fff'],['#2F5872','#fff'],['#1F6E6E','#fff'],['#2E7D4F','#fff'],['#3B2F24','#fff']];
   // MRW-incidenten in track_desc (Spaans): adres onjuist, afwezig, geweigerd, retour, incidentie, onbekend, schade/verlies, gesloten
-  var TRK_PROB = /incorrect|ausente|rehus|devol|devuelt|incidenc|desconocid|siniestr|extravi|retenid|cerrado|no entregad|anulad|falta/;
+  var TRK_PROB = /incorrect|rehus|incidenc|desconocid|siniestr|extravi|retenid|no entregad|anulad|falta/;
   // 10-12 (Rick): per kalenderdag (Madrid) — bezorgd op dag X -> mee met de run van 10:35 op dag X+2 (RPC hdb_review_invites_due)
   function trkReviewDue(del){
     var t = new Date(new Date(del).getTime() + 2 * 864e5); if (isNaN(t)) return null;
@@ -2904,20 +2923,31 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     var late = f && !m.delivered_at && fAt && now - new Date(fAt) > 7 * 864e5;
     // 10-12 (Rick): live MRW-status (agent MRW Afleverstatus) tonen na de verzendbevestiging; incidenten (bv. 04 adres onjuist) = Let op
     var tdesc = m.track_desc && !m.delivered_at ? String(m.track_desc).toLowerCase() : '';
-    var prob = f && tdesc && TRK_PROB.test(tdesc);
+    // 12-12 (Rick): MRW-status telt los van het afhandelen in Shopify (ook etiketten die nog op de ophaaldag wachten worden 4x per dag gevolgd)
+    var scan = live && !!(tdesc || m.track_status);
+    var prob = tdesc && TRK_PROB.test(tdesc);
+    var exc = !tdesc || prob ? null : TRK_RET.test(tdesc) ? 'ret' : TRK_PICK.test(tdesc) ? 'pick' : TRK_ATT.test(tdesc) ? 'att' : null;
+    var lvl = !scan ? 0 : exc === 'att' || exc === 'pick' || TRK_OUT.test(tdesc) ? 3 : TRK_DEPOT.test(tdesc) ? 2 : 1;
+    var dl = !!m.delivered_at, mrwTxt = tdesc ? 'MRW: ' + tdesc : '';
     var lab = o.label_at || m.created_at || null;
     var st = [
       { s: live || f ? 'ok' : 'no', at: live ? lab : null, info: live && m.numero_envio ? 'MRW ' + m.numero_envio + (m.colli ? ' · ' + pl(+m.colli, '{0} collo', '{0} colli') : '') : f ? T('etiket via de MRW-app in Shopify') + (o.tracking && o.tracking.length ? ' · ' + o.tracking[0] : '') : '' },
       { s: f ? 'ok' : bad ? 'bad' : 'no', at: fAt, info: bad ? T('LET OP: niet als verzonden gemarkeerd') : !f && live && m.fulfill_at ? T('MRW haalt op op {0}', trkDate(m.fulfill_at, true)) + ' · ' + T('mail gepland {0}', trkDate(m.fulfill_at, true) + ' 18:05') : '' },
-      { s: m.delivered_at || (f && tdesc && !prob) ? 'ok' : 'no', at: null, info: f && tdesc && !prob ? 'MRW: ' + tdesc : f && live && !m.delivered_at ? T('wacht op de eerste MRW-status (10:20, 14:20, 18:20, 22:20)') : '' },
-      { s: m.delivered_at ? 'ok' : late || prob ? 'bad' : 'no', at: m.delivered_at || null, info: prob ? T('LET OP: {0}', tdesc) : late ? T('LET OP: 7+ dagen onderweg') + (tdesc ? ' (' + tdesc + ')' : '') : '' },
+      { s: dl || (scan && !prob) ? 'ok' : 'no', at: null, info: lvl === 1 && !exc ? mrwTxt : live && !dl && !scan ? T('wacht op de eerste MRW-status (10:20, 14:20, 18:20, 22:20)') : '' },
+      { s: dl || (lvl >= 2 && !prob) ? 'ok' : 'no', at: null, info: lvl === 2 ? mrwTxt : '' },
+      { s: dl || (lvl >= 3 && !prob) ? 'ok' : 'no', at: null, info: lvl === 3 && !exc ? mrwTxt : '' },
+      { s: dl ? 'ok' : late || prob ? 'bad' : 'no', at: m.delivered_at || null, info: prob ? T('LET OP: {0}', tdesc) : exc ? T(trkX(exc)[1]) + ' · ' + mrwTxt : late ? T('LET OP: 7+ dagen onderweg') + (tdesc ? ' (' + tdesc + ')' : '') : '' },
       trkReview(m)
     ];
+    st.exc = exc;
     for (var i = 0; i < st.length; i++) if (st[i].s !== 'ok') { if (st[i].s === 'no' && (i === 0 || st[i - 1].s === 'ok')) st[i].s = 'now'; break; }
     return st;
   }
-  function trkStage(st){ var n = 0; while (n < st.length && st[n].s === 'ok') n++; return n }
+  // 12-12 (Rick): fase = verste stap die klaar is (MRW onderweg kan al vóór de verzendbevestiging van de ophaaldag)
+  function trkStage(st){ var n = 0; for (var i = 0; i < st.length; i++) if (st[i].s === 'ok') n = i + 1; return n }
   function trkBad(st){ return st.some(function(x){ return x.s === 'bad' }) }
+  // 12-12 (Rick): filtersleutel per zending — let op > uitzondering > verste fase
+  function trkCat(st){ return trkBad(st) ? 'bad' : st.exc ? st.exc : String(trkStage(st)) }
   function viewTrack(title){
     main.innerHTML = '<div class="whead"><div><div class="kick">' + T('Logistiek') + '</div><h1>' + escH(title) + '</h1><p class="lead">' + T('Elke verzending van etiket tot aflevering en review. Klik op een verzending voor de stappen, het duplicaat verzendetiket, de pakbon en de verzendbevestiging.') + '</p></div>'
       + '<form class="wsearch" id="sf" role="search"><input id="so" type="search" aria-label="' + T('Ordernummer of klantnaam') + '" placeholder="' + T('Zoek op ordernummer, klant, plaats of MRW-nummer') + '" autocomplete="off"><button class="btn" type="submit">' + T('Zoeken') + '</button></form></div>'
@@ -2935,27 +2965,29 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       return base().filter(function(o){
         if (q && !srv && hay(o).indexOf(norm(q)) === -1 && hay(o).replace(/ /g, '').indexOf(norm(q).replace(/\s+/g, '')) === -1) return false;
         if (fil === 'all') return true;
-        var st = trkSteps(o); return fil === 'bad' ? trkBad(st) : !trkBad(st) && trkStage(st) === +fil;
+        return trkCat(trkSteps(o)) === fil;
       });
     }
     // 11-12 (Rick): fase-nodes in kleur, zoals de dag-nodes op Backorders. Nog een keer klikken = Alle.
     function drawFil(){
-      var c = { all: list.length, bad: 0 }; for (var i = 1; i <= 5; i++) c[i] = 0;
+      var c = { all: list.length, bad: 0, att: 0, pick: 0, ret: 0 }; for (var i = 1; i <= TRK.length; i++) c[i] = 0;
       var k = { shipped:0, road:0, deliv:0, rev:0, bad:0 };
-      list.forEach(function(o){ var st = trkSteps(o), bad = trkBad(st), n = trkStage(st); if (bad) c.bad++; else if (n) c[n]++;
-        if (st[1].s === 'ok') { k.shipped++; if (bad) k.bad++; else if (n >= 5) k.rev++; else if (n >= 4) k.deliv++; else k.road++ } });
+      list.forEach(function(o){ var st = trkSteps(o), bad = trkBad(st), n = trkStage(st), ck = trkCat(st); if (ck !== '0') c[ck] = (c[ck] || 0) + 1;
+        if (st[1].s === 'ok') { k.shipped++; if (bad) k.bad++; else if (n >= 7) k.rev++; else if (n >= 6) k.deliv++; else k.road++ } });
       if (done) { trkCnt = k; drawRecon() }
-      var opts = TRK.map(function(t, i){ return [String(i + 1), T(t)] }).concat([['bad', T('Let op')]]);
-      tf.innerHTML = '<div class="nodes n6">' + opts.map(function(x, i){ var p = TRKC[i];
-        return '<button type="button" class="node" data-f="' + x[0] + '" aria-pressed="' + (fil === x[0] ? 'true' : 'false') + '" style="--c:' + p[0] + ';--t:' + p[1] + '" aria-label="' + escH(x[1] + ': ' + pl(c[x[0]] || 0, '{0} order', '{0} orders')) + '"><span class="dot">' + (c[x[0]] || 0) + '</span><b>' + escH(x[1]) + '</b></button>' }).join('') + '</div>';
+      function nodeB(key, label, p){
+        return '<button type="button" class="node" data-f="' + key + '" aria-pressed="' + (fil === key ? 'true' : 'false') + '" style="--c:' + p[0] + ';--t:' + p[1] + '" aria-label="' + escH(label + ': ' + pl(c[key] || 0, '{0} order', '{0} orders')) + '"><span class="dot">' + (c[key] || 0) + '</span><b>' + escH(label) + '</b></button>' }
+      tf.innerHTML = '<div class="nodes n7">' + TRK.map(function(t, i){ return nodeB(String(i + 1), T(t), TRKC[i]) }).join('') + '</div>'
+        + '<div class="nodes xc">' + TRKX.map(function(x){ return nodeB(x[0], T(x[1]), [x[2], x[3]]) }).join('') + '</div>';
       var all = $('tall'); all.textContent = T('Alle') + ' · ' + list.length; all.setAttribute('aria-pressed', fil === 'all' ? 'true' : 'false'); all.onclick = function(){ fil = 'all'; page = 0; drawFil(); draw() };
       $('th').textContent = T('Verzendingen') + ' (' + list.length + (done ? '' : '+') + ')';
-      tp.style.setProperty('--day', fil === 'all' ? 'var(--hdb-border)' : fil === 'bad' ? TRKC[5][0] : TRKC[+fil - 1][0]);
+      tp.style.setProperty('--day', fil === 'all' ? 'var(--hdb-border)' : trkX(fil) ? trkX(fil)[2] : TRKC[+fil - 1][0]);
       tf.querySelectorAll('.node').forEach(function(b){ b.onclick = function(){ var f = b.getAttribute('data-f'); fil = fil === f ? 'all' : f; page = 0; drawFil(); draw() } });
     }
-    function dots(st){ return '<span class="tdots" role="img" aria-label="' + escH(T('{0} van 5 stappen', trkStage(st))) + '">' + st.map(function(x){ return '<i class="t-' + x.s + '"></i>' }).join('') + '</span>' }
+    function dots(st){ return '<span class="tdots" role="img" aria-label="' + escH(T('{0} van 7 stappen', trkStage(st))) + '">' + st.map(function(x){ return '<i class="t-' + x.s + '"></i>' }).join('') + '</span>' }
     function last(st){
       for (var i = 0; i < st.length; i++) if (st[i].s === 'bad') return '<span class="tag alert">' + escH(st[i].info || T('Let op')) + '</span>';
+      if (st.exc) { var xx = trkX(st.exc); return '<span class="tag alert"><i class="pd" style="--pc:' + xx[2] + '"></i>' + T(xx[1]) + '</span>' + (st[5].info ? '<br><small>' + escH(st[5].info) + '</small>' : '') }
       var n = trkStage(st); if (!n) return '<span class="tag">' + T('Nog geen etiket') + '</span>';
       var x = st[n - 1], nx = st[n];
       return '<span class="tag done"><i class="pd" style="--pc:' + TRKC[n - 1][0] + '"></i>' + T(TRK[n - 1]) + '</span>' + (x.at ? '<br><small>' + escH(trkWhen(x.at)) + '</small>' : '') + (nx && nx.info ? '<br><small>' + escH(nx.info) + '</small>' : '');
